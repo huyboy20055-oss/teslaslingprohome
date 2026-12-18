@@ -1,103 +1,442 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trang Web Của Tôi</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-        body {
-            background-color: #0d1117;
-            color: #e6edf3;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .card {
-            background-color: #161b22;
-            border: 1px solid #30363d;
-            border-radius: 16px;
-            padding: 32px 24px;
-            max-width: 480px;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-        }
-        .avatar {
-            width: 84px;
-            height: 84px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #58a6ff, #8957e5);
-            margin: 0 auto 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 32px;
-            font-weight: bold;
-            color: #fff;
-        }
-        h1 {
-            font-size: 24px;
-            margin-bottom: 8px;
-            color: #ffffff;
-        }
-        p {
-            font-size: 15px;
-            color: #8b949e;
-            line-height: 1.5;
-            margin-bottom: 24px;
-        }
-        .links {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .btn {
-            display: block;
-            padding: 12px 16px;
-            background-color: #21262d;
-            color: #58a6ff;
-            text-decoration: none;
-            border: 1px solid #30363d;
-            border-radius: 10px;
-            font-weight: 600;
-            transition: 0.2s;
-        }
-        .btn:hover {
-            background-color: #30363d;
-            border-color: #58a6ff;
-        }
-        footer {
-            margin-top: 24px;
-            font-size: 13px;
-            color: #6e7681;
-        }
-    </style>
-</head>
-<body>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHOP ROBLOX | Thiên Thần & Ác Quỷ</title>
+  <style>
+    :root {
+      --bg-dark: #09070c;
+      --card-bg: #120f18;
+      --demon-red: #ff1e42;
+      --demon-dark: #6b0014;
+      --angel-gold: #ffd166;
+      --angel-blue: #4cc9f0;
+      --text-light: #f8f9fa;
+      --text-muted: #a09cb0;
+      --border-glow: rgba(255, 30, 66, 0.35);
+    }
 
-    <div class="card">
-        <div class="avatar">W</div>
-        <h1>Xin chào, đây là web của tôi</h1>
-        <p>Giao diện nền tối đơn giản, hiện đại. Bạn có thể chỉnh sửa nội dung, màu sắc hoặc thêm nút bấm tùy thích sau này.</p>
-        
-        <div class="links">
-            <a href="#" class="btn">Liên kết 1</a>
-            <a href="#" class="btn">Liên kết 2</a>
-            <a href="#" class="btn">Liên kết 3</a>
-        </div>
-    </div>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
-    <footer>© 2026 - Được tạo trên GitHub Pages</footer>
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 10% 15%, rgba(255, 30, 66, 0.14), transparent 35%),
+        radial-gradient(circle at 90% 15%, rgba(76, 201, 240, 0.14), transparent 35%);
+      color: var(--text-light);
+      line-height: 1.5;
+    }
 
-</body>
-</html>
-            
+    /* HEADER / NAVBAR */
+    header {
+      background: rgba(18, 15, 24, 0.95);
+      border-bottom: 1px solid var(--border-glow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, var(--angel-gold), #ffffff, var(--demon-red));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .nav-links a {
+      color: var(--text-light);
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--angel-gold);
+    }
+
+    .auth-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-login, .btn-register {
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-login {
+      background: transparent;
+      border: 1px solid var(--angel-gold);
+      color: var(--angel-gold);
+    }
+
+    .btn-register {
+      background: linear-gradient(135deg, var(--demon-red), #b50024);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(255, 30, 66, 0.4);
+    }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    /* CHẠY THÔNG BÁO */
+    .marquee-bar {
+      background: linear-gradient(90deg, rgba(107,0,20,0.4), rgba(18,15,24,0.9), rgba(76,201,240,0.2));
+      border: 1px solid rgba(255, 209, 102, 0.3);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-hot {
+      background: var(--demon-red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    /* TOP GRID: BANNER + NẠP THẺ */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 850px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    .banner-box {
+      background: linear-gradient(135deg, #1b0b16 0%, #120f18 50%, #0c1926 100%);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .banner-tag {
+      display: inline-block;
+      background: rgba(255, 209, 102, 0.15);
+      color: var(--angel-gold);
+      border: 1px solid var(--angel-gold);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      width: fit-content;
+      margin-bottom: 12px;
+    }
+
+    .banner-box h1 {
+      font-size: 26px;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .banner-box h1 span.angel {
+      color: var(--angel-gold);
+      text-shadow: 0 0 10px rgba(255, 209, 102, 0.4);
+    }
+
+    .banner-box h1 span.demon {
+      color: var(--demon-red);
+      text-shadow: 0 0 10px rgba(255, 30, 66, 0.4);
+    }
+
+    .banner-box p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+
+    .stat-item strong {
+      display: block;
+      font-size: 16px;
+      color: var(--angel-gold);
+    }
+
+    .stat-item span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* KHUNG NẠP THẺ / TOP NẠP */
+    .topup-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #1a1624;
+      color: var(--text-light);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(90deg, var(--demon-red), #a80020);
+      border-color: var(--demon-red);
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group select, .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #0d0a12;
+      border: 1px solid #2b2438;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .form-group select:focus, .form-group input:focus {
+      border-color: var(--angel-gold);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(90deg, var(--angel-gold), #f4a261);
+      color: #120f18;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    /* DANH MỤC QUICK BAR */
+    .quick-tags {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 24px;
+    }
+
+    .q-tag {
+      white-space: nowrap;
+      padding: 7px 14px;
+      border-radius: 20px;
+      background: #171320;
+      border: 1px solid rgba(255, 209, 102, 0.25);
+      color: var(--text-light);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* TIÊU ĐỀ DANH MỤC */
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 28px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .section-title h2 {
+      font-size: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .title-angel {
+      color: var(--angel-gold);
+      text-shadow: 0 0 12px rgba(255, 209, 102, 0.35);
+    }
+
+    .title-demon {
+      color: var(--demon-red);
+      text-shadow: 0 0 12px rgba(255, 30, 66, 0.35);
+    }
+
+    /* LƯỚI THẺ GAME & DỊCH VỤ */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .product-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.2s, border-color 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .product-card.angel-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--angel-gold);
+      box-shadow: 0 6px 20px rgba(255, 209, 102, 0.15);
+    }
+
+    .product-card.demon-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--demon-red);
+      box-shadow: 0 6px 20px rgba(255, 30, 66, 0.2);
+    }
+
+    .card-thumb {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      font-weight: bold;
+      position: relative;
+    }
+
+    .thumb-angel {
+      background: linear-gradient(135deg, #2b2618, #1c2c3b);
+      color: var(--angel-gold);
+    }
+
+    .thumb-demon {
+      background: linear-gradient(135deg, #380814, #180c1c);
+      color: var(--demon-red);
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.65);
+    }
+
+    .card-body {
+      padding: 14px;
+      text-align: center;
+    }
+
+    .card-body h3 {
+      font-size: 15px;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .btn-buy {
+      display: block;
+      width: 100%;
+      padding: 9px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      transition: 0.2s;
+    }
+
+    .btn-angel {
+      background: linear-gradient(90deg, #ffd166, #fca311);
+      color: #120f18;
+    }
+
+    .btn-demon {
+      background: linear-gradient(90deg, #ff1e42, #9e001c);
+      color: #fff;
+    }
+
+    /* FOOTER */
+    footer {
+      margin-top: 48px;
+      background: #060508;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 32px 16px;
+      font-size: 13px;
