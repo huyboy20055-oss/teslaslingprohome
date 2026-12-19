@@ -143,8 +143,28 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-ap
 import{getAuth,onAuthStateChanged,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,getDocs,collection,query,where,orderBy,limit,onSnapshot,arrayUnion,arrayRemove}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-/* ====== DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY (thay các chữ DAN_VAO) ====== */
-const firebaseConfig={apiKey:"DAN_VAO",authDomain:"DAN_VAO",projectId:"DAN_VAO",appId:"DAN_VAO"};
+/* ====== DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY (thay các chữ DAN_VAO) ====== /* ====== DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY (thay các chữ DAN_VAO) ====== */
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyAxkoAf56vsCvg2pmv7SlTrTLLA7FhFsk4",
+  authDomain: "chathub-bf778.firebaseapp.com",
+  projectId: "chathub-bf778",
+  storageBucket: "chathub-bf778.firebasestorage.app",
+  messagingSenderId: "891696566928",
+  appId: "1:891696566928:web:3f89c9bba4aa8d41b07e15",
+  measurementId: "G-PWWE61DLWQ"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
 
 const OK=!JSON.stringify(firebaseConfig).includes("DAN_VAO");
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
