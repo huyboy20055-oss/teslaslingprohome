@@ -3,1226 +3,799 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ChuộtChat — Trò chuyện mượt mà</title>
+  <title>ChuộtChat — Đen Trắng Mượt Mà</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0a0a0a;
-      --surface: #121212;
-      --surface-2: #1c1c1c;
-      --surface-3: #262626;
-      --border: #2a2a2a;
-      --text: #ffffff;
-      --text-muted: #9e9e9e;
-      --accent: #ffffff;
-      --accent-ink: #0a0a0a;
-      --danger: #ff4d4f;
-      --radius: 16px;
-      --transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      --bg: #09090b;
+      --panel: #111114;
+      --panel-2: #18181d;
+      --panel-3: #222229;
+      --line: #27272f;
+      --ink: #fafafa;
+      --muted: #a1a1aa;
+      --white: #ffffff;
+      --black: #09090b;
+      --err: #f87171;
+      --font: 'Inter', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
+    html, body { height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      height: 100vh;
-      overflow: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #32323c; border-radius: 999px; }
 
-    /* Scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    /* Auth */
+    .auth-wrap {
+      position: fixed; inset: 0; z-index: 50;
+      display: grid; place-items: center; padding: 16px;
+      background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.08), transparent 55%), var(--bg);
     }
-    ::-webkit-scrollbar-track {
-      background: transparent;
+    .auth-wrap.hide { display: none; }
+    .auth-box {
+      width: 100%; max-width: 390px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
+      padding: 28px 24px; box-shadow: 0 24px 70px rgba(0,0,0,0.65);
     }
-    ::-webkit-scrollbar-thumb {
-      background: #333;
-      border-radius: 999px;
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .brand-ico {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: var(--white); color: var(--black);
+      display: grid; place-items: center; font-size: 24px; flex-shrink: 0;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #555;
-    }
+    .brand h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 12.5px; color: var(--muted); }
 
-    /* Auth Screen */
-    #auth-screen {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.06), transparent 40%),
-        radial-gradient(circle at 80% 80%, rgba(255,255,255,0.04), transparent 40%),
-        var(--bg);
-      z-index: 100;
-      transition: opacity 0.35s ease, transform 0.35s ease;
+    .seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 4px; margin-bottom: 18px;
     }
-
-    #auth-screen.hidden {
-      opacity: 0;
-      pointer-events: none;
-      transform: scale(0.97);
+    .seg button {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 9px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: 0.18s;
     }
+    .seg button.active { background: var(--white); color: var(--black); }
 
-    .auth-card {
-      width: 100%;
-      max-width: 420px;
-      background: rgba(18, 18, 18, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 36px 32px;
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(16px);
-      animation: fadeUp 0.45s ease;
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    .pw-box { position: relative; display: flex; align-items: center; }
+    .input {
+      width: 100%; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink);
+      border-radius: 11px; padding: 11px 13px; font-size: 14px; outline: none; transition: 0.18s;
     }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
+    .input:focus { border-color: var(--white); background: var(--panel-3); }
+    .pw-box .input { padding-right: 42px; }
+    .eye-btn {
+      position: absolute; right: 6px; width: 32px; height: 32px;
+      border: 0; background: transparent; color: var(--muted); border-radius: 8px;
+      cursor: pointer; display: grid; place-items: center; font-size: 15px;
     }
+    .eye-btn:hover { color: var(--white); background: var(--panel-3); }
 
-    .brand-header {
-      text-align: center;
-      margin-bottom: 28px;
+    .btn {
+      border: 0; border-radius: 11px; padding: 11px 14px; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; transition: 0.18s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
+    .btn-primary { width: 100%; background: var(--white); color: var(--black); }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-ghost { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); }
+    .btn-ghost:hover { background: var(--panel-3); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .auth-note { min-height: 18px; margin-top: 10px; font-size: 12.5px; text-align: center; color: var(--muted); }
+    .auth-note.err { color: var(--err); }
 
-    .brand-logo {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 14px;
-      border-radius: 20px;
-      background: var(--text);
-      color: var(--bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 32px;
-      box-shadow: 0 0 0 6px rgba(255,255,255,0.06);
+    /* App */
+    .app {
+      display: none; height: 100vh; width: 100vw;
+      grid-template-columns: 64px 296px 1fr;
     }
+    .app.show { display: grid; }
 
-    .brand-header h1 {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+    .rail {
+      background: #0c0c0f; border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 8px;
     }
-
-    .brand-header p {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 4px;
+    .me-badge {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--white); color: var(--black);
+      display: grid; place-items: center; font-weight: 800; font-size: 15px; margin-bottom: 8px;
     }
-
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--surface-2);
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 24px;
-      border: 1px solid var(--border);
-    }
-
-    .auth-tab {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      padding: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: var(--transition);
-    }
-
-    .auth-tab.active {
-      background: var(--text);
-      color: var(--bg);
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .input-wrap input {
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 13px 44px 13px 16px;
-      border-radius: 12px;
-      font-size: 14px;
-      outline: none;
-      transition: var(--transition);
-    }
-
-    .input-wrap input:focus {
-      border-color: var(--text);
-      background: var(--surface-3);
-    }
-
-    .toggle-eye {
-      position: absolute;
-      right: 10px;
-      width: 32px;
-      height: 32px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 8px;
-      transition: var(--transition);
-    }
-
-    .toggle-eye:hover {
-      color: var(--text);
-      background: rgba(255,255,255,0.08);
-    }
-
-    .auth-btn {
-      width: 100%;
-      margin-top: 8px;
-      padding: 14px;
-      border: none;
-      border-radius: 12px;
-      background: var(--text);
-      color: var(--bg);
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: var(--transition);
-    }
-
-    .auth-btn:hover {
-      opacity: 0.9;
-      transform: translateY(-1px);
-    }
-
-    .auth-btn:active {
-      transform: translateY(0);
-    }
-
-    .auth-msg {
-      min-height: 20px;
-      margin-top: 12px;
-      font-size: 13px;
-      text-align: center;
-      color: var(--text-muted);
-    }
-
-    .auth-msg.error { color: #ff6b6b; }
-    .auth-msg.success { color: #ffffff; }
-
-    /* Main App Layout */
-    #app-screen {
-      display: grid;
-      grid-template-columns: 72px 320px 1fr;
-      height: 100vh;
-      width: 100vw;
-      background: var(--bg);
-      opacity: 0;
-      transition: opacity 0.35s ease;
-    }
-
-    #app-screen.visible {
-      opacity: 1;
-    }
-
-    /* Left Rail */
-    .nav-rail {
-      background: #0d0d0d;
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px 0;
-      gap: 10px;
-    }
-
-    .user-avatar-rail {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--text);
-      color: var(--bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 700;
-      margin-bottom: 12px;
-      cursor: pointer;
-      border: 2px solid transparent;
-      transition: var(--transition);
-    }
-
-    .user-avatar-rail:hover {
-      transform: scale(1.06);
-    }
-
     .rail-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      transition: var(--transition);
-      position: relative;
+      width: 42px; height: 42px; border-radius: 12px; border: 0;
+      background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; transition: 0.18s;
     }
+    .rail-btn:hover { background: var(--panel-2); color: var(--white); }
+    .rail-btn.active { background: var(--white); color: var(--black); }
+    .grow { flex: 1; }
 
-    .rail-btn:hover {
-      background: var(--surface-2);
-      color: var(--text);
+    .side {
+      background: var(--panel); border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; min-height: 0;
     }
+    .side-top { padding: 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+    .side-head { display: flex; align-items: center; justify-content: space-between; }
+    .side-head h2 { font-size: 16px; font-weight: 700; }
 
-    .rail-btn.active {
-      background: var(--text);
-      color: var(--bg);
+    .list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 3px; }
+    .row {
+      display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+      border-radius: 12px; cursor: pointer; border: 1px solid transparent; transition: 0.15s;
     }
+    .row:hover { background: var(--panel-2); }
+    .row.active { background: var(--panel-3); border-color: #363642; }
+    .av {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--panel-2); border: 1px solid var(--line);
+      display: grid; place-items: center; font-size: 15px; font-weight: 700; flex-shrink: 0;
+    }
+    .row-meta { flex: 1; min-width: 0; }
+    .row-top { display: flex; justify-content: space-between; gap: 6px; }
+    .row-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-time { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+    .row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .empty-tip { padding: 24px 14px; text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
 
-    .rail-spacer {
-      flex: 1;
+    /* Chat */
+    .chat { display: flex; flex-direction: column; min-height: 0; position: relative; }
+    .chat-top {
+      height: 62px; padding: 0 18px; border-bottom: 1px solid var(--line);
+      background: var(--panel); display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
+    .chat-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .chat-title { font-size: 14.5px; font-weight: 700; }
+    .chat-sub { font-size: 12px; color: var(--muted); }
 
-    /* Sidebar Panel */
-    .sidebar {
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+    .msgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 72%; display: flex; flex-direction: column; gap: 3px; }
+    .msg.me { align-self: flex-end; align-items: flex-end; }
+    .msg.other { align-self: flex-start; align-items: flex-start; }
+    .msg-who { font-size: 11px; color: var(--muted); padding: 0 4px; }
+    .bubble {
+      padding: 9px 13px; border-radius: 15px; font-size: 13.5px; line-height: 1.45; word-break: break-word;
     }
+    .msg.me .bubble { background: var(--white); color: var(--black); border-bottom-right-radius: 4px; }
+    .msg.other .bubble { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+    .bubble img {
+      display: block; max-width: min(280px, 60vw); max-height: 260px;
+      border-radius: 10px; object-fit: cover; cursor: pointer;
+    }
+    .bubble.img-only { padding: 4px; background: transparent; border: 0; }
+    .msg-time { font-size: 10px; color: var(--muted); padding: 0 4px; }
 
-    .sidebar-header {
-      padding: 18px 18px 14px;
-      border-bottom: 1px solid var(--border);
+    .lock-bar {
+      padding: 16px; border-top: 1px solid var(--line); background: var(--panel);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
+    .lock-bar p { font-size: 13px; color: var(--muted); }
 
-    .sidebar-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
+    /* FB Emoji Bar */
+    .emoji-pop {
+      position: absolute; bottom: 72px; left: 18px; z-index: 20;
+      display: none; gap: 4px; padding: 8px 10px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--line); box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+      flex-wrap: wrap; max-width: 340px;
     }
+    .emoji-pop.open { display: flex; }
+    .emoji-pop button {
+      width: 34px; height: 34px; border: 0; background: transparent; border-radius: 50%;
+      font-size: 19px; cursor: pointer; transition: 0.14s;
+    }
+    .emoji-pop button:hover { background: var(--panel-3); transform: scale(1.18); }
 
-    .sidebar-title-row h2 {
-      font-size: 18px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .composer {
+      padding: 12px 16px; border-top: 1px solid var(--line); background: var(--panel);
+      display: flex; align-items: center; gap: 8px;
     }
-
-    .icon-action-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      transition: var(--transition);
+    .tool-btn {
+      width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--panel-2); color: var(--ink); font-size: 17px; cursor: pointer; flex-shrink: 0;
     }
-
-    .icon-action-btn:hover {
-      background: var(--text);
-      color: var(--bg);
-    }
-
-    .search-box {
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      outline: none;
-      transition: var(--transition);
-    }
-
-    .search-box:focus {
-      border-color: var(--text);
-    }
-
-    .sidebar-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .list-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 11px 12px;
-      border-radius: 14px;
-      cursor: pointer;
-      transition: var(--transition);
-      border: 1px solid transparent;
-    }
-
-    .list-item:hover {
-      background: var(--surface-2);
-    }
-
-    .list-item.active {
-      background: var(--surface-3);
-      border-color: #3a3a3a;
-    }
-
-    .avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: #222;
-      border: 1px solid #383838;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      flex-shrink: 0;
-    }
-
-    .item-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .item-name {
-      font-size: 14px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .item-time {
-      font-size: 11px;
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-
-    .item-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 3px;
-    }
-
-    .small-btn {
-      padding: 6px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--text);
-      color: var(--bg);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: var(--transition);
-      flex-shrink: 0;
-    }
-
-    .small-btn.secondary {
-      background: var(--surface-3);
-      color: var(--text);
-    }
-
-    .small-btn:hover {
-      opacity: 0.85;
-    }
-
-    /* Chat Main Area */
-    .chat-area {
-      display: flex;
-      flex-direction: column;
-      background: var(--bg);
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    .chat-header {
-      height: 68px;
-      padding: 0 22px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(18, 18, 18, 0.9);
-      backdrop-filter: blur(12px);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .chat-header-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .chat-header-name {
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .chat-header-status {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .messages-container {
-      flex: 1;
-      overflow-y: auto;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .empty-state {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-muted);
-      text-align: center;
-      gap: 10px;
-      padding: 40px;
-    }
-
-    .empty-state .big-emoji {
-      font-size: 52px;
-      filter: grayscale(100%);
-      opacity: 0.9;
-    }
-
-    .msg-row {
-      display: flex;
-      flex-direction: column;
-      max-width: 72%;
-      animation: fadeUp 0.2s ease;
-    }
-
-    .msg-row.me {
-      align-self: flex-end;
-      align-items: flex-end;
-    }
-
-    .msg-row.other {
-      align-self: flex-start;
-      align-items: flex-start;
-    }
-
-    .msg-sender {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-      margin-left: 6px;
-    }
-
-    .msg-bubble {
-      padding: 11px 15px;
-      border-radius: 16px;
-      font-size: 14px;
-      line-height: 1.45;
-      word-break: break-word;
-    }
-
-    .msg-row.me .msg-bubble {
-      background: var(--text);
-      color: var(--bg);
-      border-bottom-right-radius: 4px;
-    }
-
-    .msg-row.other .msg-bubble {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
-    }
-
-    .msg-time {
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-top: 4px;
-      padding: 0 4px;
-    }
-
-    /* Input Bar */
-    .chat-input-bar {
-      padding: 14px 20px;
-      border-top: 1px solid var(--border);
-      background: var(--surface);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .chat-input-bar input {
-      flex: 1;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 14px;
-      outline: none;
-      transition: var(--transition);
-    }
-
-    .chat-input-bar input:focus {
-      border-color: var(--text);
-    }
-
-    .send-btn {
-      background: var(--text);
-      color: var(--bg);
-      border: none;
-      padding: 12px 20px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: var(--transition);
-    }
-
-    .send-btn:hover {
-      opacity: 0.88;
-    }
+    .tool-btn:hover { background: var(--panel-3); }
+    .composer .input { flex: 1; padding: 10px 13px; }
+    .send-btn { background: var(--white); color: var(--black); padding: 10px 16px; }
 
     /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 200;
-      padding: 20px;
+    .modal {
+      position: fixed; inset: 0; z-index: 80; display: none; place-items: center;
+      background: rgba(0,0,0,0.72); padding: 16px;
     }
-
-    .modal-backdrop.open {
-      display: flex;
+    .modal.open { display: grid; }
+    .modal-box {
+      width: 100%; max-width: 380px; background: var(--panel); border: 1px solid var(--line);
+      border-radius: 18px; padding: 20px;
     }
-
-    .modal-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
-      animation: fadeUp 0.25s ease;
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-head h3 { font-size: 15.5px; font-weight: 700; }
+    .checks { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin: 8px 0 14px; }
+    .check-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 11px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); font-size: 13.5px; cursor: pointer;
     }
+    .check-row input { accent-color: var(--white); width: 15px; height: 15px; }
 
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
+    .lightbox {
+      position: fixed; inset: 0; z-index: 90; display: none; place-items: center;
+      background: rgba(0,0,0,0.88); padding: 20px; cursor: zoom-out;
     }
+    .lightbox.open { display: grid; }
+    .lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 12px; }
 
-    .modal-header h3 {
-      font-size: 17px;
-      font-weight: 700;
-    }
-
-    .member-check-list {
-      max-height: 200px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin: 12px 0 18px;
-    }
-
-    .member-check-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      background: var(--surface-2);
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      cursor: pointer;
-    }
-
-    .member-check-item input {
-      accent-color: #ffffff;
-      width: 16px;
-      height: 16px;
-    }
-
-    @media (max-width: 820px) {
-      #app-screen {
-        grid-template-columns: 60px 240px 1fr;
-      }
+    @media (max-width: 780px) {
+      .app.show { grid-template-columns: 56px 210px 1fr; }
+      .msg { max-width: 86%; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Màn hình Đăng nhập / Đăng ký -->
-  <div id="auth-screen">
-    <div class="auth-card">
-      <div class="brand-header">
-        <div class="brand-logo">🐭</div>
-        <h1>ChuộtChat</h1>
-        <p>Nhắn tin đen trắng mượt mà — Chủ đề chuột</p>
+  <!-- Đăng nhập / Đăng ký -->
+  <section class="auth-wrap" id="authWrap">
+    <form class="auth-box" id="authForm" onsubmit="submitAuth(event)">
+      <div class="brand">
+        <div class="brand-ico">🐭</div>
+        <div>
+          <h1>ChuộtChat</h1>
+          <p>Đen trắng gọn nhẹ · Kết bạn & gửi ảnh</p>
+        </div>
       </div>
 
-      <div class="auth-tabs">
-        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Đăng nhập</button>
-        <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Đăng ký</button>
+      <div class="seg">
+        <button type="button" class="active" id="tabLogin" onclick="setAuthMode('login')">Đăng nhập</button>
+        <button type="button" id="tabReg" onclick="setAuthMode('register')">Đăng ký</button>
       </div>
 
-      <form id="auth-form" onsubmit="handleAuth(event)">
-        <div class="form-group">
-          <label for="auth-username">Tên tài khoản</label>
-          <div class="input-wrap">
-            <input type="text" id="auth-username" placeholder="Nhập tên tài khoản..." required autocomplete="username">
-          </div>
+      <div class="field">
+        <label for="uInput">Tên tài khoản</label>
+        <input class="input" id="uInput" placeholder="Ví dụ: chuot_nho" required autocomplete="username">
+      </div>
+
+      <div class="field">
+        <label for="pInput">Mật khẩu</label>
+        <div class="pw-box">
+          <input class="input" type="password" id="pInput" placeholder="Nhập mật khẩu" required autocomplete="current-password">
+          <button type="button" class="eye-btn" id="eyeBtn" onclick="toggleEye()" aria-label="Xem mật khẩu">👁️</button>
         </div>
+      </div>
 
-        <div class="form-group">
-          <label for="auth-password">Mật khẩu</label>
-          <div class="input-wrap">
-            <input type="password" id="auth-password" placeholder="Nhập mật khẩu..." required autocomplete="current-password">
-            <button type="button" class="toggle-eye" onclick="togglePassword('auth-password', this)" title="Hiện/Ẩn mật khẩu">
-              👁️
-            </button>
-          </div>
-        </div>
+      <button class="btn btn-primary" type="submit" id="authSubmit">Đăng nhập</button>
+      <div class="auth-note" id="authNote"></div>
+    </form>
+  </section>
 
-        <button type="submit" class="auth-btn" id="auth-submit-btn">Đăng nhập</button>
-        <div class="auth-msg" id="auth-msg"></div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Màn hình Chính -->
-  <div id="app-screen">
-    <!-- Thanh điều hướng trái -->
-    <nav class="nav-rail">
-      <div class="user-avatar-rail" id="current-user-avatar" title="Tài khoản của bạn">🐭</div>
-      <button class="rail-btn active" id="nav-chats" onclick="switchTab('chats')" title="Tin nhắn & Nhóm">💬</button>
-      <button class="rail-btn" id="nav-friends" onclick="switchTab('friends')" title="Bạn bè">👥</button>
-      <button class="rail-btn" id="nav-search" onclick="switchTab('search')" title="Tìm & Kết bạn">🔍</button>
-      <div class="rail-spacer"></div>
-      <button class="rail-btn" onclick="openGroupModal()" title="Tạo nhóm mới">➕</button>
-      <button class="rail-btn" onclick="logout()" title="Đăng xuất">🚪</button>
+  <!-- Ứng dụng chính -->
+  <section class="app" id="appWrap">
+    <nav class="rail">
+      <div class="me-badge" id="meBadge" title="Tài khoản">🐭</div>
+      <button class="rail-btn active" id="navChats" onclick="setView('chats')" title="Trò chuyện">💬</button>
+      <button class="rail-btn" id="navFriends" onclick="setView('friends')" title="Bạn bè">👥</button>
+      <button class="rail-btn" id="navPeople" onclick="setView('people')" title="Tài khoản & Kết bạn">➕</button>
+      <div class="grow"></div>
+      <button class="rail-btn" onclick="openGroupModal()" title="Tạo nhóm">🗂️</button>
+      <button class="rail-btn" onclick="logout()" title="Đăng xuất">⎋</button>
     </nav>
 
-    <!-- Cột danh sách -->
-    <aside class="sidebar">
-      <div class="sidebar-header">
-        <div class="sidebar-title-row">
-          <h2 id="sidebar-title">Tin nhắn</h2>
-          <button class="icon-action-btn" onclick="openGroupModal()" title="Tạo nhóm">+</button>
+    <aside class="side">
+      <div class="side-top">
+        <div class="side-head">
+          <h2 id="sideTitle">Trò chuyện</h2>
+          <button class="btn btn-ghost btn-sm" onclick="openGroupModal()">+ Nhóm</button>
         </div>
-        <input type="text" class="search-box" id="sidebar-search" placeholder="Tìm kiếm..." oninput="renderSidebar()">
+        <input class="input" id="sideSearch" placeholder="Tìm kiếm..." oninput="renderSide()">
       </div>
-      <div class="sidebar-list" id="sidebar-list"></div>
+      <div class="list" id="sideList"></div>
     </aside>
 
-    <!-- Khu vực trò chuyện -->
-    <main class="chat-area">
-      <header class="chat-header" id="chat-header">
-        <div class="chat-header-info">
-          <div class="avatar" id="chat-avatar">🐭</div>
+    <main class="chat">
+      <header class="chat-top">
+        <div class="chat-user">
+          <div class="av" id="chatAv">🐭</div>
           <div>
-            <div class="chat-header-name" id="chat-title">Chọn một cuộc trò chuyện</div>
-            <div class="chat-header-status" id="chat-subtitle">Chào mừng đến với ChuộtChat</div>
+            <div class="chat-title" id="chatTitle">Chọn cuộc trò chuyện</div>
+            <div class="chat-sub" id="chatSub">Kết bạn với tài khoản đã tạo để nhắn tin</div>
           </div>
         </div>
+        <div id="chatAction"></div>
       </header>
 
-      <div class="messages-container" id="messages-container">
-        <div class="empty-state">
-          <div class="big-emoji">🐭</div>
-          <h3>Chưa chọn cuộc trò chuyện</h3>
-          <p>Hãy chọn một người bạn, nhóm chat hoặc tìm bạn mới ở thanh bên trái.</p>
-        </div>
+      <div class="msgs" id="msgs">
+        <div class="empty-tip">🐭 Chọn bạn bè hoặc nhóm ở cột bên trái để bắt đầu.</div>
       </div>
 
-      <form class="chat-input-bar" id="chat-form" onsubmit="sendMessage(event)" style="display: none;">
-        <button type="button" class="icon-action-btn" onclick="insertMouseEmoji()" title="Chèn emoji chuột">🐭</button>
-        <input type="text" id="message-input" placeholder="Nhập tin nhắn..." autocomplete="off">
-        <button type="submit" class="send-btn">Gửi</button>
+      <!-- Thanh biểu cảm kiểu FB -->
+      <div class="emoji-pop" id="emojiPop"></div>
+
+      <!-- Khóa khi chưa kết bạn -->
+      <div class="lock-bar" id="lockBar" style="display:none;">
+        <p id="lockText">Bạn cần kết bạn với tài khoản này trước khi nhắn tin.</p>
+        <button class="btn btn-primary btn-sm" style="width:auto;" id="lockBtn">Kết bạn</button>
+      </div>
+
+      <!-- Khung soạn tin -->
+      <form class="composer" id="composer" style="display:none;" onsubmit="sendText(event)">
+        <button type="button" class="tool-btn" onclick="toggleEmojiPop(event)" title="Biểu cảm">🙂</button>
+        <button type="button" class="tool-btn" onclick="document.getElementById('imgPicker').click()" title="Gửi ảnh">🖼️</button>
+        <input type="file" id="imgPicker" accept="image/*" hidden onchange="sendImage(event)">
+        <input class="input" id="msgInput" placeholder="Nhập tin nhắn..." autocomplete="off">
+        <button class="btn send-btn" type="submit">Gửi</button>
       </form>
     </main>
+  </section>
+
+  <!-- Modal tạo nhóm -->
+  <div class="modal" id="groupModal" onclick="if(event.target===this)closeGroupModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Tạo nhóm chuột 🐭</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeGroupModal()">✕</button>
+      </div>
+      <div class="field">
+        <label for="groupName">Tên nhóm</label>
+        <input class="input" id="groupName" placeholder="Ví dụ: Băng Chuột Đêm">
+      </div>
+      <div style="font-size:12.5px;color:var(--muted);">Chọn từ danh sách bạn bè:</div>
+      <div class="checks" id="groupChecks"></div>
+      <button class="btn btn-primary" onclick="createGroup()">Tạo nhóm</button>
+    </div>
   </div>
 
-  <!-- Modal Tạo Nhóm -->
-  <div class="modal-backdrop" id="group-modal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>Tạo nhóm trò chuyện 🐭</h3>
-        <button class="icon-action-btn" onclick="closeGroupModal()">✕</button>
-      </div>
-      <div class="form-group">
-        <label for="group-name-input">Tên nhóm</label>
-        <div class="input-wrap">
-          <input type="text" id="group-name-input" placeholder="Ví dụ: Hội Chuột Đêm..." style="padding-right: 16px;">
-        </div>
-      </div>
-      <label style="font-size: 13px; color: var(--text-muted);">Chọn thành viên:</label>
-      <div class="member-check-list" id="group-members-list"></div>
-      <button class="auth-btn" onclick="createGroup()">Tạo nhóm ngay</button>
-    </div>
+  <!-- Xem ảnh lớn -->
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" alt="Xem ảnh">
   </div>
 
   <script>
-    // Dữ liệu lưu trong localStorage
-    const DB_KEY = 'chuotchat_db_v1';
+    const DB_KEY = 'chuotchat_db_v2';
+    const FB_EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '😡', '🐭', '🧀', '🖤', '🤍'];
 
-    function loadDB() {
-      const raw = localStorage.getItem(DB_KEY);
-      if (raw) return JSON.parse(raw);
-      const initial = {
-        users: {
-          'chuot_admin': { password: '123', avatar: '🐭', bio: 'Chủ xị ChuộtChat' },
-          'chuot_con': { password: '123', avatar: '🐁', bio: 'Thích phô mai đen trắng' },
-          'chuot_gay': { password: '123', avatar: '🐹', bio: 'Vui vẻ hòa đồng' }
-        },
-        friends: {
-          'chuot_admin': ['chuot_con', 'chuot_gay'],
-          'chuot_con': ['chuot_admin'],
-          'chuot_gay': ['chuot_admin']
-        },
+    function readDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      const seed = {
+        users: {},
+        friends: {},
         groups: [
-          {
-            id: 'grp_default',
-            name: 'Hội Chuột Đen Trắng',
-            members: ['chuot_admin', 'chuot_con', 'chuot_gay'],
-            avatar: '🐭'
-          }
+          { id: 'grp_chuot', name: 'Hội Chuột Đen Trắng', members: [] }
         ],
         messages: {
-          'grp_default': [
-            { sender: 'chuot_admin', text: 'Chào mừng mọi người đến với ChuộtChat! 🐭', time: '20:00' },
-            { sender: 'chuot_gay', text: 'Giao diện đen trắng mượt thật sự!', time: '20:01' }
-          ]
+          grp_chuot: [{ sender: 'Hệ thống', text: 'Chào mừng tới ChuộtChat! Đăng ký tài khoản và kết bạn để nhắn tin nhé 🐭', time: nowTime(), system: true }]
         }
       };
-      localStorage.setItem(DB_KEY, JSON.stringify(initial));
-      return initial;
+      writeDB(seed);
+      return seed;
     }
 
-    function saveDB(db) {
-      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    function writeDB(data) {
+      localStorage.setItem(DB_KEY, JSON.stringify(data));
     }
 
-    let db = loadDB();
-    let authMode = 'login';
-    let currentUser = null;
-    let currentTab = 'chats';
-    let activeChat = null; // { type: 'user' | 'group', id: string }
+    let db = readDB();
+    let mode = 'login';
+    let me = null;
+    let view = 'chats';
+    let active = null; // { kind: 'dm'|'group', id: string }
 
-    // Ẩn / Hiện mật khẩu
-    function togglePassword(inputId, btn) {
-      const input = document.getElementById(inputId);
-      if (input.type === 'password') {
-        input.type = 'text';
-        btn.textContent = '🙈';
-      } else {
-        input.type = 'password';
-        btn.textContent = '👁️';
-      }
+    function nowTime() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     }
 
-    // Chuyển tab Đăng nhập / Đăng ký
-    function switchAuthTab(mode) {
-      authMode = mode;
-      document.getElementById('tab-login').classList.toggle('active', mode === 'login');
-      document.getElementById('tab-register').classList.toggle('active', mode === 'register');
-      document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Đăng nhập' : 'Đăng ký tài khoản';
-      document.getElementById('auth-msg').textContent = '';
-      document.getElementById('auth-msg').className = 'auth-msg';
+    function dmKey(a, b) {
+      return 'dm_' + [a, b].sort().join('__');
     }
 
-    // Xử lý Đăng ký / Đăng nhập
-    function handleAuth(e) {
+    function isFriend(other) {
+      return Boolean(me && other && (db.friends[me] || []).includes(other));
+    }
+
+    function initials(name) {
+      return (name || '🐭').slice(0, 2).toUpperCase();
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    // Auth
+    function setAuthMode(next) {
+      mode = next;
+      document.getElementById('tabLogin').classList.toggle('active', next === 'login');
+      document.getElementById('tabReg').classList.toggle('active', next === 'register');
+      document.getElementById('authSubmit').textContent = next === 'login' ? 'Đăng nhập' : 'Đăng ký';
+      const note = document.getElementById('authNote');
+      note.textContent = '';
+      note.className = 'auth-note';
+    }
+
+    function toggleEye() {
+      const inp = document.getElementById('pInput');
+      const btn = document.getElementById('eyeBtn');
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? '🙈' : '👁️';
+    }
+
+    function submitAuth(e) {
       e.preventDefault();
-      const username = document.getElementById('auth-username').value.trim();
-      const password = document.getElementById('auth-password').value;
-      const msgEl = document.getElementById('auth-msg');
+      db = readDB();
+      const u = document.getElementById('uInput').value.trim();
+      const p = document.getElementById('pInput').value;
+      const note = document.getElementById('authNote');
 
-      if (!username || !password) {
-        msgEl.textContent = 'Vui lòng nhập đầy đủ tên tài khoản và mật khẩu.';
-        msgEl.className = 'auth-msg error';
-        return;
-      }
+      if (!u || !p) return;
 
-      if (authMode === 'register') {
-        if (db.users[username]) {
-          msgEl.textContent = 'Tên tài khoản này đã tồn tại!';
-          msgEl.className = 'auth-msg error';
+      if (mode === 'register') {
+        if (db.users[u]) {
+          note.textContent = 'Tên tài khoản đã tồn tại.';
+          note.className = 'auth-note err';
           return;
         }
-        db.users[username] = {
-          password,
-          avatar: '🐭',
-          bio: 'Thành viên mới của ChuộtChat'
-        };
-        db.friends[username] = [];
-        // Tự động thêm vào nhóm chung
-        if (db.groups[0]) db.groups[0].members.push(username);
-        saveDB(db);
-        msgEl.textContent = 'Đăng ký thành công! Đang đăng nhập...';
-        msgEl.className = 'auth-msg success';
-        setTimeout(() => loginSuccess(username), 500);
+        db.users[u] = { password: p };
+        db.friends[u] = [];
+        if (db.groups[0] && !db.groups[0].members.includes(u)) db.groups[0].members.push(u);
+        writeDB(db);
+        enterApp(u);
       } else {
-        const user = db.users[username];
-        if (!user || user.password !== password) {
-          msgEl.textContent = 'Sai tên tài khoản hoặc mật khẩu (chỉ tài khoản đã đăng ký mới đăng nhập được).';
-          msgEl.className = 'auth-msg error';
+        if (!db.users[u] || db.users[u].password !== p) {
+          note.textContent = 'Sai tên tài khoản hoặc mật khẩu.';
+          note.className = 'auth-note err';
           return;
         }
-        loginSuccess(username);
+        if (db.groups[0] && !db.groups[0].members.includes(u)) {
+          db.groups[0].members.push(u);
+          writeDB(db);
+        }
+        enterApp(u);
       }
     }
 
-    function loginSuccess(username) {
-      currentUser = username;
-      document.getElementById('current-user-avatar').title = `Tài khoản: ${username}`;
-      document.getElementById('auth-screen').classList.add('hidden');
-      document.getElementById('app-screen').classList.add('visible');
-      switchTab('chats');
-      if (db.groups[0]) {
-        openChat('group', db.groups[0].id);
-      }
+    function enterApp(user) {
+      me = user;
+      active = null;
+      document.getElementById('meBadge').textContent = initials(user);
+      document.getElementById('meBadge').title = user;
+      document.getElementById('authWrap').classList.add('hide');
+      document.getElementById('appWrap').classList.add('show');
+      setView('chats');
+      if (db.groups[0]) openChat('group', db.groups[0].id);
     }
 
     function logout() {
-      currentUser = null;
-      activeChat = null;
-      document.getElementById('app-screen').classList.remove('visible');
-      document.getElementById('auth-screen').classList.remove('hidden');
-      document.getElementById('auth-password').value = '';
-      document.getElementById('auth-msg').textContent = '';
+      me = null;
+      active = null;
+      closeEmojiPop();
+      document.getElementById('pInput').value = '';
+      document.getElementById('appWrap').classList.remove('show');
+      document.getElementById('authWrap').classList.remove('hide');
     }
 
-    // Chuyển tab bên trái
-    function switchTab(tab) {
-      currentTab = tab;
-      document.getElementById('nav-chats').classList.toggle('active', tab === 'chats');
-      document.getElementById('nav-friends').classList.toggle('active', tab === 'friends');
-      document.getElementById('nav-search').classList.toggle('active', tab === 'search');
-
-      const titles = {
-        chats: 'Tin nhắn & Nhóm',
-        friends: 'Bạn bè',
-        search: 'Tìm & Kết bạn'
-      };
-      document.getElementById('sidebar-title').textContent = titles[tab];
-      document.getElementById('sidebar-search').value = '';
-      renderSidebar();
+    // Navigation
+    function setView(next) {
+      view = next;
+      document.getElementById('navChats').classList.toggle('active', next === 'chats');
+      document.getElementById('navFriends').classList.toggle('active', next === 'friends');
+      document.getElementById('navPeople').classList.toggle('active', next === 'people');
+      const map = { chats: 'Trò chuyện', friends: 'Bạn bè', people: 'Tài khoản & Kết bạn' };
+      document.getElementById('sideTitle').textContent = map[next];
+      renderSide();
     }
 
-    function getDirectChatId(u1, u2) {
-      return 'dm_' + [u1, u2].sort().join('__');
-    }
+    function renderSide() {
+      db = readDB();
+      const box = document.getElementById('sideList');
+      const q = document.getElementById('sideSearch').value.trim().toLowerCase();
+      const myFriends = db.friends[me] || [];
+      box.innerHTML = '';
 
-    function renderSidebar() {
-      const listEl = document.getElementById('sidebar-list');
-      const query = document.getElementById('sidebar-search').value.trim().toLowerCase();
-      listEl.innerHTML = '';
-
-      if (!currentUser) return;
-      const myFriends = db.friends[currentUser] || [];
-
-      if (currentTab === 'chats') {
-        // Nhóm
-        const myGroups = db.groups.filter(g => g.members.includes(currentUser));
-        myGroups.forEach(g => {
-          if (query && !g.name.toLowerCase().includes(query)) return;
+      if (view === 'chats') {
+        const groups = db.groups.filter(g => g.members.includes(me) && (!q || g.name.toLowerCase().includes(q)));
+        groups.forEach(g => {
           const msgs = db.messages[g.id] || [];
-          const lastMsg = msgs[msgs.length - 1];
-          const item = document.createElement('div');
-          item.className = 'list-item' + (activeChat?.type === 'group' && activeChat.id === g.id ? ' active' : '');
-          item.onclick = () => openChat('group', g.id);
-          item.innerHTML = `
-            <div class="avatar">${g.avatar || '🐭'}</div>
-            <div class="item-info">
-              <div class="item-top">
-                <div class="item-name">${g.name}</div>
-                <div class="item-time">${lastMsg ? lastMsg.time : ''}</div>
-              </div>
-              <div class="item-sub">${lastMsg ? `${lastMsg.sender}: ${lastMsg.text}` : `${g.members.length} thành viên`}</div>
-            </div>
-          `;
-          listEl.appendChild(item);
+          const last = msgs[msgs.length - 1];
+          const preview = last ? (last.image ? '[Hình ảnh]' : last.text) : `${g.members.length} thành viên`;
+          const el = document.createElement('div');
+          el.className = 'row' + (active?.kind === 'group' && active.id === g.id ? ' active' : '');
+          el.onclick = () => openChat('group', g.id);
+          el.innerHTML = `
+            <div class="av">🐭</div>
+            <div class="row-meta">
+              <div class="row-top"><span class="row-name">${esc(g.name)}</span><span class="row-time">${last ? esc(last.time) : ''}</span></div>
+              <div class="row-sub">${esc(preview)}</div>
+            </div>`;
+          box.appendChild(el);
         });
 
-        // Chat riêng với bạn bè
-        myFriends.forEach(friend => {
-          if (query && !friend.toLowerCase().includes(query)) return;
-          const chatId = getDirectChatId(currentUser, friend);
-          const msgs = db.messages[chatId] || [];
-          const lastMsg = msgs[msgs.length - 1];
-          const item = document.createElement('div');
-          item.className = 'list-item' + (activeChat?.type === 'user' && activeChat.id === friend ? ' active' : '');
-          item.onclick = () => openChat('user', friend);
-          item.innerHTML = `
-            <div class="avatar">${db.users[friend]?.avatar || '🐭'}</div>
-            <div class="item-info">
-              <div class="item-top">
-                <div class="item-name">${friend}</div>
-                <div class="item-time">${lastMsg ? lastMsg.time : ''}</div>
-              </div>
-              <div class="item-sub">${lastMsg ? lastMsg.text : 'Bắt đầu trò chuyện...'}</div>
-            </div>
-          `;
-          listEl.appendChild(item);
+        myFriends.filter(f => !q || f.toLowerCase().includes(q)).forEach(f => {
+          const msgs = db.messages[dmKey(me, f)] || [];
+          const last = msgs[msgs.length - 1];
+          const preview = last ? (last.image ? '[Hình ảnh]' : last.text) : 'Đã kết bạn · Nhắn ngay';
+          const el = document.createElement('div');
+          el.className = 'row' + (active?.kind === 'dm' && active.id === f ? ' active' : '');
+          el.onclick = () => openChat('dm', f);
+          el.innerHTML = `
+            <div class="av">${esc(initials(f))}</div>
+            <div class="row-meta">
+              <div class="row-top"><span class="row-name">${esc(f)}</span><span class="row-time">${last ? esc(last.time) : ''}</span></div>
+              <div class="row-sub">${esc(preview)}</div>
+            </div>`;
+          box.appendChild(el);
         });
+
+        if (!box.children.length) box.innerHTML = '<div class="empty-tip">Chưa có cuộc trò chuyện nào. Vào mục ➕ để kết bạn với tài khoản đã tạo.</div>';
       }
 
-      if (currentTab === 'friends') {
-        if (myFriends.length === 0) {
-          listEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;">Chưa có bạn bè nào. Hãy vào mục Tìm kiếm để kết bạn!</div>`;
+      if (view === 'friends') {
+        const list = myFriends.filter(f => !q || f.toLowerCase().includes(q));
+        if (!list.length) {
+          box.innerHTML = '<div class="empty-tip">Bạn chưa có bạn bè nào.</div>';
           return;
         }
-        myFriends.forEach(friend => {
-          if (query && !friend.toLowerCase().includes(query)) return;
-          const item = document.createElement('div');
-          item.className = 'list-item';
-          item.onclick = () => openChat('user', friend);
-          item.innerHTML = `
-            <div class="avatar">${db.users[friend]?.avatar || '🐭'}</div>
-            <div class="item-info">
-              <div class="item-name">${friend}</div>
-              <div class="item-sub">${db.users[friend]?.bio || 'Bạn bè'}</div>
-            </div>
-            <button class="small-btn secondary" onclick="event.stopPropagation(); openChat('user', '${friend}')">Nhắn tin</button>
-          `;
-          listEl.appendChild(item);
+        list.forEach(f => {
+          const el = document.createElement('div');
+          el.className = 'row';
+          el.onclick = () => openChat('dm', f);
+          el.innerHTML = `
+            <div class="av">${esc(initials(f))}</div>
+            <div class="row-meta"><div class="row-name">${esc(f)}</div><div class="row-sub">Bạn bè</div></div>
+            <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();removeFriend('${esc(f)}')">Hủy</button>`;
+          box.appendChild(el);
         });
       }
 
-      if (currentTab === 'search') {
-        const allUsers = Object.keys(db.users).filter(u => u !== currentUser);
-        allUsers.forEach(u => {
-          if (query && !u.toLowerCase().includes(query)) return;
-          const isFriend = myFriends.includes(u);
-          const item = document.createElement('div');
-          item.className = 'list-item';
-          item.innerHTML = `
-            <div class="avatar">${db.users[u]?.avatar || '🐭'}</div>
-            <div class="item-info">
-              <div class="item-name">${u}</div>
-              <div class="item-sub">${db.users[u]?.bio || 'Thành viên'}</div>
-            </div>
-            <button class="small-btn ${isFriend ? 'secondary' : ''}" onclick="toggleFriend('${u}')">
-              ${isFriend ? 'Đã kết bạn' : 'Kết bạn'}
-            </button>
-          `;
-          listEl.appendChild(item);
-        });
-      }
-    }
-
-    function toggleFriend(targetUser) {
-      if (!db.friends[currentUser]) db.friends[currentUser] = [];
-      if (!db.friends[targetUser]) db.friends[targetUser] = [];
-
-      const idx = db.friends[currentUser].indexOf(targetUser);
-      if (idx === -1) {
-        db.friends[currentUser].push(targetUser);
-        if (!db.friends[targetUser].includes(currentUser)) {
-          db.friends[targetUser].push(currentUser);
+      if (view === 'people') {
+        const others = Object.keys(db.users).filter(u => u !== me && (!q || u.toLowerCase().includes(q)));
+        if (!others.length) {
+          box.innerHTML = '<div class="empty-tip">Chưa có tài khoản khác được đăng ký trên trình duyệt này.</div>';
+          return;
         }
-      } else {
-        db.friends[currentUser].splice(idx, 1);
+        others.forEach(u => {
+          const friend = isFriend(u);
+          const el = document.createElement('div');
+          el.className = 'row';
+          el.innerHTML = `
+            <div class="av">${esc(initials(u))}</div>
+            <div class="row-meta"><div class="row-name">${esc(u)}</div><div class="row-sub">${friend ? 'Đã kết bạn' : 'Tài khoản đã đăng ký'}</div></div>
+            <button class="btn ${friend ? 'btn-ghost' : 'btn-primary'} btn-sm" onclick="addFriend('${esc(u)}')">${friend ? 'Nhắn' : 'Kết bạn'}</button>`;
+          if (friend) el.onclick = () => openChat('dm', u);
+          box.appendChild(el);
+        });
       }
-      saveDB(db);
-      renderSidebar();
     }
 
-    function openChat(type, id) {
-      activeChat = { type, id };
-      document.getElementById('chat-form').style.display = 'flex';
-
-      if (type === 'group') {
-        const group = db.groups.find(g => g.id === id);
-        document.getElementById('chat-avatar').textContent = group?.avatar || '🐭';
-        document.getElementById('chat-title').textContent = group?.name || 'Nhóm';
-        document.getElementById('chat-subtitle').textContent = `${group?.members.length || 0} thành viên`;
-      } else {
-        document.getElementById('chat-avatar').textContent = db.users[id]?.avatar || '🐭';
-        document.getElementById('chat-title').textContent = id;
-        document.getElementById('chat-subtitle').textContent = 'Đang hoạt động';
-      }
-
-      renderSidebar();
-      renderMessages();
+    function addFriend(target) {
+      db = readDB();
+      if (!db.users[target] || target === me) return;
+      db.friends[me] = db.friends[me] || [];
+      db.friends[target] = db.friends[target] || [];
+      if (!db.friends[me].includes(target)) db.friends[me].push(target);
+      if (!db.friends[target].includes(me)) db.friends[target].push(me);
+      writeDB(db);
+      renderSide();
+      openChat('dm', target);
     }
 
-    function renderMessages() {
-      const container = document.getElementById('messages-container');
-      container.innerHTML = '';
-      if (!activeChat) return;
+    function removeFriend(target) {
+      db = readDB();
+      db.friends[me] = (db.friends[me] || []).filter(x => x !== target);
+      db.friends[target] = (db.friends[target] || []).filter(x => x !== me);
+      writeDB(db);
+      renderSide();
+      if (active?.kind === 'dm' && active.id === target) openChat('dm', target);
+    }
 
-      const chatKey = activeChat.type === 'group' ? activeChat.id : getDirectChatId(currentUser, activeChat.id);
-      const msgs = db.messages[chatKey] || [];
+    // Chat
+    function openChat(kind, id) {
+      db = readDB();
+      active = { kind, id };
+      closeEmojiPop();
 
-      if (msgs.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <div class="big-emoji">💬</div>
-            <h3>Chưa có tin nhắn</h3>
-            <p>Hãy gửi lời chào đầu tiên ngay nhé!</p>
-          </div>
-        `;
+      const titleEl = document.getElementById('chatTitle');
+      const subEl = document.getElementById('chatSub');
+      const avEl = document.getElementById('chatAv');
+      const actEl = document.getElementById('chatAction');
+      const composer = document.getElementById('composer');
+      const lockBar = document.getElementById('lockBar');
+
+      actEl.innerHTML = '';
+
+      if (kind === 'group') {
+        const g = db.groups.find(x => x.id === id);
+        if (!g) return;
+        avEl.textContent = '🐭';
+        titleEl.textContent = g.name;
+        subEl.textContent = `${g.members.length} thành viên`;
+        composer.style.display = 'flex';
+        lockBar.style.display = 'none';
+      } else {
+        avEl.textContent = initials(id);
+        titleEl.textContent = id;
+        const ok = isFriend(id);
+        subEl.textContent = ok ? 'Đã kết bạn · Có thể nhắn tin & gửi ảnh' : 'Chưa kết bạn';
+        composer.style.display = ok ? 'flex' : 'none';
+        lockBar.style.display = ok ? 'none' : 'flex';
+        document.getElementById('lockText').textContent = `Bạn và ${id} chưa kết bạn nên chưa thể nhắn tin.`;
+        const lockBtn = document.getElementById('lockBtn');
+        lockBtn.onclick = () => addFriend(id);
+      }
+
+      renderSide();
+      renderMsgs();
+    }
+
+    function renderMsgs() {
+      db = readDB();
+      const box = document.getElementById('msgs');
+      box.innerHTML = '';
+      if (!active) return;
+
+      const key = active.kind === 'group' ? active.id : dmKey(me, active.id);
+      const list = db.messages[key] || [];
+
+      if (!list.length) {
+        box.innerHTML = '<div class="empty-tip">Chưa có tin nhắn. Gửi lời chào hoặc ảnh đầu tiên nhé!</div>';
         return;
       }
 
-      msgs.forEach(m => {
-        const isMe = m.sender === currentUser;
+      list.forEach(m => {
+        if (m.system) {
+          const tip = document.createElement('div');
+          tip.className = 'empty-tip';
+          tip.textContent = m.text;
+          box.appendChild(tip);
+          return;
+        }
+        const isMe = m.sender === me;
         const row = document.createElement('div');
-        row.className = `msg-row ${isMe ? 'me' : 'other'}`;
+        row.className = 'msg ' + (isMe ? 'me' : 'other');
+
+        let body = '';
+        if (m.image) {
+          body = `<div class="bubble img-only"><img src="${m.image}" alt="Ảnh gửi" onclick="openLightbox(this.src)"></div>`;
+        } else {
+          body = `<div class="bubble">${esc(m.text)}</div>`;
+        }
+
         row.innerHTML = `
-          ${activeChat.type === 'group' && !isMe ? `<div class="msg-sender">${m.sender}</div>` : ''}
-          <div class="msg-bubble">${escapeHtml(m.text)}</div>
-          <div class="msg-time">${m.time}</div>
-        `;
-        container.appendChild(row);
+          ${active.kind === 'group' && !isMe ? `<div class="msg-who">${esc(m.sender)}</div>` : ''}
+          ${body}
+          <div class="msg-time">${esc(m.time)}</div>`;
+        box.appendChild(row);
       });
-
-      container.scrollTop = container.scrollHeight;
+      box.scrollTop = box.scrollHeight;
     }
 
-    function sendMessage(e) {
+    function canSendCurrent() {
+      if (!active) return false;
+      if (active.kind === 'group') return true;
+      return isFriend(active.id);
+    }
+
+    function appendMsg(payload) {
+      if (!canSendCurrent()) return;
+      db = readDB();
+      const key = active.kind === 'group' ? active.id : dmKey(me, active.id);
+      db.messages[key] = db.messages[key] || [];
+      db.messages[key].push({ sender: me, time: nowTime(), ...payload });
+      writeDB(db);
+      renderMsgs();
+      renderSide();
+    }
+
+    function sendText(e) {
       e.preventDefault();
-      if (!activeChat) return;
-      const input = document.getElementById('message-input');
-      const text = input.value.trim();
+      const inp = document.getElementById('msgInput');
+      const text = inp.value.trim();
       if (!text) return;
-
-      const chatKey = activeChat.type === 'group' ? activeChat.id : getDirectChatId(currentUser, activeChat.id);
-      if (!db.messages[chatKey]) db.messages[chatKey] = [];
-
-      const now = new Date();
-      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-      db.messages[chatKey].push({ sender: currentUser, text, time });
-      saveDB(db);
-      input.value = '';
-      renderMessages();
-      renderSidebar();
+      appendMsg({ text });
+      inp.value = '';
+      closeEmojiPop();
     }
 
-    function insertMouseEmoji() {
-      const input = document.getElementById('message-input');
-      const emojis = ['🐭', '🐁', '🧀', '🖤', '🤍'];
-      input.value += emojis[Math.floor(Math.random() * emojis.length)];
-      input.focus();
+    // Gửi ảnh (nén nhẹ bằng canvas để giữ localStorage gọn)
+    function sendImage(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file || !canSendCurrent()) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 900;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          appendMsg({ image: dataUrl });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
     }
 
-    // Modal tạo nhóm
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    // Biểu cảm FB
+    (function initEmojis() {
+      const pop = document.getElementById('emojiPop');
+      FB_EMOJIS.forEach(em => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = em;
+        b.onclick = () => {
+          const inp = document.getElementById('msgInput');
+          inp.value += em;
+          inp.focus();
+        };
+        pop.appendChild(b);
+      });
+    })();
+
+    function toggleEmojiPop(e) {
+      e.stopPropagation();
+      document.getElementById('emojiPop').classList.toggle('open');
+    }
+    function closeEmojiPop() {
+      document.getElementById('emojiPop').classList.remove('open');
+    }
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#emojiPop') && !e.target.closest('.tool-btn')) closeEmojiPop();
+    });
+
+    // Nhóm
     function openGroupModal() {
-      const list = document.getElementById('group-members-list');
-      list.innerHTML = '';
-      const myFriends = db.friends[currentUser] || [];
-
-      if (myFriends.length === 0) {
-        list.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">Bạn cần kết bạn trước khi thêm thành viên vào nhóm.</div>`;
+      db = readDB();
+      const box = document.getElementById('groupChecks');
+      const friends = db.friends[me] || [];
+      box.innerHTML = '';
+      if (!friends.length) {
+        box.innerHTML = '<div class="empty-tip">Hãy kết bạn trước để thêm vào nhóm.</div>';
       } else {
-        myFriends.forEach(f => {
-          const label = document.createElement('label');
-          label.className = 'member-check-item';
-          label.innerHTML = `
-            <span>${db.users[f]?.avatar || '🐭'} ${f}</span>
-            <input type="checkbox" value="${f}">
-          `;
-          list.appendChild(label);
+        friends.forEach(f => {
+          const lbl = document.createElement('label');
+          lbl.className = 'check-row';
+          lbl.innerHTML = `<span>${esc(f)}</span><input type="checkbox" value="${esc(f)}">`;
+          box.appendChild(lbl);
         });
       }
-      document.getElementById('group-modal').classList.add('open');
+      document.getElementById('groupModal').classList.add('open');
     }
 
     function closeGroupModal() {
-      document.getElementById('group-modal').classList.remove('open');
-      document.getElementById('group-name-input').value = '';
+      document.getElementById('groupModal').classList.remove('open');
+      document.getElementById('groupName').value = '';
     }
 
     function createGroup() {
-      const name = document.getElementById('group-name-input').value.trim();
-      if (!name) return alert('Vui lòng nhập tên nhóm!');
-
-      const checked = Array.from(document.querySelectorAll('#group-members-list input:checked')).map(el => el.value);
+      const name = document.getElementById('groupName').value.trim();
+      if (!name) return;
+      const picked = [...document.querySelectorAll('#groupChecks input:checked')].map(i => i.value);
+      db = readDB();
       const id = 'grp_' + Date.now();
-      db.groups.unshift({
-        id,
-        name,
-        members: [currentUser, ...checked],
-        avatar: '🐭'
-      });
-      db.messages[id] = [
-        { sender: currentUser, text: `Đã tạo nhóm "${name}" 🐭`, time: new Date().toTimeString().slice(0,5) }
-      ];
-      saveDB(db);
+      db.groups.unshift({ id, name, members: [me, ...picked] });
+      db.messages[id] = [{ sender: 'Hệ thống', text: `Nhóm "${name}" đã được tạo 🐭`, time: nowTime(), system: true }];
+      writeDB(db);
       closeGroupModal();
-      switchTab('chats');
+      setView('chats');
       openChat('group', id);
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
+    // Đồng bộ khi mở nhiều tab
+    window.addEventListener('storage', e => {
+      if (e.key === DB_KEY && me) {
+        renderSide();
+        if (active) openChat(active.kind, active.id);
+      }
+    });
   </script>
 </body>
 </html>
