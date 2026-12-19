@@ -33,6 +33,7 @@ h2{font-size:1.6rem;margin:36px 0 16px}h3{margin:26px 0 10px}
 .sv span,.bcard p{color:var(--mut);font-size:.92rem}
 .click{cursor:pointer;transition:.2s}.click:hover{transform:translateY(-4px);border-color:var(--fg)}
 .bcard .pr{display:block;font-size:1.4rem;font-weight:900;margin:12px 0}
+.bimg{height:130px;border-radius:10px;background:var(--line) center/cover;margin-bottom:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 .box{aspect-ratio:1/1;border:1px solid var(--line);background:var(--card);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
 .box:hover{transform:translateY(-4px);border-color:var(--fg)}
@@ -44,14 +45,13 @@ h2{font-size:1.6rem;margin:36px 0 16px}h3{margin:26px 0 10px}
 .contact a.off{opacity:.5;pointer-events:none}
 .contact small{font-weight:400;opacity:.7}
 footer{text-align:center;color:var(--mut);font-size:.85rem;padding:30px 5% 50px;border-top:1px solid var(--line);margin-top:40px}
-#auth{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
+#auth{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .abox{width:100%;max-width:360px;display:grid;gap:12px;text-align:center}
 .tabs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .tabs button{flex:1;padding:10px;border:0;background:transparent;color:var(--fg);font-weight:700;cursor:pointer}
 .tabs button.on{background:var(--fg);color:var(--bg)}
-input{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:1rem;width:100%}
-.pw{position:relative}.pw input{padding-right:46px}
-.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:1.2rem;cursor:pointer}
+input,textarea,select{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:1rem;width:100%;font-family:inherit}
+select{width:auto}
 .or{color:var(--mut);font-size:.85rem}
 #err{color:#e11;font-size:.92rem;font-weight:600;min-height:1.3em}
 #fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:200;image-rendering:pixelated;background:#000;transition:opacity .4s}
@@ -67,8 +67,9 @@ input{padding:12px 14px;border-radius:10px;border:1px solid var(--line);backgrou
 #res{margin-top:14px;font-weight:700;min-height:3em}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .row input[type=color]{width:50px;height:40px;padding:2px}
-.row input:not([type=color]){flex:1;min-width:130px}
-.pl{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row input:not([type=color]):not([type=checkbox]),.row textarea{flex:1;min-width:130px}
+.pl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pl input{flex:1;min-width:110px;padding:8px 10px;font-size:.9rem}
 .note{color:var(--mut);font-size:.88rem}
 </style>
 </head>
@@ -76,40 +77,41 @@ input{padding:12px 14px;border-radius:10px;border:1px solid var(--line);backgrou
 
 <div id="auth" hidden>
   <div class="abox">
-    <div class="logo">⬛ BLOX FRUIT SHOP</div>
+    <div class="logo logoT">⬛ BLOX FRUIT SHOP</div>
     <div class="tabs"><button id="tL" class="on">Đăng nhập</button><button id="tR">Đăng ký</button></div>
-    <input id="u" placeholder="Tên tài khoản" autocomplete="username">
-    <div class="pw"><input id="p" type="password" placeholder="Mật khẩu" autocomplete="current-password"><button id="eye" type="button">👁</button></div>
-    <button class="btn" id="goBtn">Đăng nhập</button>
+    <p class="note" id="hint"></p>
+    <input id="u" placeholder="Tên hiển thị của bạn" hidden>
+    <button class="btn" id="gBtn">✉ Đăng nhập bằng Gmail</button>
+    <div class="or">─── hoặc số điện thoại ───</div>
+    <input id="ph" type="tel" placeholder="Số điện thoại (vd: 0966045877)">
+    <button class="btn out" id="sendBtn">Gửi mã SMS</button>
+    <div id="codeBox" hidden style="display:grid;gap:12px"><input id="code" placeholder="Nhập mã 6 số" inputmode="numeric"><button class="btn" id="verBtn">Xác nhận</button></div>
     <p id="err"></p>
-    <div class="or">─── hoặc ───</div>
-    <button class="btn out" id="gBtn">✉ Đăng nhập bằng Gmail</button>
+    <div id="rc"></div>
   </div>
 </div>
 
 <div id="app" hidden>
 <header>
-  <div class="logo">⬛ BLOX FRUIT SHOP</div>
-  <nav>
-    <a data-p="home" class="active">Trang chủ</a><a data-p="buy">Mua acc</a><a data-p="shop">Sản phẩm</a><a data-p="contact">Liên hệ</a><a data-p="set" id="navSet" hidden>⚙ Cài đặt</a>
-  </nav>
+  <div class="logo logoT">⬛ BLOX FRUIT SHOP</div>
+  <nav id="nav"></nav>
   <div class="me"><span id="meName"></span><button class="btn out sm" id="logout">Thoát</button></div>
 </header>
 
 <section id="home" class="page active">
   <div class="hero">
-    <h1>Xin chào! 👋<br>Chào mừng đến Shop Blox Fruit</h1>
-    <p>Uy tín – nhanh chóng – giá rẻ. Chuyên bán acc Blox Fruit cho mọi level.</p>
+    <h1 id="hTitle"></h1>
+    <p id="hSub"></p>
     <div class="btns"><a class="btn" data-go="buy">Mua acc</a><a class="btn out" data-go="contact">Liên hệ ngay</a></div>
   </div>
   <h2>Dịch vụ của shop</h2>
   <div class="services"><div class="sv click" id="openWheel"><b>🎲 Random acc 10k</b><span>Bấm vào để quay vòng quay may mắn, giảm giá từ 10% đến 50%!</span></div></div>
 </section>
-<section id="buy" class="page"><h2 style="margin-top:0">Mua acc</h2><div class="bgrid" id="bgrid"></div></section>
-<section id="shop" class="page"><h2 style="margin-top:0">Sản phẩm</h2><div class="grid" id="grid"></div></section>
-<section id="contact" class="page"><h2 style="margin-top:0">Liên hệ & hỗ trợ</h2><p class="note">Bấm vào để chuyển thẳng tới trang của shop.</p><div class="contact" id="ct"></div></section>
+<section id="buy" class="page"><h2 style="margin-top:0" id="hb"></h2><div class="bgrid" id="bgrid"></div></section>
+<section id="shop" class="page"><h2 style="margin-top:0" id="hs"></h2><div class="grid" id="grid"></div></section>
+<section id="contact" class="page"><h2 style="margin-top:0" id="hc"></h2><p class="note">Bấm vào để chuyển thẳng tới trang của shop.</p><div class="contact" id="ct"></div></section>
 <section id="set" class="page"></section>
-<footer>© 2026 Shop Blox Fruit. Giao dịch uy tín.</footer>
+<footer id="foot"></footer>
 </div>
 
 <canvas id="fx" hidden></canvas>
@@ -124,59 +126,87 @@ input{padding:12px 14px;border-radius:10px;border:1px solid var(--line);backgrou
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile,signOut,GoogleAuthProvider,signInWithPopup}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,addDoc,deleteDoc,getDocs,collection,query,orderBy}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getAuth,onAuthStateChanged,signOut,GoogleAuthProvider,signInWithPopup,RecaptchaVerifier,signInWithPhoneNumber}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,getDocs,collection,query,orderBy}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-/* ====== DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY ====== */
+/* ====== DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY (thay các chữ DAN_VAO) ====== */
 const firebaseConfig={apiKey:"DAN_VAO",authDomain:"DAN_VAO",projectId:"DAN_VAO",appId:"DAN_VAO"};
 
+const OK=!JSON.stringify(firebaseConfig).includes("DAN_VAO");
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-const ADMIN_MAIL="hangiahuy@shopblox.app";
+const ADMIN_MAIL="huymenhuykaise@gmail.com",ADMIN_TEL="+84966045877";
+const isAdminUser=u=>!!u&&(((u.email||"").toLowerCase()===ADMIN_MAIL&&u.emailVerified)||u.phoneNumber===ADMIN_TEL);
+const isAdmin=()=>isAdminUser(auth.currentUser);
 const SLICES=[10,20,30,40,50],WEIGHT=[35,30,20,10,5],BASE=10000;
-const buyItems=[{name:"Mua acc 50k có V4",price:"50.000đ",desc:"Acc đã có Race V4, giao nhanh."},{name:"Mua acc có trái Quỷ",price:"Liên hệ",desc:"Acc sở hữu trái Quỷ, nhiều lựa chọn."}];
 const CT=[["tiktok","TikTok","@teslashiny"],["zalo","Zalo / Nhắn tin","0966045877"],["fb","Facebook","Hanhuy Hanhuy"],["discord","Hỗ trợ Discord","Sắp cập nhật"]];
 const DL={tiktok:"https://www.tiktok.com/@teslashiny",zalo:"https://zalo.me/0966045877",fb:"https://www.facebook.com/search/top?q=Hanhuy%20Hanhuy",discord:""};
+const DNAV=[["home","Trang chủ"],["buy","Mua acc"],["shop","Sản phẩm"],["contact","Liên hệ"]].map(([id,label])=>({id,label,show:true}));
+const DI={shop:"BLOX FRUIT SHOP",title:"Xin chào! 👋\nChào mừng đến Shop Blox Fruit",sub:"Uy tín – nhanh chóng – giá rẻ. Chuyên bán acc Blox Fruit cho mọi level.",footer:"© 2026 Shop Blox Fruit. Giao dịch uy tín."};
+const DBUY=[{name:"Mua acc 50k có V4",price:"50.000đ",desc:"Acc đã có Race V4, giao nhanh."},{name:"Mua acc có trái Quỷ",price:"Liên hệ",desc:"Acc sở hữu trái Quỷ, nhiều lựa chọn."}];
+const NOCFG="⚠ Chưa dán cấu hình Firebase vào code (thay các chữ DAN_VAO).";
+const MSG={"auth/api-key-not-valid.-please-pass-a-valid-api-key.":NOCFG,"auth/invalid-api-key":NOCFG,"app/not-registered":"Tài khoản chưa đăng ký. Hãy chuyển sang tab Đăng ký.","app/no-code":"Hãy bấm Gửi mã SMS trước.","auth/invalid-verification-code":"Sai mã xác nhận.","auth/code-expired":"Mã đã hết hạn, hãy gửi lại.","auth/invalid-phone-number":"Số điện thoại không hợp lệ.","auth/too-many-requests":"Thử quá nhiều lần, vui lòng đợi một lúc.","auth/popup-closed-by-user":"Bạn đã đóng cửa sổ đăng nhập Gmail.","auth/popup-blocked":"Trình duyệt đang chặn cửa sổ đăng nhập, hãy cho phép popup.","auth/unauthorized-domain":"Tên miền web chưa được thêm vào Authorized domains trong Firebase.","auth/operation-not-allowed":"Chưa bật phương thức đăng nhập này trong Firebase.","auth/billing-not-enabled":"Đăng nhập bằng SĐT cần bật gói Blaze trong Firebase.","auth/quota-exceeded":"Đã hết lượt gửi SMS.","permission-denied":"Chưa cài Rules cho Firestore (xem hướng dẫn)."};
 
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>n.toLocaleString("vi-VN")+"đ";
-const isAdmin=()=>auth.currentUser?.email===ADMIN_MAIL;
-let cfg={colors:{},links:{...DL}},products=[],busy=false,mode="L";
+const err=t=>$("#err").textContent=t;
+function mkCfg(d){const nav=(Array.isArray(d.nav)?d.nav:[]).filter(n=>DNAV.some(x=>x.id===n.id));DNAV.forEach(x=>{if(!nav.some(n=>n.id===x.id))nav.push({...x})});
+  return{colors:d.colors||{},links:{...DL,...(d.links||{})},info:{...DI,...(d.info||{})},nav,seeded:!!d.seeded}}
+let cfg=mkCfg({}),products=[],busy=false,mode="L",cur="home",conf=null,rv=null;
+async function loadCfg(){try{const c=await getDoc(doc(db,"site","config"));if(c.exists())cfg=mkCfg(c.data())}catch(e){}}
+const saveCfg=()=>setDoc(doc(db,"site","config"),cfg).catch(e=>alert("Lỗi lưu: "+e.code));
+const pickImg=f=>new Promise(res=>{if(!f)return res("");const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,500/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=im.width*k;cv.height=im.height*k;cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL("image/jpeg",.7))};im.src=fr.result};fr.readAsDataURL(f)});
 
-/* ===== ĐĂNG NHẬP ===== */
-const setMode=m=>{mode=m;$("#tL").classList.toggle("on",m=="L");$("#tR").classList.toggle("on",m=="R");$("#goBtn").textContent=m=="L"?"Đăng nhập":"Tạo tài khoản";$("#err").textContent=""};
-$("#tL").onclick=()=>setMode("L");$("#tR").onclick=()=>setMode("R");
-$("#eye").onclick=()=>{const p=$("#p");p.type=p.type=="password"?"text":"password";$("#eye").textContent=p.type=="password"?"👁":"🙈"};
-$("#p").onkeydown=e=>{if(e.key==="Enter")$("#goBtn").click()};
-const MSG={"auth/email-already-in-use":"Tên này đã được đăng ký.","auth/invalid-credential":"Sai mật khẩu hoặc tài khoản chưa đăng ký.","auth/wrong-password":"Sai mật khẩu.","auth/user-not-found":"Tài khoản chưa đăng ký. Hãy đăng ký trước.","auth/weak-password":"Mật khẩu phải từ 6 ký tự.","auth/popup-closed-by-user":"Bạn đã đóng cửa sổ đăng nhập Gmail.","auth/too-many-requests":"Thử quá nhiều lần, vui lòng đợi một lúc."};
-async function doAuth(fn){busy=true;$("#err").textContent="";
-  try{await fn();busy=false;intro(()=>enter(auth.currentUser))}
-  catch(e){busy=false;$("#err").textContent=MSG[e.code]||"Lỗi: "+(e.code||e.message)}}
-$("#goBtn").onclick=()=>{const n=$("#u").value.trim(),pw=$("#p").value,e=t=>$("#err").textContent=t;
-  if(!/^[A-Za-z0-9_.]{3,20}$/.test(n))return e("Tên chỉ gồm chữ không dấu, số, _ hoặc . (3–20 ký tự).");
-  if(!pw)return e("Vui lòng nhập mật khẩu.");
-  const mail=n.toLowerCase()+"@shopblox.app";
-  doAuth(mode=="R"?async()=>{const c=await createUserWithEmailAndPassword(auth,mail,pw);await updateProfile(c.user,{displayName:n})}:()=>signInWithEmailAndPassword(auth,mail,pw))};
-$("#gBtn").onclick=()=>doAuth(()=>signInWithPopup(auth,new GoogleAuthProvider()));
+/* ===== ĐĂNG KÝ / ĐĂNG NHẬP (Gmail hoặc SĐT) ===== */
+function setMode(m){mode=m;$("#tL").classList.toggle("on",m=="L");$("#tR").classList.toggle("on",m=="R");$("#u").hidden=m!="R";
+  $("#gBtn").textContent=m=="L"?"✉ Đăng nhập bằng Gmail":"✉ Đăng ký bằng Gmail";
+  $("#hint").textContent=m=="L"?"Chỉ tài khoản đã đăng ký mới đăng nhập được.":"Đăng ký bắt buộc bằng Gmail hoặc số điện thoại.";
+  $("#codeBox").hidden=true;conf=null;err("")}
+$("#tL").onclick=()=>setMode("L");$("#tR").onclick=()=>setMode("R");setMode("L");
+function normPhone(s){s=s.replace(/[\s.\-()]/g,"");if(/^0\d{9}$/.test(s))return"+84"+s.slice(1);if(/^84\d{9}$/.test(s))return"+"+s;if(/^\+\d{9,14}$/.test(s))return s;return null}
+async function finish(u,name){
+  const ref=doc(db,"users",u.uid),s=await getDoc(ref),adm=isAdminUser(u);
+  if(mode==="R"||adm){if(!s.exists())await setDoc(ref,{name:name||u.displayName||(adm?"Admin":"Thành viên"),email:u.email||"",phone:u.phoneNumber||"",t:Date.now()})}
+  else if(!s.exists()){try{await u.delete()}catch(e){}try{await signOut(auth)}catch(e){}throw{code:"app/not-registered"}}
+  busy=false;intro(()=>enter(u))}
+async function doAuth(fn){err("");if(!OK)return err(NOCFG);busy=true;
+  try{const u=await fn();await finish(u,$("#u").value.trim())}
+  catch(e){busy=false;err(MSG[e.code]||"Lỗi: "+(e.code||e.message))}}
+$("#gBtn").onclick=()=>doAuth(async()=>(await signInWithPopup(auth,new GoogleAuthProvider())).user);
+$("#sendBtn").onclick=async()=>{err("");if(!OK)return err(NOCFG);const ph=normPhone($("#ph").value);
+  if(!ph)return err("Số điện thoại không hợp lệ.");
+  if(mode=="R"&&!$("#u").value.trim())return err("Vui lòng nhập tên hiển thị.");
+  try{rv=rv||new RecaptchaVerifier(auth,"rc",{size:"invisible"});conf=await signInWithPhoneNumber(auth,ph,rv);$("#codeBox").hidden=false;$("#hint").textContent="Đã gửi mã SMS tới "+ph+". Nhập mã để tiếp tục."}
+  catch(e){try{rv&&rv.clear()}catch(_){}rv=null;err(MSG[e.code]||"Lỗi: "+(e.code||e.message))}};
+$("#verBtn").onclick=()=>doAuth(async()=>{if(!conf)throw{code:"app/no-code"};return(await conf.confirm($("#code").value.trim())).user});
+$("#code").onkeydown=e=>{if(e.key==="Enter")$("#verBtn").click()};
 $("#logout").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{if(busy)return;if(u)enter(u);else{$("#app").hidden=true;$("#auth").hidden=false;$("#u").value=$("#p").value=""}});
-async function enter(u){$("#auth").hidden=true;$("#app").hidden=false;
-  $("#meName").textContent="👤 "+(u.displayName||u.email.split("@")[0]);$("#navSet").hidden=!isAdmin();
-  try{const c=await getDoc(doc(db,"site","config"));if(c.exists()){const d=c.data();cfg={colors:d.colors||{},links:{...DL,...(d.links||{})}}}
-    const q=await getDocs(query(collection(db,"products"),orderBy("t")));products=q.docs.map(d=>({id:d.id,...d.data()}))}catch(e){console.error(e)}
+onAuthStateChanged(auth,u=>{if(busy)return;if(u)enter(u);else{$("#app").hidden=true;$("#auth").hidden=false;$("#ph").value=$("#code").value=$("#u").value="";setMode("L")}});
+loadCfg().then(renderAll);
+
+async function enter(u){let nm=u.displayName||u.email||u.phoneNumber||"";
+  try{const s=await getDoc(doc(db,"users",u.uid));if(!s.exists()&&!isAdminUser(u)){await signOut(auth);return}if(s.exists()&&s.data().name)nm=s.data().name}catch(e){}
+  $("#auth").hidden=true;$("#app").hidden=false;$("#meName").textContent="👤 "+nm;
+  try{await loadCfg();const q=await getDocs(query(collection(db,"products"),orderBy("t")));products=q.docs.map(d=>({id:d.id,...d.data()}));
+    if(isAdminUser(u)&&!cfg.seeded&&!products.some(p=>p.cat==="buy")){let k=0;for(const b of DBUY){const p={...b,cat:"buy",img:"",t:Date.now()+k++};const r=await addDoc(collection(db,"products"),p);products.push({id:r.id,...p})}cfg.seeded=true;await saveCfg()}}catch(e){console.error(e)}
   renderAll();go("home")}
 
 /* ===== TRANG ===== */
-function go(id){if(id==="set"){if(!isAdmin())id="home";else renderSettings()}
-  $$(".page").forEach(e=>e.classList.toggle("active",e.id===id));$$("nav a").forEach(e=>e.classList.toggle("active",e.dataset.p===id));scrollTo({top:0})}
-window.go=go;
-$$("[data-p]").forEach(a=>a.onclick=()=>go(a.dataset.p));$$("[data-go]").forEach(a=>a.onclick=()=>go(a.dataset.go));
+function go(id){if(id==="set"){if(!isAdmin())id="home";else renderSettings()}cur=id;$$(".page").forEach(e=>e.classList.toggle("active",e.id===id));renderNav();scrollTo({top:0})}
+window.go=go;$$("[data-go]").forEach(a=>a.onclick=()=>go(a.dataset.go));
+function renderNav(){const a=isAdmin();
+  $("#nav").innerHTML=cfg.nav.filter(n=>n.show||a).map(n=>`<a data-p="${n.id}" class="${cur===n.id?"active":""}">${esc(n.label)}${n.show?"":" 🙈"}</a>`).join("")+(a?`<a data-p="set" class="${cur==="set"?"active":""}">⚙ Cài đặt</a>`:"");
+  $$("#nav a").forEach(x=>x.onclick=()=>go(x.dataset.p))}
 function applyTheme(){const r=document.documentElement.style,c=cfg.colors;["bg","fg","card","mut","line"].forEach(k=>r.removeProperty("--"+k));
   if(c.bg||c.fg){r.setProperty("--mut","color-mix(in srgb,var(--fg) 55%,var(--bg))");r.setProperty("--line","color-mix(in srgb,var(--fg) 15%,var(--bg))")}
   ["bg","fg","card"].forEach(k=>c[k]&&r.setProperty("--"+k,c[k]))}
-function renderAll(){applyTheme();
-  $("#grid").innerHTML=products.length?products.map(p=>`<div class="box"><div class="img" style="${p.img?`background-image:url('${p.img}')`:''}">${p.img?'':'Ảnh sản phẩm'}</div><div class="info"><b>${esc(p.name)}</b><span>${esc(p.price)}</span></div></div>`).join(""):'<p class="note">Chưa có sản phẩm nào.</p>';
-  $("#bgrid").innerHTML=buyItems.map(b=>`<div class="bcard"><b>${b.name}</b><p>${b.desc}</p><span class="pr">${b.price}</span><a class="btn sm" onclick="go('contact')">Mua ngay</a></div>`).join("");
+function renderAll(){applyTheme();const I=cfg.info,L=id=>cfg.nav.find(n=>n.id===id).label;
+  $$(".logoT").forEach(e=>e.textContent="⬛ "+I.shop);document.title=I.shop;
+  $("#hTitle").innerHTML=esc(I.title).replace(/\n/g,"<br>");$("#hSub").textContent=I.sub;$("#foot").textContent=I.footer;
+  $("#hb").textContent=L("buy");$("#hs").textContent=L("shop");$("#hc").textContent=L("contact");renderNav();
+  const sh=products.filter(p=>p.cat!=="buy"),bu=products.filter(p=>p.cat==="buy"),B=(bu.length||cfg.seeded)?bu:DBUY;
+  $("#grid").innerHTML=sh.length?sh.map(p=>`<div class="box"><div class="img" style="${p.img?`background-image:url('${p.img}')`:''}">${p.img?'':'Ảnh sản phẩm'}</div><div class="info"><b>${esc(p.name)}</b><span>${esc(p.price)}</span></div></div>`).join(""):'<p class="note">Chưa có sản phẩm nào.</p>';
+  $("#bgrid").innerHTML=B.map(b=>`<div class="bcard">${b.img?`<div class="bimg" style="background-image:url('${b.img}')"></div>`:""}<b>${esc(b.name)}</b><p>${esc(b.desc||"")}</p><span class="pr">${esc(b.price)}</span><a class="btn sm" onclick="go('contact')">Mua ngay</a></div>`).join("");
   $("#ct").innerHTML=CT.map(([k,n,s])=>cfg.links[k]?`<a href="${esc(cfg.links[k])}" target="_blank" rel="noopener">${n}<small>${s} →</small></a>`:`<a class="off">${n}<small>Sắp cập nhật</small></a>`).join("")}
 
 /* ===== VÒNG QUAY ===== */
@@ -197,70 +227,32 @@ $("#spinBtn").onclick=async()=>{if(spinning||(spun!=null&&!isAdmin()))return;spi
   $("#wheel").style.transform=`rotate(${rot}deg)`;$("#res").textContent="Đang quay...";$("#ctr").textContent=money(BASE);
   setTimeout(()=>{spinning=false;showRes(i)},4200)};
 
-/* ===== CÀI ĐẶT (admin) ===== */
-const saveCfg=()=>setDoc(doc(db,"site","config"),cfg).catch(e=>alert("Lỗi lưu: "+e.code));
-window.delP=async i=>{await deleteDoc(doc(db,"products",products[i].id));products.splice(i,1);renderAll();renderSettings()};
-function renderSettings(){const c=cfg.colors,L=cfg.links;
-  $("#set").innerHTML=`<h2 style="margin-top:0">⚙ Cài đặt</h2><p class="note">Mọi thay đổi được lưu online, khách thấy ngay.</p>
-  <h3>🎨 Màu sắc</h3><div class="row"><label>Nền <input type="color" id="cBg" value="${c.bg||'#ffffff'}"></label><label>Chữ <input type="color" id="cFg" value="${c.fg||'#0a0a0a'}"></label><label>Khung <input type="color" id="cCard" value="${c.card||'#f6f6f6'}"></label><button class="btn out sm" id="cReset">Mặc định</button></div>
-  <h3>🛍 Thêm sản phẩm</h3><div class="row"><input id="pN" placeholder="Tên sản phẩm"><input id="pP" placeholder="Giá (vd: 50.000đ)"><input id="pI" type="file" accept="image/*"><button class="btn sm" id="pAdd">Thêm</button></div>
-  <div>${products.map((p,i)=>`<div class="pl"><span>${esc(p.name)} – ${esc(p.price)}${p.img?' 🖼':''}</span><button class="btn out sm" onclick="delP(${i})">Xóa</button></div>`).join("")}</div>
+/* ===== TRANG ADMIN ===== */
+window.mvNav=(i,d)=>{const j=i+d;if(j<0||j>=cfg.nav.length)return;[cfg.nav[i],cfg.nav[j]]=[cfg.nav[j],cfg.nav[i]];renderAll();renderSettings();saveCfg()};
+window.delP=async i=>{if(!confirm("Xóa mục này?"))return;await deleteDoc(doc(db,"products",products[i].id));products.splice(i,1);renderAll();renderSettings()};
+window.savP=async i=>{const p=products[i];p.name=$("#e_n"+i).value.trim()||p.name;p.price=$("#e_p"+i).value.trim();if($("#e_d"+i))p.desc=$("#e_d"+i).value.trim();
+  try{await updateDoc(doc(db,"products",p.id),{name:p.name,price:p.price,desc:p.desc||""});renderAll();alert("Đã lưu!")}catch(e){alert("Lỗi lưu: "+e.code)}};
+function renderSettings(){const c=cfg.colors,L=cfg.links,I=cfg.info;
+  $("#set").innerHTML=`<h2 style="margin-top:0">⚙ Trang Admin</h2><p class="note">Mọi thay đổi được lưu online, khách thấy ngay.</p>
+  <h3>🧭 Thanh đổi trang (sửa trực tiếp, thấy ngay trên thanh menu)</h3>
+  ${cfg.nav.map((n,i)=>`<div class="row"><input id="nl${i}" value="${esc(n.label)}" style="max-width:200px"><label><input type="checkbox" id="ns${i}" ${n.show?"checked":""} style="width:auto"> Hiện</label><button class="btn out sm" onclick="mvNav(${i},-1)">▲</button><button class="btn out sm" onclick="mvNav(${i},1)">▼</button></div>`).join("")}
+  <h3>📝 Thông tin shop</h3>
+  <div class="row"><input id="iS" value="${esc(I.shop)}" placeholder="Tên shop"></div>
+  <div class="row"><textarea id="iT" rows="2" placeholder="Tiêu đề trang chủ">${esc(I.title)}</textarea></div>
+  <div class="row"><textarea id="iU" rows="2" placeholder="Mô tả trang chủ">${esc(I.sub)}</textarea></div>
+  <div class="row"><input id="iF" value="${esc(I.footer)}" placeholder="Chân trang"></div>
+  <h3>🎨 Màu sắc</h3>
+  <div class="row"><label>Nền <input type="color" id="cBg" value="${c.bg||'#ffffff'}"></label><label>Chữ <input type="color" id="cFg" value="${c.fg||'#0a0a0a'}"></label><label>Khung <input type="color" id="cCard" value="${c.card||'#f6f6f6'}"></label><button class="btn out sm" id="cReset">Mặc định</button></div>
+  <h3>🛍 Thêm sản phẩm và ảnh</h3>
+  <div class="row"><select id="pC"><option value="shop">Trang Sản phẩm</option><option value="buy">Trang Mua acc</option></select><input id="pN" placeholder="Tên"><input id="pP" placeholder="Giá (vd: 50.000đ)"><input id="pD" placeholder="Mô tả (cho trang Mua acc)"><input id="pI" type="file" accept="image/*"><button class="btn sm" id="pAdd">Thêm</button></div>
+  <div>${products.map((p,i)=>`<div class="pl"><b>${p.cat=="buy"?"[Mua acc]":"[Sản phẩm]"}${p.img?" 🖼":""}</b><input id="e_n${i}" value="${esc(p.name)}"><input id="e_p${i}" value="${esc(p.price)}">${p.cat=="buy"?`<input id="e_d${i}" value="${esc(p.desc||"")}">`:""}<button class="btn sm" onclick="savP(${i})">Lưu</button><button class="btn out sm" onclick="delP(${i})">Xóa</button></div>`).join("")}</div>
   <h3>🔗 Liên kết liên hệ</h3>${CT.map(([k,n])=>`<div class="row"><label style="width:130px">${n}</label><input id="l_${k}" value="${esc(L[k]||"")}" placeholder="Dán link (trống = Sắp cập nhật)"></div>`).join("")}
   <div class="row"><button class="btn sm" id="lSave">Lưu liên kết</button></div>
-  <h3>🎡 Vòng quay</h3><div class="row"><button class="btn out sm" id="spinReset">Cho mọi tài khoản quay lại</button></div>`;
-  [["cBg","bg"],["cFg","fg"],["cCard","card"]].forEach(([id,k])=>{const el=$("#"+id);el.oninput=e=>{cfg.colors[k]=e.target.value;applyTheme()};el.onchange=saveCfg});
+  <h3>🎡 Vòng quay</h3><div class="row"><button class="btn out sm" id="spinReset">Cho mọi tài khoản quay lại</button></div>
+  <h3>👥 Thành viên đã đăng ký</h3><div id="ul" class="note">Đang tải...</div>`;
+  cfg.nav.forEach((n,i)=>{const l=$("#nl"+i),s=$("#ns"+i);l.oninput=()=>{n.label=l.value;renderAll()};l.onchange=saveCfg;s.onchange=()=>{n.show=s.checked;renderAll();saveCfg()}});
+  [["iS","shop"],["iT","title"],["iU","sub"],["iF","footer"]].forEach(([id,k])=>{const e=$("#"+id);e.oninput=()=>{cfg.info[k]=e.value;renderAll()};e.onchange=saveCfg});
+  [["cBg","bg"],["cFg","fg"],["cCard","card"]].forEach(([id,k])=>{const e=$("#"+id);e.oninput=()=>{cfg.colors[k]=e.value;applyTheme()};e.onchange=saveCfg});
   $("#cReset").onclick=()=>{cfg.colors={};applyTheme();saveCfg();renderSettings()};
   $("#lSave").onclick=async()=>{CT.forEach(([k])=>cfg.links[k]=$("#l_"+k).value.trim());await saveCfg();renderAll();alert("Đã lưu!")};
-  $("#spinReset").onclick=async()=>{const s=await getDocs(collection(db,"spins"));await Promise.all(s.docs.map(d=>deleteDoc(d.ref)));alert("Đã reset vòng quay.")};
-  $("#pAdd").onclick=()=>{const n=$("#pN").value.trim();if(!n)return alert("Nhập tên sản phẩm.");
-    const done=async img=>{const p={name:n,price:$("#pP").value.trim()||"Liên hệ",img,t:Date.now()};try{const r=await addDoc(collection(db,"products"),p);products.push({id:r.id,...p});renderAll();renderSettings()}catch(e){alert("Lỗi thêm: "+e.code)}};
-    const f=$("#pI").files[0];if(!f)return done("");
-    const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,500/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=im.width*k;cv.height=im.height*k;cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);done(cv.toDataURL("image/jpeg",.7))};im.src=fr.result};fr.readAsDataURL(f)}}
-
-/* ===== HIỆU ỨNG GOJO PIXEL ===== */
-function intro(cb){
-  const cv=$("#fx"),x=cv.getContext("2d"),P=5;cv.hidden=false;cv.style.opacity=1;
-  const W=cv.width=Math.ceil(innerWidth/P),H=cv.height=Math.ceil(innerHeight/P),cx=W>>1,cy=Math.floor(H*.75),D=Math.hypot(W,H);
-  const rc=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)};
-  const orb=(ox,oy,r,c1,c2)=>{ox=Math.round(ox);oy=Math.round(oy);r=Math.round(r);
-    if(r>24){[[r,c1],[r*.6,c2]].forEach(([q,c])=>{x.fillStyle=c;x.beginPath();x.arc(ox,oy,q,0,7);x.fill()});return}
-    for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const d=Math.hypot(i,j);if(d<=r)rc(ox+i,oy+j,1,1,d<r*.5?c2:c1)}};
-  const sp=(ox,oy,r,t,c)=>{for(let k=0;k<10;k++){const a=t/120+k*.63,rr=r+2+k%3*2;rc(ox+Math.cos(a)*rr,oy+Math.sin(a)*rr,1,1,c)}};
-  const gojo=()=>{const w="#f4f4ff",s="#f0c8a0",d="#16163a",R=(a,b,ww,h,c)=>rc(cx+a,cy+b,ww,h,c);
-    R(-7,-37,14,4,w);R(-8,-40,3,4,w);R(-3,-42,3,5,w);R(2,-41,3,5,w);R(6,-39,3,4,w);R(-8,-34,3,8,w);R(5,-34,3,8,w);
-    R(-5,-33,10,9,s);R(-8,-31,16,3,"#111");R(-1,-26,2,1,"#a66");R(-2,-24,4,2,s);
-    R(-7,-22,14,16,d);R(-7,-22,14,2,"#2a2a5a");R(-6,-6,5,6,d);R(1,-6,5,6,d);R(-7,-1,6,2,"#000");R(1,-1,6,2,"#000");
-    R(-16,-20,9,3,d);R(-19,-20,3,3,s);R(7,-20,9,3,d);R(16,-20,3,3,s)};
-  let S=[],U=null;
-  const mk=()=>{const o=document.createElement("canvas");o.width=W;o.height=H;const q=o.getContext("2d"),px=(a,b,c)=>{q.fillStyle=c;q.fillRect(Math.round(a),Math.round(b),1,1)};
-    const pal=["#05001a","#0d0230","#1a0a4a","#33128a","#5b2bb5"],B=[[.2,.3,.45],[.8,.7,.5],[.5,.5,.35]];
-    for(let j=0;j<H;j++)for(let i=0;i<W;i++){let v=0;B.forEach(([a,b,r])=>{v+=Math.max(0,1-Math.hypot(i/W-a,(j/H-b)*H/W)/r)});v+=(Math.random()-.5)*.25;px(i,j,pal[Math.min(4,Math.max(0,Math.floor(v*4.2)))])}
-    for(let n=0;n<700;n++){const t=Math.random(),a=t*7+(n%2)*Math.PI,r=t*Math.min(W,H)*.16;px(W*.22+Math.cos(a)*r*1.3+(Math.random()-.5)*3,H*.68+Math.sin(a)*r*.6+(Math.random()-.5)*3,t<.3?"#fff":"#c9b0ff")}
-    const pr=Math.max(8,Math.round(Math.min(W,H)*.09)),X=W*.74,Y=H*.28;
-    const ring=f=>{for(let j=-pr;j<=pr;j++)for(let i=-pr*2;i<=pr*2;i++){const e=(i/(pr*2))**2+(j/(pr*.55))**2;if(e>.55&&e<1&&(f?j>0:j<=0))px(X+i,Y+j,"#d9b27a")}};
-    ring(0);for(let j=-pr;j<=pr;j++)for(let i=-pr;i<=pr;i++)if(Math.hypot(i,j)<=pr)px(X+i,Y+j,["#c9894a","#e3b378","#b5743a"][Math.floor((j+pr)/3)%3]);ring(1);
-    for(let n=0;n<Math.floor(W*H/70);n++)S.push([Math.random()*W|0,Math.random()*H|0,Math.random()*6]);return o};
-  const t0=performance.now();
-  (function f(){const t=performance.now()-t0;
-    if(t<3600){
-      rc(0,0,W,H,"#0a0a1f");rc(0,cy,W,H-cy,"#161638");gojo();
-      if(t<1300){const r=2+t/1300*6;orb(cx-22,cy-18,r,"#1e90ff","#d6f0ff");orb(cx+22,cy-18,r,"#ff2a2a","#ffd6d6");sp(cx-22,cy-18,r,t,"#8cf");sp(cx+22,cy-18,r,t,"#f88")}
-      else if(t<2100){const k=(t-1300)/800,e=k*k*(3-2*k),y=cy-18-32*e;orb(cx-22+22*e,y,8,"#1e90ff","#d6f0ff");orb(cx+22-22*e,y,8,"#ff2a2a","#ffd6d6")}
-      else if(t<2900){const r=10+(t-2100)/800*4;orb(cx,cy-50,r,"#8a2be2","#e8c4ff");sp(cx,cy-50,r,t,"#c8f");if(t<2250){x.globalAlpha=.7;rc(0,0,W,H,"#fff");x.globalAlpha=1}}
-      else{const k=(t-2900)/700;orb(cx,cy-50+(H/2-cy+50)*k,14+k*k*D,"#8a2be2","#e8c4ff")}
-    }else{
-      if(!U)U=mk();x.drawImage(U,0,0);S.forEach(s=>rc(s[0],s[1],1,1,Math.sin(t/200+s[2])>0?"#fff":"#99a"));
-      const a=1-(t-3600)/400;if(a>0){x.globalAlpha=a;rc(0,0,W,H,"#8a2be2");x.globalAlpha=1}
-      if(t>=5100){cv.style.opacity=0;cb();setTimeout(()=>cv.hidden=true,450);return}
-    }
-    requestAnimationFrame(f)})()}
-</script>
-</body>
-</html>
-rules_version='2';
-service cloud.firestore { match /databases/{db}/documents {
-  function admin(){return request.auth!=null&&request.auth.token.email=='hangiahuy@shopblox.app';}
-  match /site/{d}{allow read:if true;allow write:if admin();}
-  match /products/{d}{allow read:if true;allow write:if admin();}
-  match /spins/{u}{allow read:if request.auth!=null&&(request.auth.uid==u||admin());allow create:if request.auth!=null&&request.auth.uid==u;allow write:if admin();}
-}}
+  $("#spinReset").onclick=async()=>{const s=await getDocs(collection(db,"spins"));await Promise.all(s.docs.map(d=>deleteDoc
