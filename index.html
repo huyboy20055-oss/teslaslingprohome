@@ -63,6 +63,9 @@
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
     .auth-msg { min-height: 18px; margin-top: 8px; font-size: 12px; text-align: center; color: var(--muted); }
     .auth-msg.err { color: var(--err); }
+    .saved-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .saved-chip { padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); font-size: 11.5px; cursor: pointer; }
+    .saved-chip:hover { border-color: var(--white); }
 
     /* Shell */
     .shell { display: none; width: 100vw; height: 100vh; flex-direction: column; overflow: hidden; }
@@ -186,7 +189,7 @@
         <div class="brand-ico">🐭</div>
         <div>
           <h1>ChuộtChat</h1>
-          <p>Tự lưu phiên · Đen trắng 3 trang</p>
+          <p>Tự lưu TK & MK · Đen trắng 3 trang</p>
         </div>
       </div>
       <div class="seg">
@@ -206,6 +209,7 @@
       </div>
       <button class="btn btn-w" style="width:100%" id="authBtn" type="submit">Đăng nhập</button>
       <div class="auth-msg" id="authMsg"></div>
+      <div class="saved-list" id="savedCreds"></div>
     </form>
   </section>
 
@@ -222,7 +226,7 @@
       </div>
       <div class="top-right">
         <button class="btn btn-d btn-sm" onclick="openSettings()">⚙️ Cài đặt</button>
-        <button class="btn btn-d btn-sm" onclick="logout()">Đăng xuất</button>
+        <button class="btn btn-d btn-sm" onclick="logout()">Thoát</button>
       </div>
     </header>
 
@@ -234,7 +238,7 @@
           <div class="card" style="flex:1;">
             <div class="lb-head">
               <h2>⭐ Bảng xếp hạng hoạt động</h2>
-              <span style="font-size:11.5px;color:var(--muted);">Bấm tên để kết bạn / nhắn</span>
+              <span style="font-size:11.5px;color:var(--muted);">Thoát web vẫn giữ tên · Dừng giờ</span>
             </div>
             <div class="lb-list" id="lbList"></div>
           </div>
@@ -276,8 +280,8 @@
 
               <form class="comp" id="compForm" style="display:none;" onsubmit="sendText(event)">
                 <button type="button" class="ico" onclick="toggleEmoji(event)" title="Biểu cảm">🙂</button>
-                <button type="button" class="ico" onclick="document.getElementById('imgFile').click()" title="Gửi ảnh">🖼️</button>
-                <input type="file" id="imgFile" accept="image/*" hidden onchange="sendImg(event)">
+                <button type="button" class="ico" onclick="document.getElementById('imgFile').click()" title="Chọn ảnh từ album">🖼️</button>
+                <input type="file" id="imgFile" accept="image/*" capture="false" hidden onchange="sendImg(event)">
                 <input class="input" id="msgInput" placeholder="Nhập tin nhắn..." autocomplete="off">
                 <button class="btn btn-w" type="submit">Gửi</button>
               </form>
@@ -326,8 +330,8 @@
       <div class="av-pick">
         <div class="av-big" id="setAvPreview">🐭</div>
         <div>
-          <button type="button" class="btn btn-w btn-sm" onclick="document.getElementById('avFile').click()">Thay ảnh đại diện</button>
-          <input type="file" id="avFile" accept="image/*" hidden onchange="pickAvatar(event)">
+          <button type="button" class="btn btn-w btn-sm" onclick="document.getElementById('avFile').click()">Chọn ảnh từ album</button>
+          <input type="file" id="avFile" accept="image/*" capture="false" hidden onchange="pickAvatar(event)">
         </div>
       </div>
       <div class="field">
@@ -351,11 +355,12 @@
   </div>
 
   <script>
-    const DB_KEY = 'chuotchat_db_v4';
-    const SESSION_KEY = 'chuotchat_session_v4';
+    const DB_KEY = 'chuotchat_db_v5';
+    const SESSION_KEY = 'chuotchat_session_v5';
+    const CREDS_KEY = 'chuotchat_saved_creds_v5';
     const EMOJIS = ['👍','❤️','😂','😮','😢','😡','🐭','🧀','🖤','🤍'];
     const TITLES = ['🐭 Bảng xếp hạng', '💬 Trò chuyện & Kết bạn', '👥 Tạo nhóm'];
-    const chan = ('BroadcastChannel' in window) ? new BroadcastChannel('chuotchat_sync_v4') : null;
+    const chan = ('BroadcastChannel' in window) ? new BroadcastChannel('chuotchat_sync_v5') : null;
 
     function emptyDB() {
       return {
@@ -382,32 +387,28 @@
       }
     }
 
-    function mergeAndSave(updater) {
+    function commitDB(updater) {
       const latest = readDB();
-      const current = {
-        users: { ...latest.users, ...db.users },
-        friends: { ...latest.friends },
-        groups: latest.groups.slice(),
-        messages: { ...latest.messages }
-      };
-      for (const k of Object.keys(db.users || {})) {
-        const prev = latest.users[k] || {};
-        const cur = db.users[k] || {};
-        current.users[k] = {
-          ...prev,
-          ...cur,
-          password: prev.password || cur.password,
-          onlineSec: Math.max(prev.onlineSec || 0, cur.onlineSec || 0),
-          lastSeen: Math.max(prev.lastSeen || 0, cur.lastSeen || 0)
-        };
+      if (typeof updater === 'function') updater(latest);
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(latest));
+      } catch (err) {
+        alert('Bộ nhớ trình duyệt đã đầy (do ảnh lớn). Hãy thử chọn ảnh nhẹ hơn.');
+        return false;
       }
-      for (const k of Object.keys(db.friends || {})) {
-        current.friends[k] = Array.from(new Set([...(latest.friends[k] || []), ...(db.friends[k] || [])]));
-      }
-      db = current;
-      if (typeof updater === 'function') updater(db);
-      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      db = latest;
       if (chan) chan.postMessage({ type: 'sync', at: Date.now() });
+      return true;
+    }
+
+    function readSavedCreds() {
+      try { return JSON.parse(localStorage.getItem(CREDS_KEY) || '{}'); } catch (_) { return {}; }
+    }
+    function saveCred(u, p) {
+      const map = readSavedCreds();
+      map[u] = p;
+      try { localStorage.setItem(CREDS_KEY, JSON.stringify(map)); } catch (_) {}
+      renderSavedCreds();
     }
 
     let db = readDB();
@@ -428,7 +429,11 @@
     }
     function dmKey(a, b) { return 'dm_' + [a, b].sort().join('__'); }
     function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-    function isOnline(u) { return (Date.now() - (db.users[u]?.lastSeen || 0)) < 12000; }
+    function isOnline(u) {
+      const acc = db.users[u];
+      if (!acc || !acc.online) return false;
+      return (Date.now() - (acc.lastSeen || 0)) < 12000;
+    }
     function isFriend(u) { return Boolean(me && (db.friends[me] || []).includes(u)); }
     function displayName(u) {
       const nick = me ? db.users[me]?.nicknames?.[u] : '';
@@ -448,6 +453,27 @@
       dot.className = 'online-dot' + (isOnline(u) ? ' on' : '');
       w.append(av, dot);
       return w;
+    }
+
+    // Saved credentials quick chips
+    function renderSavedCreds() {
+      const box = document.getElementById('savedCreds');
+      const map = readSavedCreds();
+      const keys = Object.keys(map);
+      box.innerHTML = '';
+      if (!keys.length) return;
+      keys.forEach(u => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'saved-chip';
+        chip.textContent = `⚡ ${u}`;
+        chip.onclick = () => {
+          setAuth('login');
+          document.getElementById('authUser').value = u;
+          document.getElementById('authPass').value = map[u];
+        };
+        box.appendChild(chip);
+      });
     }
 
     // Auth
@@ -475,23 +501,31 @@
 
       if (authMode === 'register') {
         if (Object.prototype.hasOwnProperty.call(db.users, u)) {
-          msg.textContent = 'Tài khoản đã tồn tại.'; msg.className = 'auth-msg err'; return;
+          msg.textContent = 'Tài khoản đã tồn tại. Hãy chuyển sang Đăng nhập.';
+          msg.className = 'auth-msg err';
+          return;
         }
-        mergeAndSave(d => {
-          d.users[u] = { password: p, onlineSec: 0, lastSeen: Date.now(), avatar: '', subName: '', nicknames: {} };
+        const ok = commitDB(d => {
+          d.users[u] = { password: p, online: true, onlineSec: 0, lastSeen: Date.now(), avatar: '', subName: '', nicknames: {} };
           d.friends[u] = [];
           if (d.groups[0] && !d.groups[0].members.includes(u)) d.groups[0].members.push(u);
         });
+        if (!ok) return;
+        saveCred(u, p);
         loginOk(u);
       } else {
         const acc = db.users[u];
         if (!acc || acc.password !== p) {
-          msg.textContent = 'Sai tên tài khoản hoặc mật khẩu.'; msg.className = 'auth-msg err'; return;
+          msg.textContent = 'Sai tên tài khoản hoặc mật khẩu.';
+          msg.className = 'auth-msg err';
+          return;
         }
-        mergeAndSave(d => {
+        commitDB(d => {
+          d.users[u].online = true;
           d.users[u].lastSeen = Date.now();
           if (d.groups[0] && !d.groups[0].members.includes(u)) d.groups[0].members.push(u);
         });
+        saveCred(u, p);
         loginOk(u);
       }
     }
@@ -506,21 +540,34 @@
       renderAll();
     }
 
+    function markOffline() {
+      if (!me) return;
+      commitDB(d => {
+        if (d.users[me]) {
+          d.users[me].online = false;
+          d.users[me].lastSeen = Date.now();
+        }
+      });
+    }
+
     function logout() {
       clearInterval(tickTimer);
+      markOffline();
       me = null; active = null;
       localStorage.removeItem(SESSION_KEY);
       document.getElementById('authPass').value = '';
       document.getElementById('shell').classList.remove('show');
       document.getElementById('authBox').classList.remove('hide');
+      renderLeaderboard();
     }
 
     function startHeartbeat() {
       clearInterval(tickTimer);
       const pulse = () => {
-        if (!me) return;
-        mergeAndSave(d => {
+        if (!me || document.hidden) return;
+        commitDB(d => {
           if (!d.users[me]) return;
+          d.users[me].online = true;
           d.users[me].onlineSec = (d.users[me].onlineSec || 0) + 1;
           d.users[me].lastSeen = Date.now();
         });
@@ -558,6 +605,7 @@
         const row = document.createElement('div');
         row.className = 'lb-row';
         row.onclick = () => {
+          if (!me) return;
           if (u === me) { openSettings(); return; }
           if (!isFriend(u)) addFriend(u);
           goPage(1);
@@ -568,7 +616,8 @@
         r.textContent = i === 0 ? '👑' : `#${i+1}`;
         const meta = document.createElement('div');
         meta.className = 'lb-meta';
-        meta.innerHTML = `<div class="lb-name">${esc(displayName(u))}</div><div class="lb-sub">${u === me ? 'Bạn' : (isFriend(u) ? 'Đã kết bạn' : 'Bấm để kết bạn')}</div>`;
+        const stateText = isOnline(u) ? 'Đang online' : 'Đã thoát · Dừng giờ';
+        meta.innerHTML = `<div class="lb-name">${esc(displayName(u))}</div><div class="lb-sub">${stateText}</div>`;
         const dur = document.createElement('div');
         dur.className = 'lb-dur';
         dur.textContent = fmtDur(db.users[u].onlineSec);
@@ -623,7 +672,7 @@
 
     function addFriend(u) {
       if (!u || u === me) return;
-      mergeAndSave(d => {
+      commitDB(d => {
         if (!d.users[u]) return;
         d.friends[me] = d.friends[me] || [];
         d.friends[u] = d.friends[u] || [];
@@ -687,7 +736,7 @@
     function pushMsg(obj) {
       if (!canSend()) return;
       const key = active.kind === 'group' ? active.id : dmKey(me, active.id);
-      mergeAndSave(d => {
+      commitDB(d => {
         d.messages[key] = d.messages[key] || [];
         d.messages[key].push({ sender: me, time: nowTime(), ...obj });
       });
@@ -702,7 +751,9 @@
     function sendImg(e) {
       const f = e.target.files?.[0]; e.target.value = '';
       if (!f || !canSend()) return;
-      compressImage(f, 840, 0.78, url => pushMsg({ image: url }));
+      compressImage(f, 800, 0.75, url => {
+        if (url) pushMsg({ image: url });
+      });
     }
     function showImg(src) { document.getElementById('lightboxImg').src = src; document.getElementById('lightbox').classList.add('open'); }
 
@@ -742,7 +793,7 @@
       if (!name) return;
       const picked = [...document.querySelectorAll('#grpChecks input:checked')].map(i => i.value);
       const id = 'grp_' + Date.now();
-      mergeAndSave(d => {
+      commitDB(d => {
         d.groups.unshift({ id, name, members: [me, ...picked] });
         d.messages[id] = [{ sender: 'Hệ thống', text: `Nhóm "${name}" đã được tạo 🐭`, time: nowTime(), sys: true }];
       });
@@ -772,7 +823,11 @@
     function pickAvatar(e) {
       const f = e.target.files?.[0]; e.target.value = '';
       if (!f) return;
-      compressImage(f, 240, 0.82, url => { tempAvatar = url; paintAvPreview(); });
+      compressImage(f, 220, 0.8, url => {
+        if (!url) return;
+        tempAvatar = url;
+        paintAvPreview();
+      });
     }
     function loadNickField() {
       const t = document.getElementById('nickTarget').value;
@@ -782,7 +837,7 @@
       const target = document.getElementById('nickTarget').value;
       const nick = document.getElementById('nickInp').value.trim();
       const sub = document.getElementById('subNameInp').value.trim();
-      mergeAndSave(d => {
+      commitDB(d => {
         const u = d.users[me];
         u.avatar = tempAvatar;
         u.subName = sub;
@@ -794,65 +849,43 @@
     }
 
     function compressImage(file, maxSide, quality, cb) {
-      const r = new FileReader();
-      r.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const s = Math.min(1, maxSide / Math.max(img.width, img.height));
-          const c = document.createElement('canvas');
-          c.width = Math.max(1, Math.round(img.width * s));
-          c.height = Math.max(1, Math.round(img.height * s));
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          cb(c.toDataURL('image/jpeg', quality));
-        };
-        img.src = r.result;
+      const done = url => cb(url || '');
+      const drawSource = src => {
+        const w = src.width || src.naturalWidth;
+        const h = src.height || src.naturalHeight;
+        if (!w || !h) return done('');
+        const s = Math.min(1, maxSide / Math.max(w, h));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * s));
+        c.height = Math.max(1, Math.round(h * s));
+        c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+        done(c.toDataURL('image/jpeg', quality));
       };
-      r.readAsDataURL(file);
+
+      if ('createImageBitmap' in window) {
+        createImageBitmap(file).then(bmp => {
+          drawSource(bmp);
+          if (bmp.close) bmp.close();
+        }).catch(() => fallbackFileReader());
+      } else {
+        fallbackFileReader();
+      }
+
+      function fallbackFileReader() {
+        const r = new FileReader();
+        r.onerror = () => { alert('Không đọc được ảnh này. Hãy thử ảnh JPG/PNG.'); done(''); };
+        r.onload = () => {
+          const img = new Image();
+          img.onerror = () => { alert('Định dạng ảnh không được trình duyệt hỗ trợ.'); done(''); };
+          img.onload = () => drawSource(img);
+          img.src = r.result;
+        };
+        r.readAsDataURL(file);
+      }
     }
 
     function renderAll() { renderLeaderboard(); renderPage2(); renderPage3(); }
 
     function onExternalSync() {
-      if (!me) return;
       db = readDB();
-      renderAll();
-      if (active) openChat(active.kind, active.id);
-    }
-    window.addEventListener('storage', e => { if (e.key === DB_KEY) onExternalSync(); });
-    if (chan) chan.onmessage = () => onExternalSync();
-
-    // Auto login saved session
-    (function boot() {
-      const saved = localStorage.getItem(SESSION_KEY);
-      if (saved && db.users[saved]) {
-        loginOk(saved);
-      }
-    })();
-
-    // Stars
-    (function stars() {
-      const cv = document.getElementById('starsCanvas'), ctx = cv.getContext('2d');
-      let pts = [];
-      function resize() {
-        cv.width = cv.clientWidth || window.innerWidth;
-        cv.height = cv.clientHeight || window.innerHeight;
-        pts = Array.from({ length: 70 }, () => ({
-          x: Math.random() * cv.width, y: Math.random() * cv.height,
-          r: Math.random() * 1.5 + 0.4, a: Math.random(),
-          v: (Math.random() * 0.02 + 0.005) * (Math.random() < 0.5 ? -1 : 1)
-        }));
-      }
-      resize(); window.addEventListener('resize', resize);
-      (function loop() {
-        ctx.clearRect(0, 0, cv.width, cv.height);
-        pts.forEach(p => {
-          p.a += p.v; if (p.a <= 0.1 || p.a >= 1) p.v *= -1;
-          ctx.fillStyle = `rgba(255,255,255,${p.a})`;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        });
-        requestAnimationFrame(loop);
-      })();
-    })();
-  </script>
-</body>
-</html>
+      if (!me) { renderLeaderboard();
