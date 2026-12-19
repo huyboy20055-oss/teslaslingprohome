@@ -1,442 +1,123 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SHOP ROBLOX | Thiên Thần & Ác Quỷ</title>
-  <style>
-    :root {
-      --bg-dark: #09070c;
-      --card-bg: #120f18;
-      --demon-red: #ff1e42;
-      --demon-dark: #6b0014;
-      --angel-gold: #ffd166;
-      --angel-blue: #4cc9f0;
-      --text-light: #f8f9fa;
-      --text-muted: #a09cb0;
-      --border-glow: rgba(255, 30, 66, 0.35);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Blox Fruit</title>
+<style>
+:root{--bg:#fff;--fg:#0a0a0a;--mut:#666;--line:#e5e5e5;--card:#f6f6f6}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0a0a;--fg:#fff;--mut:#999;--line:#262626;--card:#141414}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5}
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:14px 5%}
+.logo{font-weight:800;font-size:1.2rem;letter-spacing:1px}
+nav{display:flex;gap:6px}
+nav a{padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--mut);font-weight:600;font-size:.9rem;cursor:pointer}
+nav a.active,nav a:hover{background:var(--fg);color:var(--bg)}
+.page{display:none;padding:50px 5%;max-width:1100px;margin:auto;animation:f .3s}
+.page.active{display:block}
+@keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.hero{text-align:center;padding:40px 0}
+.hero h1{font-size:clamp(2rem,7vw,4rem);font-weight:900;line-height:1.1}
+.hero p{color:var(--mut);max-width:560px;margin:16px auto 28px}
+.btn{display:inline-block;padding:13px 26px;border-radius:10px;background:var(--fg);color:var(--bg);text-decoration:none;font-weight:700;border:2px solid var(--fg);cursor:pointer}
+.btn.out{background:transparent;color:var(--fg)}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+h2{font-size:1.6rem;margin:40px 0 18px}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.sv{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:22px}
+.sv b{display:block;font-size:1.1rem;margin-bottom:6px}
+.sv span{color:var(--mut);font-size:.92rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.box{aspect-ratio:1/1;border:1px solid var(--line);background:var(--card);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
+.box:hover{transform:translateY(-4px);border-color:var(--fg)}
+.box .img{flex:1;background:var(--line) center/cover;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.85rem}
+.box .info{padding:12px 14px}
+.box .info b{display:block;font-size:.98rem}
+.box .info span{font-weight:800}
+.contact{display:grid;gap:12px;max-width:520px;margin-top:10px}
+.contact a{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);text-decoration:none;font-weight:700}
+.contact a:hover{background:var(--fg);color:var(--bg)}
+.contact small{font-weight:400;color:inherit;opacity:.65}
+footer{text-align:center;color:var(--mut);font-size:.85rem;padding:30px 5% 50px;border-top:1px solid var(--line);margin-top:40px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">⬛ BLOX FRUIT SHOP</div>
+  <nav>
+    <a data-p="home" class="active">Trang chủ</a>
+    <a data-p="shop">Sản phẩm</a>
+    <a data-p="contact">Liên hệ</a>
+  </nav>
+</header>
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+<!-- TRANG 1 -->
+<section id="home" class="page active">
+  <div class="hero">
+    <h1>Xin chào! 👋<br>Chào mừng đến Shop Blox Fruit</h1>
+    <p>Uy tín – nhanh chóng – giá rẻ. Chuyên acc, dịch vụ cày thuê Blox Fruit cho mọi level.</p>
+    <div class="btns">
+      <a class="btn" data-go="shop">Xem sản phẩm</a>
+      <a class="btn out" data-go="contact">Liên hệ ngay</a>
+    </div>
+  </div>
+  <h2>Dịch vụ của shop</h2>
+  <div class="services">
+    <div class="sv"><b>🎲 Random acc 10k</b><span>Thử vận may, acc ngon giá rẻ.</span></div>
+    <div class="sv"><b>⚡ Nhận up V4</b><span>Up Race V4 nhanh, an toàn.</span></div>
+    <div class="sv"><b>💰 Cày Beli</b><span>Cày thuê Beli theo yêu cầu.</span></div>
+    <div class="sv"><b>🔮 Cày Fragment</b><span>Cày F nhanh, giá tốt.</span></div>
+    <div class="sv"><b>➕ Và nhiều dịch vụ khác</b><span>Nhắn shop để được tư vấn.</span></div>
+  </div>
+</section>
 
-    body {
-      background-color: var(--bg-dark);
-      background-image: 
-        radial-gradient(circle at 10% 15%, rgba(255, 30, 66, 0.14), transparent 35%),
-        radial-gradient(circle at 90% 15%, rgba(76, 201, 240, 0.14), transparent 35%);
-      color: var(--text-light);
-      line-height: 1.5;
-    }
+<!-- TRANG 2 -->
+<section id="shop" class="page">
+  <h2 style="margin-top:0">Sản phẩm</h2>
+  <div class="grid" id="grid"></div>
+</section>
 
-    /* HEADER / NAVBAR */
-    header {
-      background: rgba(18, 15, 24, 0.95);
-      border-bottom: 1px solid var(--border-glow);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      backdrop-filter: blur(10px);
-    }
+<!-- TRANG 3 -->
+<section id="contact" class="page">
+  <h2 style="margin-top:0">Liên hệ & hỗ trợ</h2>
+  <p style="color:var(--mut)">Nhắn shop bất cứ lúc nào, hỗ trợ nhanh.</p>
+  <div class="contact">
+    <a href="https://www.tiktok.com/@TEN_TIKTOK" target="_blank">TikTok <small>@TEN_TIKTOK →</small></a>
+    <a href="https://zalo.me/SO_ZALO" target="_blank">Zalo / Nhắn tin <small>SĐT của bạn →</small></a>
+    <a href="https://www.facebook.com/TEN_FB" target="_blank">Facebook <small>Nhắn tin →</small></a>
+    <a href="https://discord.gg/LINK" target="_blank">Hỗ trợ Discord <small>Vào nhóm →</small></a>
+  </div>
+</section>
 
-    .nav-container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+<footer>© 2026 Shop Blox Fruit. Giao dịch uy tín.</footer>
 
-    .logo {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      background: linear-gradient(90deg, var(--angel-gold), #ffffff, var(--demon-red));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-transform: uppercase;
-    }
+<script>
+/* ====== CẬP NHẬT SẢN PHẨM Ở ĐÂY ======
+   name: tên | price: giá | img: link ảnh (để trống nếu chưa có) */
+const products = [
+  {name:"Random acc 10k", price:"10.000đ", img:""},
+  {name:"Up V4", price:"Liên hệ", img:""},
+  {name:"Cày Beli", price:"Liên hệ", img:""},
+  {name:"Cày Fragment", price:"Liên hệ", img:""},
+  {name:"Sản phẩm 5", price:"0đ", img:""},
+  {name:"Sản phẩm 6", price:"0đ", img:""},
+];
+document.getElementById("grid").innerHTML = products.map(p=>`
+  <div class="box">
+    <div class="img" style="${p.img?`background-image:url('${p.img}')`:''}">${p.img?'':'Ảnh sản phẩm'}</div>
+    <div class="info"><b>${p.name}</b><span>${p.price}</span></div>
+  </div>`).join("");
 
-    .nav-links {
-      display: flex;
-      gap: 16px;
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .nav-links a {
-      color: var(--text-light);
-      text-decoration: none;
-      transition: 0.2s;
-    }
-
-    .nav-links a:hover {
-      color: var(--angel-gold);
-    }
-
-    .auth-btns {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-login, .btn-register {
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      border: none;
-    }
-
-    .btn-login {
-      background: transparent;
-      border: 1px solid var(--angel-gold);
-      color: var(--angel-gold);
-    }
-
-    .btn-register {
-      background: linear-gradient(135deg, var(--demon-red), #b50024);
-      color: #fff;
-      box-shadow: 0 0 12px rgba(255, 30, 66, 0.4);
-    }
-
-    /* MAIN CONTAINER */
-    .container {
-      max-width: 1200px;
-      margin: 20px auto;
-      padding: 0 16px;
-    }
-
-    /* CHẠY THÔNG BÁO */
-    .marquee-bar {
-      background: linear-gradient(90deg, rgba(107,0,20,0.4), rgba(18,15,24,0.9), rgba(76,201,240,0.2));
-      border: 1px solid rgba(255, 209, 102, 0.3);
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 13px;
-      margin-bottom: 18px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .badge-hot {
-      background: var(--demon-red);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 5px;
-    }
-
-    /* TOP GRID: BANNER + NẠP THẺ */
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr;
-      gap: 18px;
-      margin-bottom: 24px;
-    }
-
-    @media (max-width: 850px) {
-      .hero-grid {
-        grid-template-columns: 1fr;
-      }
-      .nav-links {
-        display: none;
-      }
-    }
-
-    .banner-box {
-      background: linear-gradient(135deg, #1b0b16 0%, #120f18 50%, #0c1926 100%);
-      border: 1px solid rgba(255, 209, 102, 0.35);
-      border-radius: 14px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
-    }
-
-    .banner-tag {
-      display: inline-block;
-      background: rgba(255, 209, 102, 0.15);
-      color: var(--angel-gold);
-      border: 1px solid var(--angel-gold);
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-      width: fit-content;
-      margin-bottom: 12px;
-    }
-
-    .banner-box h1 {
-      font-size: 26px;
-      margin-bottom: 10px;
-      line-height: 1.3;
-    }
-
-    .banner-box h1 span.angel {
-      color: var(--angel-gold);
-      text-shadow: 0 0 10px rgba(255, 209, 102, 0.4);
-    }
-
-    .banner-box h1 span.demon {
-      color: var(--demon-red);
-      text-shadow: 0 0 10px rgba(255, 30, 66, 0.4);
-    }
-
-    .banner-box p {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-bottom: 18px;
-    }
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      background: rgba(0, 0, 0, 0.35);
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      text-align: center;
-    }
-
-    .stat-item strong {
-      display: block;
-      font-size: 16px;
-      color: var(--angel-gold);
-    }
-
-    .stat-item span {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    /* KHUNG NẠP THẺ / TOP NẠP */
-    .topup-box {
-      background: var(--card-bg);
-      border: 1px solid var(--border-glow);
-      border-radius: 14px;
-      padding: 18px;
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .tab-btn {
-      padding: 8px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: #1a1624;
-      color: var(--text-light);
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(90deg, var(--demon-red), #a80020);
-      border-color: var(--demon-red);
-    }
-
-    .form-group {
-      margin-bottom: 10px;
-    }
-
-    .form-group select, .form-group input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: #0d0a12;
-      border: 1px solid #2b2438;
-      color: #fff;
-      font-size: 13px;
-      outline: none;
-    }
-
-    .form-group select:focus, .form-group input:focus {
-      border-color: var(--angel-gold);
-    }
-
-    .btn-submit {
-      width: 100%;
-      padding: 11px;
-      border: none;
-      border-radius: 8px;
-      background: linear-gradient(90deg, var(--angel-gold), #f4a261);
-      color: #120f18;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-      margin-top: 4px;
-    }
-
-    /* DANH MỤC QUICK BAR */
-    .quick-tags {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 24px;
-    }
-
-    .q-tag {
-      white-space: nowrap;
-      padding: 7px 14px;
-      border-radius: 20px;
-      background: #171320;
-      border: 1px solid rgba(255, 209, 102, 0.25);
-      color: var(--text-light);
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    /* TIÊU ĐỀ DANH MỤC */
-    .section-title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 28px 0 16px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .section-title h2 {
-      font-size: 20px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .title-angel {
-      color: var(--angel-gold);
-      text-shadow: 0 0 12px rgba(255, 209, 102, 0.35);
-    }
-
-    .title-demon {
-      color: var(--demon-red);
-      text-shadow: 0 0 12px rgba(255, 30, 66, 0.35);
-    }
-
-    /* LƯỚI THẺ GAME & DỊCH VỤ */
-    .product-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 16px;
-    }
-
-    .product-card {
-      background: var(--card-bg);
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      transition: transform 0.2s, border-color 0.2s;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .product-card.angel-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--angel-gold);
-      box-shadow: 0 6px 20px rgba(255, 209, 102, 0.15);
-    }
-
-    .product-card.demon-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--demon-red);
-      box-shadow: 0 6px 20px rgba(255, 30, 66, 0.2);
-    }
-
-    .card-thumb {
-      height: 140px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 40px;
-      font-weight: bold;
-      position: relative;
-    }
-
-    .thumb-angel {
-      background: linear-gradient(135deg, #2b2618, #1c2c3b);
-      color: var(--angel-gold);
-    }
-
-    .thumb-demon {
-      background: linear-gradient(135deg, #380814, #180c1c);
-      color: var(--demon-red);
-    }
-
-    .card-badge {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: rgba(0, 0, 0, 0.65);
-    }
-
-    .card-body {
-      padding: 14px;
-      text-align: center;
-    }
-
-    .card-body h3 {
-      font-size: 15px;
-      margin-bottom: 6px;
-      color: #fff;
-    }
-
-    .card-meta {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-    }
-
-    .btn-buy {
-      display: block;
-      width: 100%;
-      padding: 9px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 13px;
-      transition: 0.2s;
-    }
-
-    .btn-angel {
-      background: linear-gradient(90deg, #ffd166, #fca311);
-      color: #120f18;
-    }
-
-    .btn-demon {
-      background: linear-gradient(90deg, #ff1e42, #9e001c);
-      color: #fff;
-    }
-
-    /* FOOTER */
-    footer {
-      margin-top: 48px;
-      background: #060508;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 32px 16px;
-      font-size: 13px;
+/* Chuyển trang */
+function go(id){
+  document.querySelectorAll(".page").forEach(e=>e.classList.toggle("active",e.id===id));
+  document.querySelectorAll("nav a").forEach(e=>e.classList.toggle("active",e.dataset.p===id));
+  scrollTo({top:0});
+}
+document.querySelectorAll("[data-p]").forEach(a=>a.onclick=()=>go(a.dataset.p));
+document.querySelectorAll("[data-go]").forEach(a=>a.onclick=()=>go(a.dataset.go));
+</script>
+</body>
+</html>
