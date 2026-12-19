@@ -34,7 +34,7 @@ button,input,select{outline:none}
 .fld{margin-bottom:12px}.fld label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px}
 .pw{position:relative}.pw .input{padding-right:42px}
 .eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:0;font-size:16px;width:34px;height:34px;cursor:pointer}
-.msg{min-height:18px;margin-top:9px;font-size:12px;text-align:center;color:var(--mut)}.msg.err{color:var(--err)}
+.msg{min-height:18px;margin-top:9px;font-size:12.5px;text-align:center;color:var(--mut);line-height:1.45}.msg.err{color:var(--err)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chip{display:flex;align-items:center;border-radius:99px;border:1px solid var(--line);background:var(--p2);font-size:12px;overflow:hidden}
 .chip span{padding:6px 10px;cursor:pointer}.chip span:hover{background:var(--p3)}
@@ -86,7 +86,7 @@ h2{font-size:14.5px;font-weight:800}
 .mc{width:100%;max-width:390px;padding:20px;max-height:90vh;overflow-y:auto;animation:pop .35s var(--ease);background:#111118}
 .pick{display:flex;align-items:center;gap:12px;margin-bottom:14px}.big{width:64px;height:64px;border-radius:50%;background:var(--p3);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center;font-size:22px;font-weight:700}.big img{width:100%;height:100%;object-fit:cover}
 .lb{position:fixed;inset:0;z-index:99;display:none;place-items:center;background:rgba(0,0,0,.92);cursor:zoom-out}.lb.open{display:grid}.lb img{max-width:92vw;max-height:88vh;border-radius:12px}
-.toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:120;background:#fff;color:#000;padding:9px 16px;border-radius:99px;font-size:12.5px;font-weight:700;display:none}
+.toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:120;background:#fff;color:#000;padding:9px 16px;border-radius:99px;font-size:12.5px;font-weight:700;display:none;max-width:90vw;text-align:center}
 @media(max-width:820px){.grid{grid-template-columns:1fr;grid-template-rows:170px 1fr}.grp{grid-template-columns:1fr;grid-template-rows:auto 1fr}.m{max-width:88%}}
 </style>
 </head>
@@ -163,8 +163,6 @@ const firebaseConfig = {
   appId: "DAN_APP_ID"
 };
 /* ================================================================ */
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
 
 const $=id=>document.getElementById(id);
 const LS={s:'cc3_session',c:'cc3_creds'};
@@ -175,11 +173,25 @@ const dmKey=(a,b)=>'dm_'+[a,b].sort().join('__');
 const fmt=s=>{s=Math.floor(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m ${s%60}s`};
 const uk=n=>encodeURIComponent(n.trim().toLowerCase()).replace(/\./g,'%2E');
 async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cc|'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'p:'+s}}
-let tT;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tT);tT=setTimeout(()=>e.style.display='none',2800)}
+const T=(p,ms=10000)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('TIMEOUT')),ms))]);
+let tT;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tT);tT=setTimeout(()=>e.style.display='none',3200)}
+function explain(err){const m=String((err&&err.message)||err||'');
+ if(m==='TIMEOUT')return 'Không kết nối được database sau 10 giây. Kiểm tra: (1) dòng databaseURL phải đúng như trong trang Realtime Database, (2) đã bấm Create Database, (3) mạng.';
+ if(/permission_denied/i.test(m))return 'Firebase chặn quyền. Vào Realtime Database → Rules, dán { "rules": { ".read": true, ".write": true } } rồi bấm Publish.';
+ return 'Lỗi: '+m}
+
+/* ---------- KHỞI TẠO FIREBASE (không làm sập giao diện nếu lỗi) ---------- */
+let db=null,fbErr='';
+try{
+ if(/DAN_|TEN-DU-AN/.test(JSON.stringify(firebaseConfig)))throw new Error('CFG');
+ firebase.initializeApp(firebaseConfig);db=firebase.database();
+}catch(e){
+ fbErr=e.message==='CFG'?'Bạn chưa dán cấu hình Firebase vào đầu phần script (khối firebaseConfig).'
+  :(/firebase is not defined/.test(e.message)?'Không tải được thư viện Firebase. Kiểm tra mạng rồi tải lại trang.':'Cấu hình Firebase sai: '+e.message)}
 
 let me=null,mode='login',active=null,tmpAv='',msgRef=null,booted=false;
 let U={},F={},G={},P={},offset=0,secLocal=0,lastB=0;
-db.ref('.info/serverTimeOffset').on('value',s=>offset=s.val()||0);
+if(db)db.ref('.info/serverTimeOffset').on('value',s=>offset=s.val()||0);
 const nowS=()=>Date.now()+offset;
 const online=u=>{const p=P[u];return !!(p&&p.on&&nowS()-p.t<9000)};
 const isFr=u=>!!F[u];
@@ -191,7 +203,7 @@ function av(u,cls=''){const w=document.createElement('div');w.className='avw '+c
  w.appendChild(a);if(online(u)){const d=document.createElement('span');d.className='od';w.appendChild(d)}return w}
 
 /* ---------- AUTH ---------- */
-function setMode(m){mode=m;$('tabIn').classList.toggle('on',m==='login');$('tabUp').classList.toggle('on',m==='register');$('authBtn').textContent=m==='login'?'Đăng nhập':'Đăng ký';$('p').autocomplete=m==='login'?'current-password':'new-password';authMsg('')}
+function setMode(m){mode=m;$('tabIn').classList.toggle('on',m==='login');$('tabUp').classList.toggle('on',m==='register');$('authBtn').textContent=m==='login'?'Đăng nhập':'Đăng ký';$('p').autocomplete=m==='login'?'current-password':'new-password';authMsg(fbErr,!!fbErr)}
 function authMsg(t,err){const e=$('authMsg');e.textContent=t;e.className='msg'+(err?' err':'')}
 $('tabIn').onclick=()=>setMode('login');$('tabUp').onclick=()=>setMode('register');
 $('eye').onclick=()=>{const i=$('p');i.type=i.type==='password'?'text':'password';$('eye').textContent=i.type==='password'?'👁️':'🙈'};
@@ -202,27 +214,176 @@ function renderChips(){const c=lsr(LS.c,{}),box=$('chips');box.innerHTML='';
 function saveCred(n,p){const c=lsr(LS.c,{});c[n]=p;localStorage.setItem(LS.c,JSON.stringify(c))}
 
 $('authForm').onsubmit=async e=>{e.preventDefault();
+ if(!db)return authMsg(fbErr||'Firebase chưa sẵn sàng.',1);
  const name=$('u').value.trim(),pw=$('p').value;if(!name||!pw)return;
  const k=uk(name);$('authBtn').disabled=true;authMsg('Đang xử lý...');
  try{
-  const h=await hash(k+'|'+pw);
-  const a=await db.ref('auth/'+k).once('value');
   if(mode==='register'){
    if(name.length<3)return authMsg('Tên tài khoản tối thiểu 3 ký tự.',1);
    if(pw.length<4)return authMsg('Mật khẩu tối thiểu 4 ký tự.',1);
+  }
+  const h=await hash(k+'|'+pw);
+  const a=await T(db.ref('auth/'+k).once('value'));
+  if(mode==='register'){
    if(a.exists())return authMsg('Tài khoản đã tồn tại. Hãy chuyển sang Đăng nhập.',1);
-   await db.ref().update({['auth/'+k]:h,['users/'+k]:{name,avatar:'',sub:'',created:firebase.database.ServerValue.TIMESTAMP}});
+   await T(db.ref().update({['auth/'+k]:h,['users/'+k]:{name,avatar:'',sub:'',created:firebase.database.ServerValue.TIMESTAMP}}));
   }else{
    if(!a.exists())return authMsg('Tài khoản chưa đăng ký.',1);
    if(a.val()!==h)return authMsg('Sai mật khẩu.',1);
   }
-  saveCred(name,pw);authMsg('');await enter(k);
- }catch(err){authMsg('Lỗi kết nối Firebase: '+(err.message||err),1)}
+  saveCred(name,pw);authMsg('Thành công!');await enter(k);
+ }catch(err){authMsg(explain(err),1)}
  finally{$('authBtn').disabled=false}};
 
 async function enter(k){
  me=k;localStorage.setItem(LS.s,k);
- $('authBox').classList.add('hide');$('shell').classList.add('show');$('p').value='';
- await db.ref('groups/main/name').transaction(v=>v||'Hội Chuột Đen Trắng');
+ const pr=await T(db.ref('presence/'+k+'/sec').once('value'));secLocal=pr.val()||0;
+ db.ref('groups/main').update({name:'Hội Chuột Đen Trắng'});
  db.ref('groups/main/members/'+k).set(true);
- const pr=await db.ref('presence/'+k+'/sec').once('value');secLocal=pr.val()||0
+ db.ref('presence/'+k+'/on').onDisconnect().set(false);
+ $('authBox').classList.add('hide');$('shell').classList.add('show');$('p').value='';
+ if(!booted){booted=true;
+  db.ref('users').on('value',s=>{U=s.val()||{};renderAll();hdr()});
+  db.ref('presence').on('value',s=>{P=s.val()||{};renderLB()});
+  db.ref('friends/'+me).on('value',s=>{F=s.val()||{};renderP2();renderP3();hdr()});
+  db.ref('groups').on('value',s=>{G=s.val()||{};renderP2();renderP3();hdr()});
+ }
+ beat();goPage(0,true)}
+$('outBtn').onclick=()=>{localStorage.removeItem(LS.s);if(!me||!db)return location.reload();
+ db.ref('presence/'+me).update({on:false,sec:Math.floor(secLocal)}).finally(()=>location.reload())};
+
+/* ---------- ONLINE TIME ---------- */
+function beat(off){if(!me||!db)return;const t=Date.now();
+ if(!off&&!document.hidden&&lastB)secLocal+=Math.min(5,(t-lastB)/1000);
+ lastB=off?0:t;
+ db.ref('presence/'+me).set({sec:Math.floor(secLocal),on:!off&&!document.hidden,t:nowS()})}
+setInterval(()=>{if(me)beat()},3000);
+setInterval(()=>{if(me){renderLB();hdr()}},2000);
+addEventListener('pagehide',()=>beat(true));
+document.addEventListener('visibilitychange',()=>{if(me){lastB=0;beat()}});
+
+/* ---------- PAGER ---------- */
+const TT=['🐭 Bảng xếp hạng','💬 Trò chuyện & Kết bạn','👥 Tạo nhóm'];
+function goPage(i,instant){const p=$('pager');p.style.scrollBehavior=instant?'auto':'smooth';p.scrollTo({left:i*p.clientWidth});sync(i)}
+function sync(i){$('tt').textContent=TT[i]||'ChuộtChat';document.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===i));document.querySelectorAll('.nav button').forEach((b,k)=>b.classList.toggle('on',k===i))}
+$('pager').addEventListener('scroll',()=>{const p=$('pager');sync(Math.round(p.scrollLeft/Math.max(1,p.clientWidth)))});
+document.querySelectorAll('.nav button').forEach((b,k)=>b.onclick=()=>goPage(k));
+
+/* ---------- PAGE 1 ---------- */
+function renderLB(){if(!me)return;const box=$('lb');
+ const list=Object.keys(U).sort((a,b)=>((P[b]||{}).sec||0)-((P[a]||{}).sec||0));
+ $('lbCount').textContent=list.length+' tài khoản';
+ const sig=list.map(u=>u+(online(u)?1:0)+Math.floor((P[u]||{}).sec||0)+((U[u].avatar||'').length)+dn(u)).join('|');
+ if(sig===box.dataset.sig)return;box.dataset.sig=sig;box.innerHTML='';
+ list.forEach((u,i)=>{const r=document.createElement('div');r.className='row';r.style.animationDelay=Math.min(i,10)*30+'ms';
+  r.onclick=()=>{if(u===me)return openSet();if(!isFr(u))addFriend(u);goPage(1);openChat('dm',u)};
+  const rk=document.createElement('div');rk.className='rk';rk.textContent=i===0?'👑':'#'+(i+1);
+  const m=document.createElement('div');m.className='meta';m.innerHTML=`<div class="nm">${esc(dn(u))}${u===me?' · bạn':''}</div><div class="sb">${online(u)?'Đang online':'Đã thoát · Dừng giờ'}</div>`;
+  const d=document.createElement('div');d.className='dur';d.textContent=fmt((P[u]||{}).sec);
+  r.append(rk,av(u),m,d);box.appendChild(r)})}
+
+/* ---------- PAGE 2 ---------- */
+function renderP2(){if(!me)return;const q=$('sq').value.trim().toLowerCase(),hits=$('hits');hits.innerHTML='';
+ if(q){const L=Object.keys(U).filter(u=>u!==me&&(nameOf(u).toLowerCase().includes(q)||dn(u).toLowerCase().includes(q)));
+  if(!L.length)hits.innerHTML='<div style="font-size:11.5px;color:var(--mut)">Không có kết quả.</div>';
+  L.forEach(u=>{const ok=isFr(u),el=document.createElement('div');el.className='row';
+   el.innerHTML=`<div class="meta"><div class="nm">${esc(dn(u))}</div><div class="sb">${ok?'Đã kết bạn':'Tài khoản đã tạo'}</div></div>`;el.prepend(av(u,'s'));
+   const b=document.createElement('button');b.className='btn sm '+(ok?'btn-d':'btn-w');b.textContent=ok?'Nhắn':'Kết bạn';
+   b.onclick=e=>{e.stopPropagation();addFriend(u);openChat('dm',u)};el.appendChild(b);hits.appendChild(el)})}
+ const c=$('conv');c.innerHTML='';
+ Object.keys(G).filter(id=>(G[id].members||{})[me]).forEach(id=>{const g=G[id],el=document.createElement('div');
+  el.className='row'+(active&&active.k==='group'&&active.id===id?' act':'');el.onclick=()=>openChat('group',id);
+  el.innerHTML=`<div class="avw s"><div class="av">🐭</div></div><div class="meta"><div class="nm">${esc(g.name)}</div><div class="sb">${members(g).length} thành viên</div></div>`;c.appendChild(el)});
+ Object.keys(F).forEach(f=>{if(!U[f])return;const el=document.createElement('div');el.className='row'+(active&&active.k==='dm'&&active.id===f?' act':'');
+  el.onclick=()=>openChat('dm',f);el.innerHTML=`<div class="meta"><div class="nm">${esc(dn(f))}</div><div class="sb">${online(f)?'Đang online':'Ngoại tuyến'}</div></div>`;el.prepend(av(f,'s'));c.appendChild(el)})}
+$('sq').oninput=renderP2;
+function addFriend(u){if(!u||u===me||!U[u])return;db.ref().update({['friends/'+me+'/'+u]:true,['friends/'+u+'/'+me]:true})}
+
+const ckey=()=>active.k==='group'?active.id:dmKey(me,active.id);
+function hdr(){if(!active||!me)return;const cav=$('cav');
+ if(active.k==='group'){const g=G[active.id];if(!g)return;cav.innerHTML='<div class="avw s"><div class="av">🐭</div></div>';$('cn').textContent=g.name;$('cs').textContent=members(g).length+' thành viên';$('comp').style.display='flex';$('lock').style.display='none'}
+ else{cav.innerHTML='';cav.appendChild(av(active.id,'s'));$('cn').textContent=dn(active.id);$('cs').textContent=online(active.id)?'Đang online':'Ngoại tuyến';
+  const ok=isFr(active.id);$('comp').style.display=ok?'flex':'none';$('lock').style.display=ok?'none':'flex';
+  $('lockT').textContent='Cần kết bạn với '+dn(active.id)+' để nhắn tin.';$('lockB').onclick=()=>addFriend(active.id)}}
+function openChat(k,id){active={k,id};$('emo').classList.remove('open');
+ if(msgRef)msgRef.off();$('msgs').innerHTML='';hdr();renderP2();
+ msgRef=db.ref('msgs/'+ckey()).limitToLast(150);msgRef.on('child_added',s=>addMsg(s.val()))}
+function addMsg(m){const box=$('msgs');
+ if(m.sys){const d=document.createElement('div');d.style.cssText='text-align:center;color:var(--mut);font-size:11.5px;margin:4px 0';d.textContent=m.text;box.appendChild(d);box.scrollTop=box.scrollHeight;return}
+ const mine=m.s===me,r=document.createElement('div');r.className='m '+(mine?'me':'ot');
+ const body=m.image?`<div class="bub im"><img src="${m.image}"></div>`:`<div class="bub">${esc(m.text||'')}</div>`;
+ r.innerHTML=(active.k==='group'&&!mine?`<div class="who">${esc(dn(m.s))}</div>`:'')+body+`<div class="mt">${esc(m.time||'')}</div>`;
+ const im=r.querySelector('img');if(im)im.onclick=()=>{$('lbi').src=im.src;$('lbx').classList.add('open')};
+ box.appendChild(r);box.scrollTop=box.scrollHeight}
+const canSend=()=>active&&(active.k==='group'||isFr(active.id));
+function push(o){if(!canSend())return;db.ref('msgs/'+ckey()).push(Object.assign({s:me,time:clock(),ts:firebase.database.ServerValue.TIMESTAMP},o)).catch(e=>toast(explain(e)))}
+$('comp').onsubmit=e=>{e.preventDefault();const i=$('mi'),t=i.value.trim();if(!t)return;push({text:t});i.value='';$('emo').classList.remove('open')};
+$('imgB').onclick=()=>$('imgF').click();
+$('imgF').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(!canSend())return toast('Hãy kết bạn trước khi gửi ảnh');
+ compress(f,640,.65,u=>{if(!u)return;if(u.length>400000)return toast('Ảnh quá nặng, hãy chọn ảnh khác');push({image:u})})};
+['👍','❤️','😂','😮','😢','😡','🐭','🧀','🖤','🤍'].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>{$('mi').value+=x;$('mi').focus()};$('emo').appendChild(b)});
+$('emoB').onclick=e=>{e.stopPropagation();$('emo').classList.toggle('open')};
+document.addEventListener('click',e=>{if(!e.target.closest('#emo'))$('emo').classList.remove('open')});
+$('lbx').onclick=()=>$('lbx').classList.remove('open');
+
+/* ---------- PAGE 3 ---------- */
+function renderP3(){if(!me)return;const ck=$('checks'),keep=[...ck.querySelectorAll('input:checked')].map(i=>i.value);ck.innerHTML='';
+ const pool=Object.keys(U).filter(u=>u!==me);if(!pool.length)ck.innerHTML='<div style="font-size:12px;color:var(--mut)">Chưa có tài khoản khác.</div>';
+ pool.forEach(u=>{const l=document.createElement('label');l.className='chk';l.innerHTML=`<span>${esc(dn(u))}</span><input type="checkbox" value="${esc(u)}" ${keep.includes(u)?'checked':''}>`;ck.appendChild(l)});
+ const L=$('myG');L.innerHTML='';
+ Object.keys(G).filter(id=>(G[id].members||{})[me]).forEach(id=>{const g=G[id],el=document.createElement('div');el.className='row';
+  el.onclick=()=>{goPage(1);openChat('group',id)};el.innerHTML=`<div class="avw s"><div class="av">🐭</div></div><div class="meta"><div class="nm">${esc(g.name)}</div><div class="sb">${members(g).length} thành viên</div></div>`;L.appendChild(el)})}
+$('gMake').onclick=()=>{const n=$('gn').value.trim();if(!n)return toast('Hãy đặt tên nhóm');
+ const picked=[...document.querySelectorAll('#checks input:checked')].map(i=>i.value);
+ const id=db.ref('groups').push().key,mem={[me]:true};picked.forEach(u=>mem[u]=true);
+ db.ref().update({['groups/'+id]:{name:n,members:mem,by:me}}).then(()=>{
+  db.ref('msgs/'+id).push({sys:1,text:`Nhóm "${n}" đã được tạo 🐭`,time:clock()});
+  $('gn').value='';goPage(1);openChat('group',id)}).catch(e=>toast(explain(e)))};
+
+/* ---------- SETTINGS ---------- */
+function openSet(){const u=U[me]||{};tmpAv=u.avatar||'';paintAv();$('sub').value=u.sub||'';
+ const s=$('nt');s.innerHTML='';Object.keys(U).filter(x=>x!==me).forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=nameOf(x);s.appendChild(o)});
+ loadNick();$('setM').classList.add('open')}
+function paintAv(){const p=$('avPrev');p.innerHTML='';if(tmpAv){const i=document.createElement('img');i.src=tmpAv;p.appendChild(i)}else p.textContent=nameOf(me||'🐭').slice(0,2).toUpperCase()}
+function loadNick(){const t=$('nt').value;$('ni').value=(U[me]&&U[me].nick&&U[me].nick[t])||''}
+$('nt').onchange=loadNick;$('setBtn').onclick=openSet;$('setX').onclick=()=>$('setM').classList.remove('open');
+$('setM').onclick=e=>{if(e.target===$('setM'))$('setM').classList.remove('open')};
+$('avB').onclick=()=>$('avF').click();
+$('avF').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;compress(f,256,.82,u=>{if(u){tmpAv=u;paintAv()}})};
+$('saveS').onclick=()=>{const t=$('nt').value,upd={avatar:tmpAv,sub:$('sub').value.trim()};
+ if(t)upd['nick/'+t]=$('ni').value.trim()||null;
+ db.ref('users/'+me).update(upd).then(()=>{$('setM').classList.remove('open');toast('Đã lưu cài đặt')}).catch(e=>toast(explain(e)))};
+
+/* ---------- ẢNH ---------- */
+function compress(file,max,q,cb){
+ const draw=s=>{const w=s.width||s.naturalWidth,h=s.height||s.naturalHeight;if(!w||!h)return cb('');
+  const k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(s,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',q))};
+ const fb=()=>{const r=new FileReader();r.onerror=()=>{toast('Không đọc được ảnh');cb('')};
+  r.onload=()=>{const i=new Image();i.onerror=()=>{toast('Định dạng ảnh không hỗ trợ');cb('')};i.onload=()=>draw(i);i.src=r.result};r.readAsDataURL(file)};
+ if(window.createImageBitmap)createImageBitmap(file).then(b=>{draw(b);b.close&&b.close()}).catch(fb);else fb()}
+function renderAll(){renderLB();renderP2();renderP3()}
+
+/* ---------- NỀN: chuột + sao phát sáng ---------- */
+(function(){const cv=$('bg'),x=cv.getContext('2d');let W,H,D,stars=[],mice=[];
+ function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;x.setTransform(D,0,0,D,0,0);
+  const n=Math.round(W*H/9000);stars=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.4,p:Math.random()*6.28,s:Math.random()*.02+.006,vx:(Math.random()-.5)*.08}));
+  mice=Array.from({length:7},(_,i)=>({a:i/7*6.28,d:.28+Math.random()*.12,s:.12+Math.random()*.1,z:18+Math.random()*16,p:Math.random()*6.28}))}
+ function star(s,t){x.globalAlpha=.35+.65*Math.abs(Math.sin(t*s.s*60+s.p));x.shadowColor='#fff';x.shadowBlur=8+s.r*6;x.fillStyle='#fff';x.beginPath();x.arc(s.x,s.y,s.r,0,6.28);x.fill()}
+ function frame(t){x.clearRect(0,0,W,H);const g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.6);g.addColorStop(0,'#15151f');g.addColorStop(1,'#050508');x.fillStyle=g;x.fillRect(0,0,W,H);
+  stars.forEach(s=>{s.x+=s.vx;if(s.x<0)s.x=W;if(s.x>W)s.x=0;star(s,t/1000)});
+  x.shadowBlur=0;x.globalAlpha=1;const cx=W/2,cy=H/2,u=Math.min(W,H);
+  const hg=x.createRadialGradient(cx,cy,0,cx,cy,u*.42);hg.addColorStop(0,'rgba(255,255,255,.16)');hg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=hg;x.fillRect(0,0,W,H);
+  x.textAlign='center';x.textBaseline='middle';
+  x.globalAlpha=.2;x.shadowColor='#fff';x.shadowBlur=40;x.font=`${u*.34}px serif`;x.fillText('🐭',cx,cy+Math.sin(t/1400)*6);
+  mice.forEach(m=>{const a=m.a+t/1000*m.s;x.globalAlpha=.28;x.shadowBlur=16;x.font=`${m.z}px serif`;x.fillText('🐭',cx+Math.cos(a)*W*m.d,cy+Math.sin(a)*H*m.d*.8+Math.sin(t/700+m.p)*4)});
+  x.globalAlpha=1;x.shadowBlur=0;requestAnimationFrame(frame)}
+ addEventListener('resize',size);size();requestAnimationFrame(frame)})();
+
+/* ---------- KHỞI ĐỘNG ---------- */
+setMode('login');renderChips();
+(async()=>{const s=localStorage.getItem(LS.s);if(!s||!db)return;
+ try{const u=await T(db.ref('users/'+s).once('value'),8000);if(u.exists())await enter(s)}catch(e){}})();
+</script>
+</body>
+</html>
