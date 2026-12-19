@@ -2,627 +2,669 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ChuộtChat — Đen Trắng Mượt Mà</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ChuộtChat — 3 Trang Mượt Mà</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #09090b;
-      --panel: #111114;
-      --panel-2: #18181d;
-      --panel-3: #222229;
-      --line: #27272f;
+      --bg: #08080b;
+      --panel: #101015;
+      --panel-2: #17171e;
+      --panel-3: #21212b;
+      --line: #272733;
       --ink: #fafafa;
       --muted: #a1a1aa;
       --white: #ffffff;
-      --black: #09090b;
+      --black: #08080b;
+      --online: #22c55e;
       --err: #f87171;
       --font: 'Inter', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
-    html, body { height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-thumb { background: #32323c; border-radius: 999px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: #343442; border-radius: 999px; }
 
     /* Auth */
-    .auth-wrap {
-      position: fixed; inset: 0; z-index: 50;
+    .auth {
+      position: fixed; inset: 0; z-index: 60;
       display: grid; place-items: center; padding: 16px;
-      background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.08), transparent 55%), var(--bg);
+      background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.09), transparent 55%), var(--bg);
     }
-    .auth-wrap.hide { display: none; }
-    .auth-box {
+    .auth.hide { display: none; }
+    .auth-card {
       width: 100%; max-width: 390px;
-      background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
-      padding: 28px 24px; box-shadow: 0 24px 70px rgba(0,0,0,0.65);
+      background: rgba(16,16,21,0.95); border: 1px solid var(--line); border-radius: 22px;
+      padding: 26px 22px; box-shadow: 0 24px 70px rgba(0,0,0,0.7);
     }
-    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-    .brand-ico {
-      width: 46px; height: 46px; border-radius: 14px;
-      background: var(--white); color: var(--black);
-      display: grid; place-items: center; font-size: 24px; flex-shrink: 0;
-    }
-    .brand h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
-    .brand p { font-size: 12.5px; color: var(--muted); }
-
-    .seg {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
-      background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 4px; margin-bottom: 18px;
-    }
-    .seg button {
-      border: 0; background: transparent; color: var(--muted);
-      padding: 9px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: 0.18s;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .brand-ico { width: 44px; height: 44px; border-radius: 14px; background: var(--white); color: var(--black); display: grid; place-items: center; font-size: 23px; }
+    .brand h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 4px; margin-bottom: 16px; }
+    .seg button { border: 0; background: transparent; color: var(--muted); padding: 9px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .seg button.active { background: var(--white); color: var(--black); }
-
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
-    .pw-box { position: relative; display: flex; align-items: center; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .pw { position: relative; display: flex; align-items: center; }
     .input {
       width: 100%; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink);
-      border-radius: 11px; padding: 11px 13px; font-size: 14px; outline: none; transition: 0.18s;
+      border-radius: 11px; padding: 10px 12px; font-size: 13.5px; outline: none;
     }
     .input:focus { border-color: var(--white); background: var(--panel-3); }
-    .pw-box .input { padding-right: 42px; }
-    .eye-btn {
-      position: absolute; right: 6px; width: 32px; height: 32px;
-      border: 0; background: transparent; color: var(--muted); border-radius: 8px;
-      cursor: pointer; display: grid; place-items: center; font-size: 15px;
-    }
-    .eye-btn:hover { color: var(--white); background: var(--panel-3); }
-
-    .btn {
-      border: 0; border-radius: 11px; padding: 11px 14px; font-size: 13.5px; font-weight: 700;
-      cursor: pointer; transition: 0.18s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .btn-primary { width: 100%; background: var(--white); color: var(--black); }
-    .btn-primary:hover { opacity: 0.9; }
-    .btn-ghost { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); }
-    .btn-ghost:hover { background: var(--panel-3); }
+    .pw .input { padding-right: 40px; }
+    .eye { position: absolute; right: 5px; width: 32px; height: 32px; border: 0; background: transparent; color: var(--muted); cursor: pointer; border-radius: 8px; }
+    .btn { border: 0; border-radius: 11px; padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.16s; }
+    .btn-w { background: var(--white); color: var(--black); }
+    .btn-w:hover { opacity: 0.9; }
+    .btn-d { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); }
+    .btn-d:hover { background: var(--panel-3); }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .auth-note { min-height: 18px; margin-top: 10px; font-size: 12.5px; text-align: center; color: var(--muted); }
-    .auth-note.err { color: var(--err); }
+    .auth-msg { min-height: 18px; margin-top: 9px; font-size: 12px; text-align: center; color: var(--muted); }
+    .auth-msg.err { color: var(--err); }
 
-    /* App */
-    .app {
-      display: none; height: 100vh; width: 100vw;
-      grid-template-columns: 64px 296px 1fr;
-    }
-    .app.show { display: grid; }
+    /* Shell */
+    .shell { display: none; width: 100vw; height: 100vh; flex-direction: column; overflow: hidden; }
+    .shell.show { display: flex; }
 
-    .rail {
-      background: #0c0c0f; border-right: 1px solid var(--line);
-      display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 8px;
+    /* Topbar (Settings always top-right) */
+    .topbar {
+      height: 58px; flex-shrink: 0; padding: 0 14px;
+      background: rgba(16,16,21,0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; z-index: 20;
     }
-    .me-badge {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: var(--white); color: var(--black);
-      display: grid; place-items: center; font-weight: 800; font-size: 15px; margin-bottom: 8px;
-    }
-    .rail-btn {
-      width: 42px; height: 42px; border-radius: 12px; border: 0;
-      background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; transition: 0.18s;
-    }
-    .rail-btn:hover { background: var(--panel-2); color: var(--white); }
-    .rail-btn.active { background: var(--white); color: var(--black); }
-    .grow { flex: 1; }
+    .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .top-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+    .dots { display: flex; gap: 5px; }
+    .dot { width: 6px; height: 6px; border-radius: 999px; background: #3a3a48; transition: 0.25s; }
+    .dot.on { width: 18px; background: var(--white); }
+    .top-right { display: flex; align-items: center; gap: 8px; }
 
-    .side {
-      background: var(--panel); border-right: 1px solid var(--line);
-      display: flex; flex-direction: column; min-height: 0;
-    }
-    .side-top { padding: 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
-    .side-head { display: flex; align-items: center; justify-content: space-between; }
-    .side-head h2 { font-size: 16px; font-weight: 700; }
-
-    .list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 3px; }
-    .row {
-      display: flex; align-items: center; gap: 10px; padding: 9px 10px;
-      border-radius: 12px; cursor: pointer; border: 1px solid transparent; transition: 0.15s;
-    }
-    .row:hover { background: var(--panel-2); }
-    .row.active { background: var(--panel-3); border-color: #363642; }
+    /* Avatar + Online dot */
+    .av-wrap { position: relative; width: 42px; height: 42px; flex-shrink: 0; }
+    .av-wrap.sm { width: 34px; height: 34px; }
     .av {
-      width: 40px; height: 40px; border-radius: 50%;
+      width: 100%; height: 100%; border-radius: 50%;
       background: var(--panel-2); border: 1px solid var(--line);
-      display: grid; place-items: center; font-size: 15px; font-weight: 700; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 13px; font-weight: 700; overflow: hidden;
     }
-    .row-meta { flex: 1; min-width: 0; }
-    .row-top { display: flex; justify-content: space-between; gap: 6px; }
-    .row-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .row-time { font-size: 11px; color: var(--muted); flex-shrink: 0; }
-    .row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-    .empty-tip { padding: 24px 14px; text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+    .av img { width: 100%; height: 100%; object-fit: cover; }
+    .online-dot {
+      position: absolute; right: 0; bottom: 0; width: 11px; height: 11px;
+      border-radius: 50%; background: var(--online); border: 2px solid var(--panel); display: none;
+    }
+    .online-dot.on { display: block; }
 
-    /* Chat */
-    .chat { display: flex; flex-direction: column; min-height: 0; position: relative; }
-    .chat-top {
-      height: 62px; padding: 0 18px; border-bottom: 1px solid var(--line);
-      background: var(--panel); display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    /* 3-page iPhone-like horizontal pager */
+    .pager {
+      flex: 1; min-height: 0; width: 100%;
+      display: flex; overflow-x: auto; overflow-y: hidden;
+      scroll-snap-type: x mandatory; scroll-behavior: smooth;
+      scrollbar-width: none;
     }
-    .chat-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .chat-title { font-size: 14.5px; font-weight: 700; }
-    .chat-sub { font-size: 12px; color: var(--muted); }
+    .pager::-webkit-scrollbar { display: none; }
 
-    .msgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
-    .msg { max-width: 72%; display: flex; flex-direction: column; gap: 3px; }
-    .msg.me { align-self: flex-end; align-items: flex-end; }
-    .msg.other { align-self: flex-start; align-items: flex-start; }
-    .msg-who { font-size: 11px; color: var(--muted); padding: 0 4px; }
-    .bubble {
-      padding: 9px 13px; border-radius: 15px; font-size: 13.5px; line-height: 1.45; word-break: break-word;
+    .page {
+      flex: 0 0 100vw; width: 100vw; height: 100%;
+      scroll-snap-align: start; scroll-snap-stop: always;
+      position: relative; overflow: hidden; display: flex; flex-direction: column;
     }
-    .msg.me .bubble { background: var(--white); color: var(--black); border-bottom-right-radius: 4px; }
-    .msg.other .bubble { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
-    .bubble img {
-      display: block; max-width: min(280px, 60vw); max-height: 260px;
-      border-radius: 10px; object-fit: cover; cursor: pointer;
-    }
-    .bubble.img-only { padding: 4px; background: transparent; border: 0; }
-    .msg-time { font-size: 10px; color: var(--muted); padding: 0 4px; }
 
-    .lock-bar {
-      padding: 16px; border-top: 1px solid var(--line); background: var(--panel);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    /* Page 1: Starfield Leaderboard */
+    #starsCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .page-inner { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 14px; gap: 12px; max-width: 960px; width: 100%; margin: 0 auto; }
+    .card {
+      background: rgba(16,16,21,0.82); backdrop-filter: blur(12px);
+      border: 1px solid var(--line); border-radius: 18px; padding: 14px;
     }
-    .lock-bar p { font-size: 13px; color: var(--muted); }
+    .lb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .lb-head h2 { font-size: 15.5px; font-weight: 800; }
+    .lb-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+    .lb-row {
+      display: flex; align-items: center; gap: 11px; padding: 10px 12px;
+      border-radius: 14px; background: rgba(23,23,30,0.86); border: 1px solid var(--line);
+      cursor: pointer; transition: 0.16s;
+    }
+    .lb-row:hover { border-color: #4a4a5e; transform: translateY(-1px); }
+    .rank { width: 28px; text-align: center; font-weight: 800; font-size: 13px; color: var(--muted); flex-shrink: 0; }
+    .rank.top1 { color: #ffffff; }
+    .lb-info { flex: 1; min-width: 0; }
+    .lb-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lb-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lb-time { font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 999px; background: var(--panel-3); border: 1px solid var(--line); flex-shrink: 0; }
 
-    /* FB Emoji Bar */
-    .emoji-pop {
-      position: absolute; bottom: 72px; left: 18px; z-index: 20;
-      display: none; gap: 4px; padding: 8px 10px; border-radius: 999px;
-      background: var(--panel-2); border: 1px solid var(--line); box-shadow: 0 12px 32px rgba(0,0,0,0.6);
-      flex-wrap: wrap; max-width: 340px;
+    /* Page 2: Chat & Search Friends */
+    .chat-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px 1fr; gap: 12px; }
+    .side-col { display: flex; flex-direction: column; min-height: 0; gap: 10px; }
+    .list-col { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+    .item {
+      display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+      border-radius: 13px; background: var(--panel-2); border: 1px solid transparent; cursor: pointer;
     }
-    .emoji-pop.open { display: flex; }
-    .emoji-pop button {
-      width: 34px; height: 34px; border: 0; background: transparent; border-radius: 50%;
-      font-size: 19px; cursor: pointer; transition: 0.14s;
-    }
-    .emoji-pop button:hover { background: var(--panel-3); transform: scale(1.18); }
+    .item.active { border-color: var(--white); background: var(--panel-3); }
+    .item-meta { flex: 1; min-width: 0; }
+    .item-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .composer {
-      padding: 12px 16px; border-top: 1px solid var(--line); background: var(--panel);
-      display: flex; align-items: center; gap: 8px;
-    }
-    .tool-btn {
-      width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line);
-      background: var(--panel-2); color: var(--ink); font-size: 17px; cursor: pointer; flex-shrink: 0;
-    }
-    .tool-btn:hover { background: var(--panel-3); }
-    .composer .input { flex: 1; padding: 10px 13px; }
-    .send-btn { background: var(--white); color: var(--black); padding: 10px 16px; }
+    .chat-col { display: flex; flex-direction: column; min-height: 0; position: relative; padding: 0; overflow: hidden; }
+    .chat-bar { height: 56px; padding: 0 14px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 9px; }
+    .m { max-width: 75%; display: flex; flex-direction: column; gap: 3px; }
+    .m.me { align-self: flex-end; align-items: flex-end; }
+    .m.other { align-self: flex-start; align-items: flex-start; }
+    .m-who { font-size: 11px; color: var(--muted); padding: 0 4px; }
+    .bub { padding: 9px 13px; border-radius: 15px; font-size: 13.5px; line-height: 1.45; word-break: break-word; }
+    .m.me .bub { background: var(--white); color: var(--black); border-bottom-right-radius: 4px; }
+    .m.other .bub { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+    .bub.img-only { padding: 3px; background: transparent; border: 0; }
+    .bub img { max-width: 250px; max-height: 230px; border-radius: 11px; display: block; cursor: zoom-in; }
+    .m-t { font-size: 10px; color: var(--muted); padding: 0 4px; }
 
-    /* Modal */
-    .modal {
-      position: fixed; inset: 0; z-index: 80; display: none; place-items: center;
-      background: rgba(0,0,0,0.72); padding: 16px;
+    .emoji-bar {
+      position: absolute; bottom: 64px; left: 12px; z-index: 15;
+      display: none; gap: 3px; padding: 7px 9px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,0.65);
     }
+    .emoji-bar.open { display: flex; flex-wrap: wrap; max-width: 340px; }
+    .emoji-bar button { width: 32px; height: 32px; border: 0; background: transparent; font-size: 18px; border-radius: 50%; cursor: pointer; }
+    .emoji-bar button:hover { background: var(--panel-3); transform: scale(1.15); }
+
+    .comp { padding: 10px 12px; border-top: 1px solid var(--line); display: flex; gap: 7px; align-items: center; }
+    .ico-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); font-size: 16px; cursor: pointer; flex-shrink: 0; }
+    .lock { padding: 12px 14px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--muted); }
+
+    /* Page 3: Group Builder */
+    .grp-layout { display: grid; grid-template-columns: 380px 1fr; gap: 12px; flex: 1; min-height: 0; }
+    .checks { max-height: 230px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin: 8px 0 12px; }
+    .chk { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 11px; background: var(--panel-2); border: 1px solid var(--line); font-size: 13px; cursor: pointer; }
+    .chk input { accent-color: var(--white); width: 15px; height: 15px; }
+
+    /* Bottom Tabs */
+    .bnav {
+      height: 54px; flex-shrink: 0; background: var(--panel); border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+    }
+    .bnav button { border: 0; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .bnav button.on { color: var(--white); box-shadow: inset 0 2px 0 var(--white); }
+
+    /* Modal Settings */
+    .modal { position: fixed; inset: 0; z-index: 90; display: none; place-items: center; background: rgba(0,0,0,0.75); padding: 16px; }
     .modal.open { display: grid; }
-    .modal-box {
-      width: 100%; max-width: 380px; background: var(--panel); border: 1px solid var(--line);
-      border-radius: 18px; padding: 20px;
-    }
-    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .modal-head h3 { font-size: 15.5px; font-weight: 700; }
-    .checks { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin: 8px 0 14px; }
-    .check-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 9px 11px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); font-size: 13.5px; cursor: pointer;
-    }
-    .check-row input { accent-color: var(--white); width: 15px; height: 15px; }
+    .modal-card { width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 20px; max-height: 88vh; overflow-y: auto; }
+    .modal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-top h3 { font-size: 15.5px; font-weight: 800; }
+    .av-pick { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .av-big { width: 64px; height: 64px; border-radius: 50%; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; font-size: 24px; font-weight: 700; }
+    .av-big img { width: 100%; height: 100%; object-fit: cover; }
 
-    .lightbox {
-      position: fixed; inset: 0; z-index: 90; display: none; place-items: center;
-      background: rgba(0,0,0,0.88); padding: 20px; cursor: zoom-out;
-    }
+    .lightbox { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; background: rgba(0,0,0,0.9); padding: 16px; cursor: zoom-out; }
     .lightbox.open { display: grid; }
     .lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 12px; }
 
-    @media (max-width: 780px) {
-      .app.show { grid-template-columns: 56px 210px 1fr; }
-      .msg { max-width: 86%; }
+    @media (max-width: 820px) {
+      .chat-grid, .grp-layout { grid-template-columns: 1fr; grid-template-rows: 190px 1fr; }
+      .grp-layout { grid-template-rows: auto 1fr; }
+      .m { max-width: 86%; }
     }
   </style>
 </head>
 <body>
 
   <!-- Đăng nhập / Đăng ký -->
-  <section class="auth-wrap" id="authWrap">
-    <form class="auth-box" id="authForm" onsubmit="submitAuth(event)">
+  <section class="auth" id="authBox">
+    <form class="auth-card" onsubmit="handleAuth(event)">
       <div class="brand">
         <div class="brand-ico">🐭</div>
         <div>
           <h1>ChuộtChat</h1>
-          <p>Đen trắng gọn nhẹ · Kết bạn & gửi ảnh</p>
+          <p>3 trang vuốt mượt · BXH thời gian · Đen trắng</p>
         </div>
       </div>
-
       <div class="seg">
-        <button type="button" class="active" id="tabLogin" onclick="setAuthMode('login')">Đăng nhập</button>
-        <button type="button" id="tabReg" onclick="setAuthMode('register')">Đăng ký</button>
+        <button type="button" class="active" id="tabIn" onclick="setAuth('login')">Đăng nhập</button>
+        <button type="button" id="tabUp" onclick="setAuth('register')">Đăng ký</button>
       </div>
-
       <div class="field">
-        <label for="uInput">Tên tài khoản</label>
-        <input class="input" id="uInput" placeholder="Ví dụ: chuot_nho" required autocomplete="username">
+        <label for="authUser">Tên tài khoản</label>
+        <input class="input" id="authUser" placeholder="Nhập tên tài khoản..." required autocomplete="username">
       </div>
-
       <div class="field">
-        <label for="pInput">Mật khẩu</label>
-        <div class="pw-box">
-          <input class="input" type="password" id="pInput" placeholder="Nhập mật khẩu" required autocomplete="current-password">
-          <button type="button" class="eye-btn" id="eyeBtn" onclick="toggleEye()" aria-label="Xem mật khẩu">👁️</button>
+        <label for="authPass">Mật khẩu</label>
+        <div class="pw">
+          <input class="input" type="password" id="authPass" placeholder="Nhập mật khẩu..." required autocomplete="current-password">
+          <button type="button" class="eye" id="eyeBtn" onclick="toggleEye()">👁️</button>
         </div>
       </div>
-
-      <button class="btn btn-primary" type="submit" id="authSubmit">Đăng nhập</button>
-      <div class="auth-note" id="authNote"></div>
+      <button class="btn btn-w" style="width:100%" id="authBtn" type="submit">Đăng nhập</button>
+      <div class="auth-msg" id="authMsg"></div>
     </form>
   </section>
 
-  <!-- Ứng dụng chính -->
-  <section class="app" id="appWrap">
-    <nav class="rail">
-      <div class="me-badge" id="meBadge" title="Tài khoản">🐭</div>
-      <button class="rail-btn active" id="navChats" onclick="setView('chats')" title="Trò chuyện">💬</button>
-      <button class="rail-btn" id="navFriends" onclick="setView('friends')" title="Bạn bè">👥</button>
-      <button class="rail-btn" id="navPeople" onclick="setView('people')" title="Tài khoản & Kết bạn">➕</button>
-      <div class="grow"></div>
-      <button class="rail-btn" onclick="openGroupModal()" title="Tạo nhóm">🗂️</button>
-      <button class="rail-btn" onclick="logout()" title="Đăng xuất">⎋</button>
-    </nav>
-
-    <aside class="side">
-      <div class="side-top">
-        <div class="side-head">
-          <h2 id="sideTitle">Trò chuyện</h2>
-          <button class="btn btn-ghost btn-sm" onclick="openGroupModal()">+ Nhóm</button>
+  <!-- Trang chủ -->
+  <section class="shell" id="shell">
+    <header class="topbar">
+      <div class="top-left">
+        <div class="top-title" id="topTitle">🐭 Bảng xếp hạng</div>
+        <div class="dots">
+          <span class="dot on" id="dot0"></span>
+          <span class="dot" id="dot1"></span>
+          <span class="dot" id="dot2"></span>
         </div>
-        <input class="input" id="sideSearch" placeholder="Tìm kiếm..." oninput="renderSide()">
       </div>
-      <div class="list" id="sideList"></div>
-    </aside>
+      <div class="top-right">
+        <button class="btn btn-d btn-sm" onclick="openSettings()">⚙️ Cài đặt</button>
+        <button class="btn btn-d btn-sm" onclick="logout()">Thoát</button>
+      </div>
+    </header>
 
-    <main class="chat">
-      <header class="chat-top">
-        <div class="chat-user">
-          <div class="av" id="chatAv">🐭</div>
-          <div>
-            <div class="chat-title" id="chatTitle">Chọn cuộc trò chuyện</div>
-            <div class="chat-sub" id="chatSub">Kết bạn với tài khoản đã tạo để nhắn tin</div>
+    <main class="pager" id="pager" onscroll="onPagerScroll()">
+      <!-- TRANG 1: BẢNG XẾP HẠNG + HIỆU ỨNG SAO -->
+      <section class="page">
+        <canvas id="starsCanvas"></canvas>
+        <div class="page-inner">
+          <div class="card" style="flex:1;min-height:0;display:flex;flex-direction:column;">
+            <div class="lb-head">
+              <h2>⭐ Bảng xếp hạng hoạt động</h2>
+              <span style="font-size:12px;color:var(--muted);">Bấm tên để kết bạn / nhắn tin</span>
+            </div>
+            <div class="lb-list" id="lbList"></div>
           </div>
         </div>
-        <div id="chatAction"></div>
-      </header>
+      </section>
 
-      <div class="msgs" id="msgs">
-        <div class="empty-tip">🐭 Chọn bạn bè hoặc nhóm ở cột bên trái để bắt đầu.</div>
-      </div>
+      <!-- TRANG 2: TRÒ CHUYỆN & KẾT BẠN -->
+      <section class="page">
+        <div class="page-inner">
+          <div class="chat-grid">
+            <div class="card side-col">
+              <input class="input" id="searchAcc" placeholder="Tìm tài khoản đã tạo để kết bạn..." oninput="renderPage2()">
+              <div class="list-col" id="searchHits" style="max-height:140px;"></div>
+              <div style="font-size:12px;color:var(--muted);font-weight:700;">Bạn bè & Nhóm</div>
+              <div class="list-col" id="convList"></div>
+            </div>
 
-      <!-- Thanh biểu cảm kiểu FB -->
-      <div class="emoji-pop" id="emojiPop"></div>
+            <div class="card chat-col">
+              <div class="chat-bar">
+                <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                  <div class="av-wrap sm" id="chatAvWrap"></div>
+                  <div style="min-width:0;">
+                    <div style="font-size:13.5px;font-weight:700;" id="chatName">Chọn cuộc trò chuyện</div>
+                    <div style="font-size:11.5px;color:var(--muted);" id="chatSub">Chỉ nhắn tin với người đã kết bạn</div>
+                  </div>
+                </div>
+                <div id="chatExtra"></div>
+              </div>
 
-      <!-- Khóa khi chưa kết bạn -->
-      <div class="lock-bar" id="lockBar" style="display:none;">
-        <p id="lockText">Bạn cần kết bạn với tài khoản này trước khi nhắn tin.</p>
-        <button class="btn btn-primary btn-sm" style="width:auto;" id="lockBtn">Kết bạn</button>
-      </div>
+              <div class="msgs" id="msgs">
+                <div style="text-align:center;color:var(--muted);font-size:12.5px;margin-top:24px;">Chọn bạn bè hoặc nhóm để trò chuyện.</div>
+              </div>
 
-      <!-- Khung soạn tin -->
-      <form class="composer" id="composer" style="display:none;" onsubmit="sendText(event)">
-        <button type="button" class="tool-btn" onclick="toggleEmojiPop(event)" title="Biểu cảm">🙂</button>
-        <button type="button" class="tool-btn" onclick="document.getElementById('imgPicker').click()" title="Gửi ảnh">🖼️</button>
-        <input type="file" id="imgPicker" accept="image/*" hidden onchange="sendImage(event)">
-        <input class="input" id="msgInput" placeholder="Nhập tin nhắn..." autocomplete="off">
-        <button class="btn send-btn" type="submit">Gửi</button>
-      </form>
+              <div class="emoji-bar" id="emojiBar"></div>
+
+              <div class="lock" id="lockBox" style="display:none;">
+                <span id="lockMsg">Chưa kết bạn.</span>
+                <button class="btn btn-w btn-sm" id="lockAddBtn">Kết bạn</button>
+              </div>
+
+              <form class="comp" id="compForm" style="display:none;" onsubmit="sendText(event)">
+                <button type="button" class="ico-btn" onclick="toggleEmoji(event)" title="Biểu cảm">🙂</button>
+                <button type="button" class="ico-btn" onclick="document.getElementById('imgFile').click()" title="Gửi ảnh">🖼️</button>
+                <input type="file" id="imgFile" accept="image/*" hidden onchange="sendImg(event)">
+                <input class="input" id="msgInput" placeholder="Nhập tin nhắn..." autocomplete="off">
+                <button class="btn btn-w" type="submit">Gửi</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANG 3: TẠO NHÓM -->
+      <section class="page">
+        <div class="page-inner">
+          <div class="grp-layout">
+            <div class="card">
+              <h2 style="font-size:15.5px;font-weight:800;margin-bottom:10px;">🐭 Tạo nhóm mới</h2>
+              <div class="field">
+                <label for="grpName">Tên nhóm</label>
+                <input class="input" id="grpName" placeholder="Đặt tên nhóm...">
+              </div>
+              <div style="font-size:12px;color:var(--muted);">Chọn nhiều thành viên vào nhóm:</div>
+              <div class="checks" id="grpChecks"></div>
+              <button class="btn btn-w" style="width:100%" onclick="createGroup()">Tạo nhóm ngay</button>
+            </div>
+
+            <div class="card" style="display:flex;flex-direction:column;min-height:0;">
+              <h2 style="font-size:15.5px;font-weight:800;margin-bottom:10px;">Nhóm của bạn</h2>
+              <div class="list-col" id="myGroups"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
+
+    <nav class="bnav">
+      <button class="on" id="b0" onclick="goPage(0)">⭐ Xếp hạng</button>
+      <button id="b1" onclick="goPage(1)">💬 Trò chuyện</button>
+      <button id="b2" onclick="goPage(2)">👥 Tạo nhóm</button>
+    </nav>
   </section>
 
-  <!-- Modal tạo nhóm -->
-  <div class="modal" id="groupModal" onclick="if(event.target===this)closeGroupModal()">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3>Tạo nhóm chuột 🐭</h3>
-        <button class="btn btn-ghost btn-sm" onclick="closeGroupModal()">✕</button>
+  <!-- Cài đặt (Avatar, Tên phụ, Biệt danh) -->
+  <div class="modal" id="setModal" onclick="if(event.target===this)closeSettings()">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3>⚙️ Cài đặt cá nhân</h3>
+        <button class="btn btn-d btn-sm" onclick="closeSettings()">✕</button>
+      </div>
+      <div class="av-pick">
+        <div class="av-big" id="setAvPreview">🐭</div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <button type="button" class="btn btn-w btn-sm" onclick="document.getElementById('avFile').click()">Thay ảnh đại diện</button>
+          <input type="file" id="avFile" accept="image/*" hidden onchange="pickAvatar(event)">
+          <span style="font-size:11.5px;color:var(--muted);">Hỗ trợ JPG/PNG/WebP</span>
+        </div>
       </div>
       <div class="field">
-        <label for="groupName">Tên nhóm</label>
-        <input class="input" id="groupName" placeholder="Ví dụ: Băng Chuột Đêm">
+        <label for="subNameInp">Tên phụ của bạn</label>
+        <input class="input" id="subNameInp" placeholder="Ví dụ: Chuột Đêm...">
       </div>
-      <div style="font-size:12.5px;color:var(--muted);">Chọn từ danh sách bạn bè:</div>
-      <div class="checks" id="groupChecks"></div>
-      <button class="btn btn-primary" onclick="createGroup()">Tạo nhóm</button>
+      <div class="field">
+        <label for="nickTarget">Đặt biệt danh cho tài khoản</label>
+        <select class="input" id="nickTarget" onchange="loadNickField()"></select>
+      </div>
+      <div class="field">
+        <label for="nickInp">Biệt danh</label>
+        <input class="input" id="nickInp" placeholder="Nhập biệt danh...">
+      </div>
+      <button class="btn btn-w" style="width:100%" onclick="saveSettings()">Lưu cài đặt</button>
     </div>
   </div>
 
-  <!-- Xem ảnh lớn -->
   <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
-    <img id="lightboxImg" alt="Xem ảnh">
+    <img id="lightboxImg" alt="Ảnh">
   </div>
 
   <script>
-    const DB_KEY = 'chuotchat_db_v2';
-    const FB_EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '😡', '🐭', '🧀', '🖤', '🤍'];
+    const DB_KEY = 'chuotchat_db_v3';
+    const EMOJIS = ['👍','❤️','😂','😮','😢','😡','🐭','🧀','🖤','🤍'];
+    const TITLES = ['🐭 Bảng xếp hạng', '💬 Trò chuyện & Kết bạn', '👥 Tạo nhóm'];
 
     function readDB() {
       try {
-        const raw = localStorage.getItem(DB_KEY);
-        if (raw) return JSON.parse(raw);
+        const r = localStorage.getItem(DB_KEY);
+        if (r) return JSON.parse(r);
       } catch (_) {}
-      const seed = {
+      const d = {
         users: {},
         friends: {},
-        groups: [
-          { id: 'grp_chuot', name: 'Hội Chuột Đen Trắng', members: [] }
-        ],
-        messages: {
-          grp_chuot: [{ sender: 'Hệ thống', text: 'Chào mừng tới ChuộtChat! Đăng ký tài khoản và kết bạn để nhắn tin nhé 🐭', time: nowTime(), system: true }]
-        }
+        groups: [{ id: 'grp_main', name: 'Hội Chuột Đen Trắng', members: [] }],
+        messages: { grp_main: [{ sender: 'Hệ thống', text: 'Chào mừng tới ChuộtChat! Vuốt ngang 3 trang mượt như iPhone 🐭', time: nowTime(), sys: true }] }
       };
-      writeDB(seed);
-      return seed;
+      writeDB(d);
+      return d;
     }
-
-    function writeDB(data) {
-      localStorage.setItem(DB_KEY, JSON.stringify(data));
-    }
+    function writeDB(d) { localStorage.setItem(DB_KEY, JSON.stringify(d)); }
 
     let db = readDB();
-    let mode = 'login';
+    let authMode = 'login';
     let me = null;
-    let view = 'chats';
-    let active = null; // { kind: 'dm'|'group', id: string }
+    let active = null; // { kind:'dm'|'group', id:string }
+    let tempAvatar = '';
+    let tickTimer = null;
 
     function nowTime() {
       const d = new Date();
-      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+    }
+    function fmtDur(sec) {
+      sec = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return h ? `${h}h ${m}m` : `${m}m ${s}s`;
+    }
+    function dmKey(a, b) { return 'dm_' + [a, b].sort().join('__'); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function isOnline(u) {
+      const t = db.users[u]?.lastSeen || 0;
+      return (Date.now() - t) < 12000;
+    }
+    function isFriend(u) { return Boolean(me && (db.friends[me] || []).includes(u)); }
+    function displayName(u) {
+      if (!u) return '';
+      const nick = me ? db.users[me]?.nicknames?.[u] : '';
+      if (nick) return nick;
+      const sub = db.users[u]?.subName;
+      return sub ? `${u} (${sub})` : u;
     }
 
-    function dmKey(a, b) {
-      return 'dm_' + [a, b].sort().join('__');
-    }
-
-    function isFriend(other) {
-      return Boolean(me && other && (db.friends[me] || []).includes(other));
-    }
-
-    function initials(name) {
-      return (name || '🐭').slice(0, 2).toUpperCase();
-    }
-
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    function renderAv(user, sizeClass = '') {
+      const wrap = document.createElement('div');
+      wrap.className = 'av-wrap ' + sizeClass;
+      const av = document.createElement('div');
+      av.className = 'av';
+      const pic = db.users[user]?.avatar;
+      if (pic) {
+        av.innerHTML = `<img src="${pic}" alt="">`;
+      } else {
+        av.textContent = (user || '🐭').slice(0, 2).toUpperCase();
+      }
+      const dot = document.createElement('span');
+      dot.className = 'online-dot' + (isOnline(user) ? ' on' : '');
+      wrap.append(av, dot);
+      return wrap;
     }
 
     // Auth
-    function setAuthMode(next) {
-      mode = next;
-      document.getElementById('tabLogin').classList.toggle('active', next === 'login');
-      document.getElementById('tabReg').classList.toggle('active', next === 'register');
-      document.getElementById('authSubmit').textContent = next === 'login' ? 'Đăng nhập' : 'Đăng ký';
-      const note = document.getElementById('authNote');
-      note.textContent = '';
-      note.className = 'auth-note';
+    function setAuth(m) {
+      authMode = m;
+      document.getElementById('tabIn').classList.toggle('active', m === 'login');
+      document.getElementById('tabUp').classList.toggle('active', m === 'register');
+      document.getElementById('authBtn').textContent = m === 'login' ? 'Đăng nhập' : 'Đăng ký';
+      const msg = document.getElementById('authMsg');
+      msg.textContent = ''; msg.className = 'auth-msg';
     }
-
     function toggleEye() {
-      const inp = document.getElementById('pInput');
-      const btn = document.getElementById('eyeBtn');
-      const show = inp.type === 'password';
-      inp.type = show ? 'text' : 'password';
-      btn.textContent = show ? '🙈' : '👁️';
+      const i = document.getElementById('authPass');
+      const b = document.getElementById('eyeBtn');
+      const show = i.type === 'password';
+      i.type = show ? 'text' : 'password';
+      b.textContent = show ? '🙈' : '👁️';
     }
-
-    function submitAuth(e) {
+    function handleAuth(e) {
       e.preventDefault();
       db = readDB();
-      const u = document.getElementById('uInput').value.trim();
-      const p = document.getElementById('pInput').value;
-      const note = document.getElementById('authNote');
-
+      const u = document.getElementById('authUser').value.trim();
+      const p = document.getElementById('authPass').value;
+      const msg = document.getElementById('authMsg');
       if (!u || !p) return;
 
-      if (mode === 'register') {
-        if (db.users[u]) {
-          note.textContent = 'Tên tài khoản đã tồn tại.';
-          note.className = 'auth-note err';
-          return;
-        }
-        db.users[u] = { password: p };
+      if (authMode === 'register') {
+        if (db.users[u]) { msg.textContent = 'Tài khoản đã tồn tại.'; msg.className = 'auth-msg err'; return; }
+        db.users[u] = { password: p, onlineSec: 0, lastSeen: Date.now(), avatar: '', subName: '', nicknames: {} };
         db.friends[u] = [];
         if (db.groups[0] && !db.groups[0].members.includes(u)) db.groups[0].members.push(u);
         writeDB(db);
-        enterApp(u);
+        loginOk(u);
       } else {
-        if (!db.users[u] || db.users[u].password !== p) {
-          note.textContent = 'Sai tên tài khoản hoặc mật khẩu.';
-          note.className = 'auth-note err';
-          return;
-        }
-        if (db.groups[0] && !db.groups[0].members.includes(u)) {
-          db.groups[0].members.push(u);
-          writeDB(db);
-        }
-        enterApp(u);
+        if (!db.users[u] || db.users[u].password !== p) { msg.textContent = 'Sai tên tài khoản hoặc mật khẩu.'; msg.className = 'auth-msg err'; return; }
+        db.users[u].lastSeen = Date.now();
+        if (db.groups[0] && !db.groups[0].members.includes(u)) db.groups[0].members.push(u);
+        writeDB(db);
+        loginOk(u);
       }
     }
-
-    function enterApp(user) {
-      me = user;
-      active = null;
-      document.getElementById('meBadge').textContent = initials(user);
-      document.getElementById('meBadge').title = user;
-      document.getElementById('authWrap').classList.add('hide');
-      document.getElementById('appWrap').classList.add('show');
-      setView('chats');
-      if (db.groups[0]) openChat('group', db.groups[0].id);
+    function loginOk(u) {
+      me = u;
+      document.getElementById('authBox').classList.add('hide');
+      document.getElementById('shell').classList.add('show');
+      startHeartbeat();
+      goPage(0);
+      renderAll();
     }
-
     function logout() {
-      me = null;
-      active = null;
-      closeEmojiPop();
-      document.getElementById('pInput').value = '';
-      document.getElementById('appWrap').classList.remove('show');
-      document.getElementById('authWrap').classList.remove('hide');
+      clearInterval(tickTimer);
+      me = null; active = null;
+      document.getElementById('authPass').value = '';
+      document.getElementById('shell').classList.remove('show');
+      document.getElementById('authBox').classList.remove('hide');
     }
 
-    // Navigation
-    function setView(next) {
-      view = next;
-      document.getElementById('navChats').classList.toggle('active', next === 'chats');
-      document.getElementById('navFriends').classList.toggle('active', next === 'friends');
-      document.getElementById('navPeople').classList.toggle('active', next === 'people');
-      const map = { chats: 'Trò chuyện', friends: 'Bạn bè', people: 'Tài khoản & Kết bạn' };
-      document.getElementById('sideTitle').textContent = map[next];
-      renderSide();
+    function startHeartbeat() {
+      clearInterval(tickTimer);
+      tickTimer = setInterval(() => {
+        if (!me) return;
+        db = readDB();
+        if (!db.users[me]) return;
+        db.users[me].onlineSec = (db.users[me].onlineSec || 0) + 1;
+        db.users[me].lastSeen = Date.now();
+        writeDB(db);
+        renderLeaderboard();
+      }, 1000);
     }
 
-    function renderSide() {
+    // Pager
+    function goPage(idx) {
+      const p = document.getElementById('pager');
+      p.scrollTo({ left: idx * p.clientWidth, behavior: 'smooth' });
+      syncPageUI(idx);
+    }
+    function onPagerScroll() {
+      const p = document.getElementById('pager');
+      const idx = Math.round(p.scrollLeft / Math.max(1, p.clientWidth));
+      syncPageUI(idx);
+    }
+    function syncPageUI(idx) {
+      document.getElementById('topTitle').textContent = TITLES[idx] || 'ChuộtChat';
+      [0,1,2].forEach(i => {
+        document.getElementById('dot'+i).classList.toggle('on', i === idx);
+        document.getElementById('b'+i).classList.toggle('on', i === idx);
+      });
+    }
+
+    // Page 1: Leaderboard
+    function renderLeaderboard() {
       db = readDB();
-      const box = document.getElementById('sideList');
-      const q = document.getElementById('sideSearch').value.trim().toLowerCase();
-      const myFriends = db.friends[me] || [];
+      const box = document.getElementById('lbList');
+      const users = Object.keys(db.users).sort((a,b) => (db.users[b].onlineSec||0) - (db.users[a].onlineSec||0));
       box.innerHTML = '';
+      users.forEach((u, i) => {
+        const row = document.createElement('div');
+        row.className = 'lb-row';
+        row.onclick = () => {
+          if (u === me) { openSettings(); return; }
+          if (!isFriend(u)) addFriend(u);
+          goPage(1);
+          openChat('dm', u);
+        };
+        const r = document.createElement('div');
+        r.className = 'rank' + (i === 0 ? ' top1' : '');
+        r.textContent = i === 0 ? '👑' : `#${i+1}`;
 
-      if (view === 'chats') {
-        const groups = db.groups.filter(g => g.members.includes(me) && (!q || g.name.toLowerCase().includes(q)));
-        groups.forEach(g => {
-          const msgs = db.messages[g.id] || [];
-          const last = msgs[msgs.length - 1];
-          const preview = last ? (last.image ? '[Hình ảnh]' : last.text) : `${g.members.length} thành viên`;
-          const el = document.createElement('div');
-          el.className = 'row' + (active?.kind === 'group' && active.id === g.id ? ' active' : '');
-          el.onclick = () => openChat('group', g.id);
-          el.innerHTML = `
-            <div class="av">🐭</div>
-            <div class="row-meta">
-              <div class="row-top"><span class="row-name">${esc(g.name)}</span><span class="row-time">${last ? esc(last.time) : ''}</span></div>
-              <div class="row-sub">${esc(preview)}</div>
-            </div>`;
-          box.appendChild(el);
-        });
+        const info = document.createElement('div');
+        info.className = 'lb-info';
+        const status = u === me ? 'Tài khoản của bạn' : (isFriend(u) ? 'Đã kết bạn · Bấm để nhắn' : 'Bấm để kết bạn & nhắn');
+        info.innerHTML = `<div class="lb-name">${esc(displayName(u))}</div><div class="lb-sub">${status}</div>`;
 
-        myFriends.filter(f => !q || f.toLowerCase().includes(q)).forEach(f => {
-          const msgs = db.messages[dmKey(me, f)] || [];
-          const last = msgs[msgs.length - 1];
-          const preview = last ? (last.image ? '[Hình ảnh]' : last.text) : 'Đã kết bạn · Nhắn ngay';
-          const el = document.createElement('div');
-          el.className = 'row' + (active?.kind === 'dm' && active.id === f ? ' active' : '');
-          el.onclick = () => openChat('dm', f);
-          el.innerHTML = `
-            <div class="av">${esc(initials(f))}</div>
-            <div class="row-meta">
-              <div class="row-top"><span class="row-name">${esc(f)}</span><span class="row-time">${last ? esc(last.time) : ''}</span></div>
-              <div class="row-sub">${esc(preview)}</div>
-            </div>`;
-          box.appendChild(el);
-        });
+        const badge = document.createElement('div');
+        badge.className = 'lb-time';
+        badge.textContent = fmtDur(db.users[u].onlineSec);
 
-        if (!box.children.length) box.innerHTML = '<div class="empty-tip">Chưa có cuộc trò chuyện nào. Vào mục ➕ để kết bạn với tài khoản đã tạo.</div>';
-      }
-
-      if (view === 'friends') {
-        const list = myFriends.filter(f => !q || f.toLowerCase().includes(q));
-        if (!list.length) {
-          box.innerHTML = '<div class="empty-tip">Bạn chưa có bạn bè nào.</div>';
-          return;
-        }
-        list.forEach(f => {
-          const el = document.createElement('div');
-          el.className = 'row';
-          el.onclick = () => openChat('dm', f);
-          el.innerHTML = `
-            <div class="av">${esc(initials(f))}</div>
-            <div class="row-meta"><div class="row-name">${esc(f)}</div><div class="row-sub">Bạn bè</div></div>
-            <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();removeFriend('${esc(f)}')">Hủy</button>`;
-          box.appendChild(el);
-        });
-      }
-
-      if (view === 'people') {
-        const others = Object.keys(db.users).filter(u => u !== me && (!q || u.toLowerCase().includes(q)));
-        if (!others.length) {
-          box.innerHTML = '<div class="empty-tip">Chưa có tài khoản khác được đăng ký trên trình duyệt này.</div>';
-          return;
-        }
-        others.forEach(u => {
-          const friend = isFriend(u);
-          const el = document.createElement('div');
-          el.className = 'row';
-          el.innerHTML = `
-            <div class="av">${esc(initials(u))}</div>
-            <div class="row-meta"><div class="row-name">${esc(u)}</div><div class="row-sub">${friend ? 'Đã kết bạn' : 'Tài khoản đã đăng ký'}</div></div>
-            <button class="btn ${friend ? 'btn-ghost' : 'btn-primary'} btn-sm" onclick="addFriend('${esc(u)}')">${friend ? 'Nhắn' : 'Kết bạn'}</button>`;
-          if (friend) el.onclick = () => openChat('dm', u);
-          box.appendChild(el);
-        });
-      }
+        row.append(r, renderAv(u), info, badge);
+        box.appendChild(row);
+      });
     }
 
-    function addFriend(target) {
+    // Page 2: Search & Chat
+    function renderPage2() {
       db = readDB();
-      if (!db.users[target] || target === me) return;
+      const q = document.getElementById('searchAcc').value.trim().toLowerCase();
+      const hits = document.getElementById('searchHits');
+      hits.innerHTML = '';
+
+      if (q) {
+        const matches = Object.keys(db.users).filter(u => u !== me && (u.toLowerCase().includes(q) || displayName(u).toLowerCase().includes(q)));
+        if (!matches.length) {
+          hits.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:4px;">Không tìm thấy tài khoản.</div>';
+        } else {
+          matches.forEach(u => {
+            const el = document.createElement('div');
+            el.className = 'item';
+            const ok = isFriend(u);
+            el.innerHTML = `<div class="item-meta"><div class="item-name">${esc(displayName(u))}</div><div class="item-sub">${ok ? 'Đã kết bạn' : 'Tài khoản đã tạo'}</div></div>`;
+            el.prepend(renderAv(u, 'sm'));
+            const btn = document.createElement('button');
+            btn.className = 'btn ' + (ok ? 'btn-d' : 'btn-w') + ' btn-sm';
+            btn.textContent = ok ? 'Nhắn' : 'Kết bạn';
+            btn.onclick = e => { e.stopPropagation(); addFriend(u); openChat('dm', u); };
+            el.appendChild(btn);
+            if (ok) el.onclick = () => openChat('dm', u);
+            hits.appendChild(el);
+          });
+        }
+      }
+
+      const conv = document.getElementById('convList');
+      conv.innerHTML = '';
+      db.groups.filter(g => g.members.includes(me)).forEach(g => {
+        const el = document.createElement('div');
+        el.className = 'item' + (active?.kind==='group' && active.id===g.id ? ' active' : '');
+        el.onclick = () => openChat('group', g.id);
+        el.innerHTML = `<div class="av-wrap sm"><div class="av">🐭</div></div><div class="item-meta"><div class="item-name">${esc(g.name)}</div><div class="item-sub">${g.members.length} thành viên</div></div>`;
+        conv.appendChild(el);
+      });
+      (db.friends[me] || []).forEach(f => {
+        const el = document.createElement('div');
+        el.className = 'item' + (active?.kind==='dm' && active.id===f ? ' active' : '');
+        el.onclick = () => openChat('dm', f);
+        el.innerHTML = `<div class="item-meta"><div class="item-name">${esc(displayName(f))}</div><div class="item-sub">${isOnline(f) ? 'Đang online' : 'Ngoại tuyến'}</div></div>`;
+        el.prepend(renderAv(f, 'sm'));
+        conv.appendChild(el);
+      });
+    }
+
+    function addFriend(u) {
+      db = readDB();
+      if (!db.users[u] || u === me) return;
       db.friends[me] = db.friends[me] || [];
-      db.friends[target] = db.friends[target] || [];
-      if (!db.friends[me].includes(target)) db.friends[me].push(target);
-      if (!db.friends[target].includes(me)) db.friends[target].push(me);
+      db.friends[target = u] = db.friends[u] || [];
+      if (!db.friends[me].includes(u)) db.friends[me].push(u);
+      if (!db.friends[u].includes(me)) db.friends[u].push(me);
       writeDB(db);
-      renderSide();
-      openChat('dm', target);
+      renderAll();
     }
 
-    function removeFriend(target) {
-      db = readDB();
-      db.friends[me] = (db.friends[me] || []).filter(x => x !== target);
-      db.friends[target] = (db.friends[target] || []).filter(x => x !== me);
-      writeDB(db);
-      renderSide();
-      if (active?.kind === 'dm' && active.id === target) openChat('dm', target);
-    }
-
-    // Chat
     function openChat(kind, id) {
       db = readDB();
       active = { kind, id };
-      closeEmojiPop();
-
-      const titleEl = document.getElementById('chatTitle');
-      const subEl = document.getElementById('chatSub');
-      const avEl = document.getElementById('chatAv');
-      const actEl = document.getElementById('chatAction');
-      const composer = document.getElementById('composer');
-      const lockBar = document.getElementById('lockBar');
-
-      actEl.innerHTML = '';
+      closeEmoji();
+      const wrap = document.getElementById('chatAvWrap');
+      wrap.innerHTML = '';
+      const comp = document.getElementById('compForm');
+      const lock = document.getElementById('lockBox');
 
       if (kind === 'group') {
         const g = db.groups.find(x => x.id === id);
         if (!g) return;
-        avEl.textContent = '🐭';
-        titleEl.textContent = g.name;
-        subEl.textContent = `${g.members.length} thành viên`;
-        composer.style.display = 'flex';
-        lockBar.style.display = 'none';
+        wrap.innerHTML = '<div class="av">🐭</div>';
+        document.getElementById('chatName').textContent = g.name;
+        document.getElementById('chatSub').textContent = `${g.members.length} thành viên`;
+        comp.style.display = 'flex'; lock.style.display = 'none';
       } else {
-        avEl.textContent = initials(id);
-        titleEl.textContent = id;
+        wrap.appendChild(renderAv(id, 'sm'));
+        document.getElementById('chatName').textContent = displayName(id);
         const ok = isFriend(id);
-        subEl.textContent = ok ? 'Đã kết bạn · Có thể nhắn tin & gửi ảnh' : 'Chưa kết bạn';
-        composer.style.display = ok ? 'flex' : 'none';
-        lockBar.style.display = ok ? 'none' : 'flex';
-        document.getElementById('lockText').textContent = `Bạn và ${id} chưa kết bạn nên chưa thể nhắn tin.`;
-        const lockBtn = document.getElementById('lockBtn');
-        lockBtn.onclick = () => addFriend(id);
+        document.getElementById('chatSub').textContent = isOnline(id) ? 'Đang online' : 'Ngoại tuyến';
+        comp.style.display = ok ? 'flex' : 'none';
+        lock.style.display = ok ? 'none' : 'flex';
+        document.getElementById('lockMsg').textContent = `Bạn cần kết bạn với ${displayName(id)} để nhắn tin.`;
+        document.getElementById('lockAddBtn').onclick = () => { addFriend(id); openChat('dm', id); };
       }
-
-      renderSide();
+      renderPage2();
       renderMsgs();
     }
 
@@ -631,171 +673,207 @@
       const box = document.getElementById('msgs');
       box.innerHTML = '';
       if (!active) return;
-
       const key = active.kind === 'group' ? active.id : dmKey(me, active.id);
       const list = db.messages[key] || [];
-
-      if (!list.length) {
-        box.innerHTML = '<div class="empty-tip">Chưa có tin nhắn. Gửi lời chào hoặc ảnh đầu tiên nhé!</div>';
-        return;
-      }
-
       list.forEach(m => {
-        if (m.system) {
-          const tip = document.createElement('div');
-          tip.className = 'empty-tip';
-          tip.textContent = m.text;
-          box.appendChild(tip);
-          return;
+        if (m.sys) {
+          const d = document.createElement('div');
+          d.style.cssText = 'text-align:center;color:var(--muted);font-size:12px;margin:6px 0;';
+          d.textContent = m.text;
+          box.appendChild(d); return;
         }
         const isMe = m.sender === me;
         const row = document.createElement('div');
-        row.className = 'msg ' + (isMe ? 'me' : 'other');
-
-        let body = '';
-        if (m.image) {
-          body = `<div class="bubble img-only"><img src="${m.image}" alt="Ảnh gửi" onclick="openLightbox(this.src)"></div>`;
-        } else {
-          body = `<div class="bubble">${esc(m.text)}</div>`;
-        }
-
-        row.innerHTML = `
-          ${active.kind === 'group' && !isMe ? `<div class="msg-who">${esc(m.sender)}</div>` : ''}
-          ${body}
-          <div class="msg-time">${esc(m.time)}</div>`;
+        row.className = 'm ' + (isMe ? 'me' : 'other');
+        const body = m.image
+          ? `<div class="bub img-only"><img src="${m.image}" onclick="showImg(this.src)"></div>`
+          : `<div class="bub">${esc(m.text)}</div>`;
+        row.innerHTML = `${active.kind==='group' && !isMe ? `<div class="m-who">${esc(displayName(m.sender))}</div>` : ''}${body}<div class="m-t">${esc(m.time)}</div>`;
         box.appendChild(row);
       });
       box.scrollTop = box.scrollHeight;
     }
 
-    function canSendCurrent() {
-      if (!active) return false;
-      if (active.kind === 'group') return true;
-      return isFriend(active.id);
-    }
-
-    function appendMsg(payload) {
-      if (!canSendCurrent()) return;
+    function canSend() { return active && (active.kind === 'group' || isFriend(active.id)); }
+    function pushMsg(obj) {
+      if (!canSend()) return;
       db = readDB();
       const key = active.kind === 'group' ? active.id : dmKey(me, active.id);
       db.messages[key] = db.messages[key] || [];
-      db.messages[key].push({ sender: me, time: nowTime(), ...payload });
+      db.messages[key].push({ sender: me, time: nowTime(), ...obj });
       writeDB(db);
       renderMsgs();
-      renderSide();
     }
-
     function sendText(e) {
       e.preventDefault();
       const inp = document.getElementById('msgInput');
-      const text = inp.value.trim();
-      if (!text) return;
-      appendMsg({ text });
-      inp.value = '';
-      closeEmojiPop();
+      const t = inp.value.trim();
+      if (!t) return;
+      pushMsg({ text: t });
+      inp.value = ''; closeEmoji();
     }
-
-    // Gửi ảnh (nén nhẹ bằng canvas để giữ localStorage gọn)
-    function sendImage(e) {
-      const file = e.target.files?.[0];
-      e.target.value = '';
-      if (!file || !canSendCurrent()) return;
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 900;
-          const scale = Math.min(1, maxW / img.width);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.max(1, Math.round(img.width * scale));
-          canvas.height = Math.max(1, Math.round(img.height * scale));
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-          appendMsg({ image: dataUrl });
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
+    function sendImg(e) {
+      const f = e.target.files?.[0]; e.target.value = '';
+      if (!f || !canSend()) return;
+      compressImage(f, 860, 0.78, url => pushMsg({ image: url }));
     }
+    function showImg(src) { document.getElementById('lightboxImg').src = src; document.getElementById('lightbox').classList.add('open'); }
 
-    function openLightbox(src) {
-      document.getElementById('lightboxImg').src = src;
-      document.getElementById('lightbox').classList.add('open');
-    }
-
-    // Biểu cảm FB
-    (function initEmojis() {
-      const pop = document.getElementById('emojiPop');
-      FB_EMOJIS.forEach(em => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = em;
-        b.onclick = () => {
-          const inp = document.getElementById('msgInput');
-          inp.value += em;
-          inp.focus();
-        };
-        pop.appendChild(b);
+    // Emoji bar
+    (function(){
+      const bar = document.getElementById('emojiBar');
+      EMOJIS.forEach(em => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = em;
+        b.onclick = () => { const i = document.getElementById('msgInput'); i.value += em; i.focus(); };
+        bar.appendChild(b);
       });
     })();
+    function toggleEmoji(e) { e.stopPropagation(); document.getElementById('emojiBar').classList.toggle('open'); }
+    function closeEmoji() { document.getElementById('emojiBar').classList.remove('open'); }
+    document.addEventListener('click', e => { if (!e.target.closest('#emojiBar') && !e.target.closest('.ico-btn')) closeEmoji(); });
 
-    function toggleEmojiPop(e) {
-      e.stopPropagation();
-      document.getElementById('emojiPop').classList.toggle('open');
-    }
-    function closeEmojiPop() {
-      document.getElementById('emojiPop').classList.remove('open');
-    }
-    document.addEventListener('click', e => {
-      if (!e.target.closest('#emojiPop') && !e.target.closest('.tool-btn')) closeEmojiPop();
-    });
-
-    // Nhóm
-    function openGroupModal() {
+    // Page 3: Groups
+    function renderPage3() {
       db = readDB();
-      const box = document.getElementById('groupChecks');
-      const friends = db.friends[me] || [];
-      box.innerHTML = '';
-      if (!friends.length) {
-        box.innerHTML = '<div class="empty-tip">Hãy kết bạn trước để thêm vào nhóm.</div>';
-      } else {
-        friends.forEach(f => {
-          const lbl = document.createElement('label');
-          lbl.className = 'check-row';
-          lbl.innerHTML = `<span>${esc(f)}</span><input type="checkbox" value="${esc(f)}">`;
-          box.appendChild(lbl);
-        });
-      }
-      document.getElementById('groupModal').classList.add('open');
-    }
+      const chk = document.getElementById('grpChecks');
+      chk.innerHTML = '';
+      const pool = Object.keys(db.users).filter(u => u !== me);
+      if (!pool.length) chk.innerHTML = '<div style="font-size:12px;color:var(--muted);">Chưa có tài khoản khác.</div>';
+      pool.forEach(u => {
+        const lbl = document.createElement('label');
+        lbl.className = 'chk';
+        lbl.innerHTML = `<span>${esc(displayName(u))}</span><input type="checkbox" value="${esc(u)}">`;
+        chk.appendChild(lbl);
+      });
 
-    function closeGroupModal() {
-      document.getElementById('groupModal').classList.remove('open');
-      document.getElementById('groupName').value = '';
+      const list = document.getElementById('myGroups');
+      list.innerHTML = '';
+      db.groups.filter(g => g.members.includes(me)).forEach(g => {
+        const el = document.createElement('div');
+        el.className = 'item';
+        el.onclick = () => { goPage(1); openChat('group', g.id); };
+        el.innerHTML = `<div class="av-wrap sm"><div class="av">🐭</div></div><div class="item-meta"><div class="item-name">${esc(g.name)}</div><div class="item-sub">${g.members.length} thành viên</div></div>`;
+        list.appendChild(el);
+      });
     }
 
     function createGroup() {
-      const name = document.getElementById('groupName').value.trim();
+      const name = document.getElementById('grpName').value.trim();
       if (!name) return;
-      const picked = [...document.querySelectorAll('#groupChecks input:checked')].map(i => i.value);
+      const picked = [...document.querySelectorAll('#grpChecks input:checked')].map(i => i.value);
       db = readDB();
       const id = 'grp_' + Date.now();
       db.groups.unshift({ id, name, members: [me, ...picked] });
-      db.messages[id] = [{ sender: 'Hệ thống', text: `Nhóm "${name}" đã được tạo 🐭`, time: nowTime(), system: true }];
+      db.messages[id] = [{ sender: 'Hệ thống', text: `Nhóm "${name}" đã được tạo 🐭`, time: nowTime(), sys: true }];
       writeDB(db);
-      closeGroupModal();
-      setView('chats');
+      document.getElementById('grpName').value = '';
+      renderAll();
+      goPage(1);
       openChat('group', id);
     }
 
-    // Đồng bộ khi mở nhiều tab
+    // Settings
+    function openSettings() {
+      db = readDB();
+      const u = db.users[me] || {};
+      tempAvatar = u.avatar || '';
+      paintAvPreview();
+      document.getElementById('subNameInp').value = u.subName || '';
+      const sel = document.getElementById('nickTarget');
+      sel.innerHTML = '';
+      Object.keys(db.users).filter(x => x !== me).forEach(x => {
+        const o = document.createElement('option'); o.value = x; o.textContent = x; sel.appendChild(o);
+      });
+      loadNickField();
+      document.getElementById('setModal').classList.add('open');
+    }
+    function closeSettings() { document.getElementById('setModal').classList.remove('open'); }
+    function paintAvPreview() {
+      const p = document.getElementById('setAvPreview');
+      p.innerHTML = tempAvatar ? `<img src="${tempAvatar}" alt="">` : (me || '🐭').slice(0,2).toUpperCase();
+    }
+    function pickAvatar(e) {
+      const f = e.target.files?.[0]; e.target.value = '';
+      if (!f) return;
+      compressImage(f, 260, 0.82, url => { tempAvatar = url; paintAvPreview(); });
+    }
+    function loadNickField() {
+      const target = document.getElementById('nickTarget').value;
+      document.getElementById('nickInp').value = db.users[me]?.nicknames?.[target] || '';
+    }
+    function saveSettings() {
+      db = readDB();
+      const u = db.users[me];
+      u.avatar = tempAvatar;
+      u.subName = document.getElementById('subNameInp').value.trim();
+      u.nicknames = u.nicknames || {};
+      const target = document.getElementById('nickTarget').value;
+      if (target) u.nicknames[target] = document.getElementById('nickInp').value.trim();
+      writeDB(db);
+      closeSettings();
+      renderAll();
+      if (active) openChat(active.kind, active.id);
+    }
+
+    function compressImage(file, maxSide, quality, cb) {
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const s = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * s));
+          c.height = Math.max(1, Math.round(img.height * s));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          cb(c.toDataURL('image/jpeg', quality));
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    }
+
+    function renderAll() {
+      renderLeaderboard();
+      renderPage2();
+      renderPage3();
+    }
+
     window.addEventListener('storage', e => {
       if (e.key === DB_KEY && me) {
-        renderSide();
+        renderAll();
         if (active) openChat(active.kind, active.id);
       }
     });
+
+    // Starfield background
+    (function stars() {
+      const cv = document.getElementById('starsCanvas');
+      const ctx = cv.getContext('2d');
+      let pts = [];
+      function resize() {
+        cv.width = cv.clientWidth || window.innerWidth;
+        cv.height = cv.clientHeight || window.innerHeight;
+        pts = Array.from({ length: 75 }, () => ({
+          x: Math.random() * cv.width,
+          y: Math.random() * cv.height,
+          r: Math.random() * 1.6 + 0.4,
+          a: Math.random(),
+          v: (Math.random() * 0.02 + 0.005) * (Math.random() < 0.5 ? -1 : 1)
+        }));
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      (function loop() {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        pts.forEach(p => {
+          p.a += p.v;
+          if (p.a <= 0.1 || p.a >= 1) p.v *= -1;
+          ctx.fillStyle = `rgba(255,255,255,${p.a})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        });
+        requestAnimationFrame(loop);
+      })();
+    })();
   </script>
 </body>
 </html>
