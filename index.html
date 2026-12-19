@@ -2,257 +2,288 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shop Blox Fruit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ShopChat</title>
 <style>
-:root{--bg:#fff;--fg:#0a0a0a;--mut:#666;--line:#e5e5e5;--card:#f6f6f6}
-@media(prefers-color-scheme:dark){:root{--bg:#0a0a0a;--fg:#fff;--mut:#999;--line:#262626;--card:#141414}}
+:root{--bg:#fff;--fg:#0a0a0a;--mut:#6b6b6b;--line:#e5e5e5;--card:#f1f1f1}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0a0a;--fg:#fff;--mut:#9a9a9a;--line:#262626;--card:#1a1a1a}}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5}
-header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:12px 5%}
-.logo{font-weight:800;font-size:1.15rem;letter-spacing:1px}
-nav{display:flex;gap:4px;overflow-x:auto;max-width:100%}
-nav a{padding:8px 13px;border-radius:999px;color:var(--mut);font-weight:600;font-size:.88rem;cursor:pointer;white-space:nowrap}
-nav a.active,nav a:hover{background:var(--fg);color:var(--bg)}
-.me{font-size:.85rem;color:var(--mut);display:flex;gap:8px;align-items:center}
-.page{display:none;padding:40px 5%;max-width:1100px;margin:auto;animation:f .3s}
-.page.active{display:block}
-@keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
-.hero{text-align:center;padding:30px 0}
-.hero h1{font-size:clamp(2rem,7vw,3.8rem);font-weight:900;line-height:1.1}
-.hero p{color:var(--mut);max-width:560px;margin:16px auto 26px}
-.btn{display:inline-block;padding:12px 24px;border-radius:10px;background:var(--fg);color:var(--bg);font-weight:700;border:2px solid var(--fg);cursor:pointer;font-size:.95rem;text-decoration:none}
-.btn.out{background:transparent;color:var(--fg)}
-.btn.sm{padding:7px 14px;font-size:.85rem}
-.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-h2{font-size:1.6rem;margin:36px 0 16px}h3{margin:26px 0 10px}
-.services,.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
-.sv,.bcard{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:22px}
-.sv b,.bcard b{display:block;font-size:1.1rem;margin-bottom:6px}
-.sv span,.bcard p{color:var(--mut);font-size:.92rem}
-.click{cursor:pointer;transition:.2s}.click:hover{transform:translateY(-4px);border-color:var(--fg)}
-.bcard .pr{display:block;font-size:1.4rem;font-weight:900;margin:12px 0}
-.bimg{height:130px;border-radius:10px;background:var(--line) center/cover;margin-bottom:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
-.box{aspect-ratio:1/1;border:1px solid var(--line);background:var(--card);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
-.box:hover{transform:translateY(-4px);border-color:var(--fg)}
-.box .img{flex:1;background:var(--line) center/cover;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.85rem}
-.box .info{padding:12px 14px}.box .info b{display:block}.box .info span{font-weight:800}
-.contact{display:grid;gap:12px;max-width:520px;margin-top:10px}
-.contact a{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font-weight:700;text-decoration:none;cursor:pointer}
-.contact a:hover{background:var(--fg);color:var(--bg)}
-.contact a.off{opacity:.5;pointer-events:none}
-.contact small{font-weight:400;opacity:.7}
-footer{text-align:center;color:var(--mut);font-size:.85rem;padding:30px 5% 50px;border-top:1px solid var(--line);margin-top:40px}
-#auth{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;overflow:hidden;height:100dvh}
+button{font-family:inherit;color:inherit}
+.btn{padding:10px 20px;border-radius:12px;background:var(--fg);color:var(--bg);font-weight:700;border:2px solid var(--fg);cursor:pointer;font-size:.95rem}
+.btn.out{background:transparent;color:var(--fg)}.btn.sm{padding:6px 12px;font-size:.82rem}
+input{padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:16px;width:100%;font-family:inherit}
+.note{color:var(--mut);font-size:.85rem}
+h3{margin:18px 0 10px}h4{margin:16px 4px 6px;font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+/* đăng nhập */
+#auth{flex:1;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .abox{width:100%;max-width:360px;display:grid;gap:12px;text-align:center}
-.tabs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.tabs button{flex:1;padding:10px;border:0;background:transparent;color:var(--fg);font-weight:700;cursor:pointer}
+.logo{font-weight:800;font-size:1.3rem;letter-spacing:1px}
+.tabs{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tabs button{flex:1;padding:10px;border:0;background:transparent;font-weight:700;cursor:pointer}
 .tabs button.on{background:var(--fg);color:var(--bg)}
-input,textarea,select{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:1rem;width:100%;font-family:inherit}
-select{width:auto}
-.or{color:var(--mut);font-size:.85rem}
-#err{color:#e11;font-size:.92rem;font-weight:600;min-height:1.3em}
-#fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:200;image-rendering:pixelated;background:#000;transition:opacity .4s}
-.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
-.modal.on{display:flex}
-.mbox{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center;max-width:380px;width:100%;position:relative}
-.x{position:absolute;right:12px;top:8px;background:none;border:0;color:var(--fg);font-size:1.6rem;cursor:pointer}
-.ww{position:relative;width:min(75vw,300px);margin:18px auto}
-.ww canvas{width:100%;border-radius:50%;border:4px solid var(--fg);transition:transform 4s cubic-bezier(.17,.67,.12,1);display:block}
-.ptr{position:absolute;top:-12px;left:50%;transform:translateX(-50%);border:12px solid transparent;border-top:24px solid var(--fg);z-index:2}
-.ctr{position:absolute;top:50%;left:50%;width:32%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--bg);border:3px solid var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;line-height:1.2}
-.ctr s{font-size:.65rem;color:var(--mut)}
-#res{margin-top:14px;font-weight:700;min-height:3em}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
-.row input[type=color]{width:50px;height:40px;padding:2px}
-.row input:not([type=color]):not([type=checkbox]),.row textarea{flex:1;min-width:130px}
-.pl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.pl input{flex:1;min-width:110px;padding:8px 10px;font-size:.9rem}
-.note{color:var(--mut);font-size:.88rem}
+.pw{position:relative}.pw input{padding-right:46px}
+.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:1.2rem;cursor:pointer}
+#err{color:#e11;font-weight:600;font-size:.92rem;min-height:1.3em}
+/* khung chính */
+#app{flex:1;display:flex;flex-direction:column;min-height:0}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 4%;border-bottom:1px solid var(--line)}
+.me{display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--mut)}
+.tabs3{display:flex;border-bottom:1px solid var(--line)}
+.tabs3 a{flex:1;text-align:center;padding:11px 4px;font-weight:700;font-size:.9rem;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+.tabs3 a.on{color:var(--fg);border-color:var(--fg)}
+main{flex:1;min-height:0}
+.tab{display:none;height:100%;overflow:auto;padding:16px 4%}
+.tab.on{display:block}
+#chat{padding:0;overflow:hidden}
+.split{display:grid;grid-template-columns:330px 1fr;height:100%}
+#side{overflow-y:auto;border-right:1px solid var(--line);padding:12px}
+#pane{display:flex;flex-direction:column;min-height:0;height:100%}
+#empty{margin:auto;color:var(--mut)}
+#conv{display:flex;flex-direction:column;height:100%;min-height:0;position:relative}
+.ch{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:1.05rem}
+#back{display:none;background:none;border:0;font-size:1.4rem;cursor:pointer}
+#msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.row.r{align-items:flex-end}
+.nm{font-size:.72rem;color:var(--mut);margin:4px 8px 0}
+.m{max-width:78%;padding:8px 13px;border-radius:18px;background:var(--card);word-break:break-word;white-space:pre-wrap}
+.m.me{background:var(--fg);color:var(--bg)}
+.m.big{font-size:2.6rem;background:none;padding:0;line-height:1.2}
+.m.im{padding:4px}.m.im img{max-width:240px;width:100%;border-radius:14px;display:block;cursor:zoom-in}
+#prev{padding:8px 14px;position:relative;border-top:1px solid var(--line)}
+#prev img{height:80px;border-radius:10px}
+#prev button{position:absolute;top:4px;left:96px;border:0;border-radius:50%;width:24px;height:24px;background:var(--fg);color:var(--bg);cursor:pointer}
+.comp{display:flex;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.comp input{border-radius:999px}
+.rb{width:42px;height:42px;border-radius:50%;border:0;background:var(--card);font-size:1.4rem;cursor:pointer;flex:none}
+.rb.on{background:var(--fg);color:var(--bg)}
+#pp{border-top:1px solid var(--line);padding:10px;max-height:240px;overflow-y:auto}
+.qr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.qb{font-size:1.8rem;background:none;border:0;cursor:pointer;transition:.15s}.qb:hover{transform:scale(1.3)}
+.eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
+.eg button{font-size:1.5rem;background:none;border:0;padding:4px;cursor:pointer;border-radius:8px}.eg button:hover{background:var(--card)}
+.it{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px}
+.it.click{cursor:pointer}.it.click:hover{background:var(--card)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--fg);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.tx{flex:1;min-width:0}.tx small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it>b{flex:1}
+.gc{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:var(--card)}
+.gc .row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ck{display:flex;gap:8px;align-items:center;padding:6px 0;cursor:pointer}
+.ip{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.wrap{max-width:640px;margin:auto}
+#lb{position:fixed;inset:0;background:#000d;z-index:99;display:flex;align-items:center;justify-content:center;padding:14px;cursor:zoom-out}
+#lb img{max-width:100%;max-height:100%;border-radius:8px}
+@media(max-width:760px){
+  .split{grid-template-columns:1fr}.split #pane{display:none}
+  .split.open #side{display:none}.split.open #pane{display:flex}
+  #back{display:block}
+}
 </style>
 </head>
 <body>
 
 <div id="auth" hidden>
-  <div class="abox">
-    <div class="logo logoT">⬛ BLOX FRUIT SHOP</div>
-    <div class="tabs"><button id="tL" class="on">Đăng nhập</button><button id="tR">Đăng ký</button></div>
-    <p class="note" id="hint"></p>
-    <input id="u" placeholder="Tên hiển thị của bạn" hidden>
-    <button class="btn" id="gBtn">✉ Đăng nhập bằng Gmail</button>
-    <div class="or">─── hoặc số điện thoại ───</div>
-    <input id="ph" type="tel" placeholder="Số điện thoại (vd: 0966045877)">
-    <button class="btn out" id="sendBtn">Gửi mã SMS</button>
-    <div id="codeBox" hidden style="display:grid;gap:12px"><input id="code" placeholder="Nhập mã 6 số" inputmode="numeric"><button class="btn" id="verBtn">Xác nhận</button></div>
+  <form class="abox" id="af">
+    <div class="logo">💬 SHOPCHAT</div>
+    <div class="tabs"><button type="button" id="tL" class="on">Đăng nhập</button><button type="button" id="tR">Đăng ký</button></div>
+    <input id="au" name="username" placeholder="Tên tài khoản" autocomplete="username" autocapitalize="none">
+    <input id="ag" name="email" type="email" placeholder="Gmail (…@gmail.com)" autocomplete="email" hidden>
+    <div class="pw"><input id="ap" name="password" type="password" placeholder="Mật khẩu" autocomplete="current-password"><button type="button" id="eye">👁</button></div>
+    <button class="btn" id="goBtn" type="submit">Đăng nhập</button>
     <p id="err"></p>
-    <div id="rc"></div>
-  </div>
+  </form>
 </div>
 
 <div id="app" hidden>
-<header>
-  <div class="logo logoT">⬛ BLOX FRUIT SHOP</div>
-  <nav id="nav"></nav>
-  <div class="me"><span id="meName"></span><button class="btn out sm" id="logout">Thoát</button></div>
-</header>
-
-<section id="home" class="page active">
-  <div class="hero">
-    <h1 id="hTitle"></h1>
-    <p id="hSub"></p>
-    <div class="btns"><a class="btn" data-go="buy">Mua acc</a><a class="btn out" data-go="contact">Liên hệ ngay</a></div>
-  </div>
-  <h2>Dịch vụ của shop</h2>
-  <div class="services"><div class="sv click" id="openWheel"><b>🎲 Random acc 10k</b><span>Bấm vào để quay vòng quay may mắn, giảm giá từ 10% đến 50%!</span></div></div>
-</section>
-<section id="buy" class="page"><h2 style="margin-top:0" id="hb"></h2><div class="bgrid" id="bgrid"></div></section>
-<section id="shop" class="page"><h2 style="margin-top:0" id="hs"></h2><div class="grid" id="grid"></div></section>
-<section id="contact" class="page"><h2 style="margin-top:0" id="hc"></h2><p class="note">Bấm vào để chuyển thẳng tới trang của shop.</p><div class="contact" id="ct"></div></section>
-<section id="set" class="page"></section>
-<footer id="foot"></footer>
+  <header><div class="logo">💬 SHOPCHAT</div><div class="me"><span id="meName"></span><button class="btn out sm" id="logout">Thoát</button></div></header>
+  <nav class="tabs3"><a data-t="chat" class="on">💬 Tin nhắn</a><a data-t="groups">👥 Nhóm</a><a data-t="posts">📰 Bài viết</a></nav>
+  <main>
+    <!-- TRANG 1 -->
+    <section id="chat" class="tab on">
+      <div class="split" id="split">
+        <aside id="side">
+          <input id="q" placeholder="🔍 Tìm tên tài khoản để kết bạn..." autocomplete="off">
+          <div id="sres"></div><div id="reqs"></div>
+          <h4>Nhóm</h4><div id="gl"></div>
+          <h4>Bạn bè</h4><div id="fl"></div>
+        </aside>
+        <section id="pane">
+          <div id="empty">Chọn một người bạn hoặc nhóm để nhắn tin</div>
+          <div id="conv" hidden>
+            <div class="ch"><button id="back">←</button><b id="ctitle"></b></div>
+            <div id="msgs"></div>
+            <div id="prev" hidden><img id="pimg" alt=""><button id="pdel">×</button></div>
+            <div id="pp" hidden></div>
+            <div class="comp"><button class="rb" id="plus">+</button><input id="mi" placeholder="Aa" autocomplete="off"><button class="rb" id="send">👍</button></div>
+            <input type="file" id="fi" accept="image/*" hidden>
+          </div>
+        </section>
+      </div>
+    </section>
+    <!-- TRANG 2 -->
+    <section id="groups" class="tab"><div class="wrap">
+      <h3 style="margin-top:0">Tạo nhóm mới</h3>
+      <input id="gn" placeholder="Tên nhóm">
+      <p class="note" style="margin-top:10px">Chọn bạn bè để mời vào nhóm:</p>
+      <div id="gf"></div>
+      <button class="btn" id="gc" style="margin-top:8px">Tạo nhóm</button>
+      <h3>Nhóm của bạn</h3><div id="gm"></div>
+    </div></section>
+    <!-- TRANG 3 -->
+    <section id="posts" class="tab"><div class="wrap" style="text-align:center;padding-top:60px"><div style="font-size:3rem">📰</div><h3>Bài viết</h3><p class="note">Tính năng đăng bài sẽ được cập nhật sau.</p></div></section>
+  </main>
 </div>
-
-<canvas id="fx" hidden></canvas>
-
-<div class="modal" id="wm"><div class="mbox">
-  <button class="x" id="wx">×</button>
-  <h3 style="margin:0">🎡 Vòng quay may mắn</h3>
-  <div class="ww"><div class="ptr"></div><canvas id="wheel" width="300" height="300"></canvas><div class="ctr" id="ctr">10.000đ</div></div>
-  <button class="btn" id="spinBtn">QUAY</button>
-  <p id="res"></p>
-</div></div>
+<div id="lb" hidden onclick="this.hidden=true"><img id="lbi" alt=""></div>
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,onAuthStateChanged,signOut,GoogleAuthProvider,signInWithPopup,RecaptchaVerifier,signInWithPhoneNumber}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,getDocs,collection,query,orderBy}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getAuth,onAuthStateChanged,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,getDocs,collection,query,where,orderBy,limit,onSnapshot,arrayUnion,arrayRemove}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ====== DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY (thay các chữ DAN_VAO) ====== */
 const firebaseConfig={apiKey:"DAN_VAO",authDomain:"DAN_VAO",projectId:"DAN_VAO",appId:"DAN_VAO"};
 
 const OK=!JSON.stringify(firebaseConfig).includes("DAN_VAO");
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-const ADMIN_MAIL="huymenhuykaise@gmail.com",ADMIN_TEL="+84966045877";
-const isAdminUser=u=>!!u&&(((u.email||"").toLowerCase()===ADMIN_MAIL&&u.emailVerified)||u.phoneNumber===ADMIN_TEL);
-const isAdmin=()=>isAdminUser(auth.currentUser);
-const SLICES=[10,20,30,40,50],WEIGHT=[35,30,20,10,5],BASE=10000;
-const CT=[["tiktok","TikTok","@teslashiny"],["zalo","Zalo / Nhắn tin","0966045877"],["fb","Facebook","Hanhuy Hanhuy"],["discord","Hỗ trợ Discord","Sắp cập nhật"]];
-const DL={tiktok:"https://www.tiktok.com/@teslashiny",zalo:"https://zalo.me/0966045877",fb:"https://www.facebook.com/search/top?q=Hanhuy%20Hanhuy",discord:""};
-const DNAV=[["home","Trang chủ"],["buy","Mua acc"],["shop","Sản phẩm"],["contact","Liên hệ"]].map(([id,label])=>({id,label,show:true}));
-const DI={shop:"BLOX FRUIT SHOP",title:"Xin chào! 👋\nChào mừng đến Shop Blox Fruit",sub:"Uy tín – nhanh chóng – giá rẻ. Chuyên bán acc Blox Fruit cho mọi level.",footer:"© 2026 Shop Blox Fruit. Giao dịch uy tín."};
-const DBUY=[{name:"Mua acc 50k có V4",price:"50.000đ",desc:"Acc đã có Race V4, giao nhanh."},{name:"Mua acc có trái Quỷ",price:"Liên hệ",desc:"Acc sở hữu trái Quỷ, nhiều lựa chọn."}];
-const NOCFG="⚠ Chưa dán cấu hình Firebase vào code (thay các chữ DAN_VAO).";
-const MSG={"auth/api-key-not-valid.-please-pass-a-valid-api-key.":NOCFG,"auth/invalid-api-key":NOCFG,"app/not-registered":"Tài khoản chưa đăng ký. Hãy chuyển sang tab Đăng ký.","app/no-code":"Hãy bấm Gửi mã SMS trước.","auth/invalid-verification-code":"Sai mã xác nhận.","auth/code-expired":"Mã đã hết hạn, hãy gửi lại.","auth/invalid-phone-number":"Số điện thoại không hợp lệ.","auth/too-many-requests":"Thử quá nhiều lần, vui lòng đợi một lúc.","auth/popup-closed-by-user":"Bạn đã đóng cửa sổ đăng nhập Gmail.","auth/popup-blocked":"Trình duyệt đang chặn cửa sổ đăng nhập, hãy cho phép popup.","auth/unauthorized-domain":"Tên miền web chưa được thêm vào Authorized domains trong Firebase.","auth/operation-not-allowed":"Chưa bật phương thức đăng nhập này trong Firebase.","auth/billing-not-enabled":"Đăng nhập bằng SĐT cần bật gói Blaze trong Firebase.","auth/quota-exceeded":"Đã hết lượt gửi SMS.","permission-denied":"Chưa cài Rules cho Firestore (xem hướng dẫn)."};
-
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money=n=>n.toLocaleString("vi-VN")+"đ";
+const NOCFG="⚠ Chưa dán cấu hình Firebase vào code (thay các chữ DAN_VAO).";
+const MSG={"auth/invalid-credential":"Sai tên tài khoản hoặc mật khẩu.","auth/wrong-password":"Sai mật khẩu.","auth/user-not-found":"Tài khoản chưa đăng ký.","auth/email-already-in-use":"Tên tài khoản đã tồn tại, hãy chọn tên khác.","auth/weak-password":"Mật khẩu phải từ 6 ký tự.","auth/too-many-requests":"Thử quá nhiều lần, vui lòng đợi một lúc.","auth/network-request-failed":"Mất kết nối mạng.","auth/operation-not-allowed":"Chưa bật Email/Password trong Firebase.","auth/api-key-not-valid.-please-pass-a-valid-api-key.":NOCFG,"auth/invalid-api-key":NOCFG,"permission-denied":"Chưa cài Rules cho Firestore (xem hướng dẫn)."};
+const EM="😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 🥰 😘 😋 😛 😜 🤪 😎 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🤭 🤫 😶 😐 😑 😬 🙄 😯 😮 😲 🥱 😴 🤤 😵 🤐 🥴 🤢 🤮 🤧 😷 👍 👎 👌 ✌️ 🤞 🤟 🤘 👏 🙌 🙏 💪 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 💕 💖 🔥 ✨ 🎉 🎁 🏆 💯".split(" ");
+
+let me=null,myName="",frs=[],chats=[],friends=[],incoming=[],fr={},fmap={},cur=null,pend="",sr=null,inv=null,busy=false,mode="L",uf,uc,um;
+const pid=(a,b)=>[a,b].sort().join("_");
+const toMail=n=>n.toLowerCase()+"@shopchat.app";
 const err=t=>$("#err").textContent=t;
-function mkCfg(d){const nav=(Array.isArray(d.nav)?d.nav:[]).filter(n=>DNAV.some(x=>x.id===n.id));DNAV.forEach(x=>{if(!nav.some(n=>n.id===x.id))nav.push({...x})});
-  return{colors:d.colors||{},links:{...DL,...(d.links||{})},info:{...DI,...(d.info||{})},nav,seeded:!!d.seeded}}
-let cfg=mkCfg({}),products=[],busy=false,mode="L",cur="home",conf=null,rv=null;
-async function loadCfg(){try{const c=await getDoc(doc(db,"site","config"));if(c.exists())cfg=mkCfg(c.data())}catch(e){}}
-const saveCfg=()=>setDoc(doc(db,"site","config"),cfg).catch(e=>alert("Lỗi lưu: "+e.code));
-const pickImg=f=>new Promise(res=>{if(!f)return res("");const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,500/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=im.width*k;cv.height=im.height*k;cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL("image/jpeg",.7))};im.src=fr.result};fr.readAsDataURL(f)});
 
-/* ===== ĐĂNG KÝ / ĐĂNG NHẬP (Gmail hoặc SĐT) ===== */
-function setMode(m){mode=m;$("#tL").classList.toggle("on",m=="L");$("#tR").classList.toggle("on",m=="R");$("#u").hidden=m!="R";
-  $("#gBtn").textContent=m=="L"?"✉ Đăng nhập bằng Gmail":"✉ Đăng ký bằng Gmail";
-  $("#hint").textContent=m=="L"?"Chỉ tài khoản đã đăng ký mới đăng nhập được.":"Đăng ký bắt buộc bằng Gmail hoặc số điện thoại.";
-  $("#codeBox").hidden=true;conf=null;err("")}
-$("#tL").onclick=()=>setMode("L");$("#tR").onclick=()=>setMode("R");setMode("L");
-function normPhone(s){s=s.replace(/[\s.\-()]/g,"");if(/^0\d{9}$/.test(s))return"+84"+s.slice(1);if(/^84\d{9}$/.test(s))return"+"+s;if(/^\+\d{9,14}$/.test(s))return s;return null}
-async function finish(u,name){
-  const ref=doc(db,"users",u.uid),s=await getDoc(ref),adm=isAdminUser(u);
-  if(mode==="R"||adm){if(!s.exists())await setDoc(ref,{name:name||u.displayName||(adm?"Admin":"Thành viên"),email:u.email||"",phone:u.phoneNumber||"",t:Date.now()})}
-  else if(!s.exists()){try{await u.delete()}catch(e){}try{await signOut(auth)}catch(e){}throw{code:"app/not-registered"}}
-  busy=false;intro(()=>enter(u))}
-async function doAuth(fn){err("");if(!OK)return err(NOCFG);busy=true;
-  try{const u=await fn();await finish(u,$("#u").value.trim())}
-  catch(e){busy=false;err(MSG[e.code]||"Lỗi: "+(e.code||e.message))}}
-$("#gBtn").onclick=()=>doAuth(async()=>(await signInWithPopup(auth,new GoogleAuthProvider())).user);
-$("#sendBtn").onclick=async()=>{err("");if(!OK)return err(NOCFG);const ph=normPhone($("#ph").value);
-  if(!ph)return err("Số điện thoại không hợp lệ.");
-  if(mode=="R"&&!$("#u").value.trim())return err("Vui lòng nhập tên hiển thị.");
-  try{rv=rv||new RecaptchaVerifier(auth,"rc",{size:"invisible"});conf=await signInWithPhoneNumber(auth,ph,rv);$("#codeBox").hidden=false;$("#hint").textContent="Đã gửi mã SMS tới "+ph+". Nhập mã để tiếp tục."}
-  catch(e){try{rv&&rv.clear()}catch(_){}rv=null;err(MSG[e.code]||"Lỗi: "+(e.code||e.message))}};
-$("#verBtn").onclick=()=>doAuth(async()=>{if(!conf)throw{code:"app/no-code"};return(await conf.confirm($("#code").value.trim())).user});
-$("#code").onkeydown=e=>{if(e.key==="Enter")$("#verBtn").click()};
-$("#logout").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{if(busy)return;if(u)enter(u);else{$("#app").hidden=true;$("#auth").hidden=false;$("#ph").value=$("#code").value=$("#u").value="";setMode("L")}});
-loadCfg().then(renderAll);
+/* ===== ĐĂNG KÝ / ĐĂNG NHẬP ===== */
+function setMode(m){mode=m;$("#tL").classList.toggle("on",m=="L");$("#tR").classList.toggle("on",m=="R");$("#ag").hidden=m!="R";
+  $("#goBtn").textContent=m=="L"?"Đăng nhập":"Tạo tài khoản";$("#ap").autocomplete=m=="L"?"current-password":"new-password";err("")}
+$("#tL").onclick=()=>setMode("L");$("#tR").onclick=()=>setMode("R");
+$("#eye").onclick=()=>{const p=$("#ap");p.type=p.type=="password"?"text":"password";$("#eye").textContent=p.type=="password"?"👁":"🙈"};
+$("#af").onsubmit=async e=>{e.preventDefault();err("");if(!OK)return err(NOCFG);
+  const n=$("#au").value.trim(),pw=$("#ap").value,g=$("#ag").value.trim();
+  if(!/^[A-Za-z0-9_.]{3,20}$/.test(n))return err("Tên tài khoản 3–20 ký tự: chữ không dấu, số, _ hoặc .");
+  if(!pw)return err("Vui lòng nhập mật khẩu.");
+  if(mode=="R"){if(!/^[^\s@]+@gmail\.com$/i.test(g))return err("Vui lòng nhập đúng Gmail (…@gmail.com).");if(pw.length<6)return err("Mật khẩu phải từ 6 ký tự.")}
+  busy=true;
+  try{
+    if(mode=="R"){const c=await createUserWithEmailAndPassword(auth,toMail(n),pw);
+      await setDoc(doc(db,"users",c.user.uid),{name:n,nameLower:n.toLowerCase(),t:Date.now()});
+      await setDoc(doc(db,"private",c.user.uid),{gmail:g.toLowerCase()})}
+    else await signInWithEmailAndPassword(auth,toMail(n),pw);
+    localStorage.setItem("lastUser",n);busy=false;start(auth.currentUser)
+  }catch(x){busy=false;err(MSG[x.code]||"Lỗi: "+(x.code||x.message))}};
+onAuthStateChanged(auth,u=>{if(busy)return;u?start(u):showAuth()});
+function showAuth(){me=null;$("#app").hidden=true;$("#auth").hidden=false;$("#ap").value="";$("#au").value=localStorage.getItem("lastUser")||"";setMode("L")}
+$("#logout").onclick=async()=>{[uf,uc,um].forEach(f=>f&&f());uf=uc=um=null;frs=[];chats=[];closeConv();await signOut(auth)};
 
-async function enter(u){let nm=u.displayName||u.email||u.phoneNumber||"";
-  try{const s=await getDoc(doc(db,"users",u.uid));if(!s.exists()&&!isAdminUser(u)){await signOut(auth);return}if(s.exists()&&s.data().name)nm=s.data().name}catch(e){}
-  $("#auth").hidden=true;$("#app").hidden=false;$("#meName").textContent="👤 "+nm;
-  try{await loadCfg();const q=await getDocs(query(collection(db,"products"),orderBy("t")));products=q.docs.map(d=>({id:d.id,...d.data()}));
-    if(isAdminUser(u)&&!cfg.seeded&&!products.some(p=>p.cat==="buy")){let k=0;for(const b of DBUY){const p={...b,cat:"buy",img:"",t:Date.now()+k++};const r=await addDoc(collection(db,"products"),p);products.push({id:r.id,...p})}cfg.seeded=true;await saveCfg()}}catch(e){console.error(e)}
-  renderAll();go("home")}
+async function start(u){me=u.uid;const base=(u.email||"").split("@")[0];
+  try{const s=await getDoc(doc(db,"users",u.uid));if(s.exists())myName=s.data().name;else{myName=base;await setDoc(doc(db,"users",u.uid),{name:base,nameLower:base,t:Date.now()})}}catch(e){myName=base}
+  $("#auth").hidden=true;$("#app").hidden=false;$("#meName").textContent="👤 "+myName;go("chat");
+  uf&&uf();uc&&uc();
+  uf=onSnapshot(query(collection(db,"fr"),where("members","array-contains",me)),s=>{frs=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));
+  uc=onSnapshot(query(collection(db,"chats"),where("members","array-contains",me)),s=>{chats=s.docs.map(d=>({id:d.id,...d.data()}));renderAll();
+    if(cur&&cur.type==="group"){const g=chats.find(c=>c.id===cur.id);if(!g)closeConv();else $("#ctitle").textContent="👥 "+g.name}},e=>console.error(e))}
 
 /* ===== TRANG ===== */
-function go(id){if(id==="set"){if(!isAdmin())id="home";else renderSettings()}cur=id;$$(".page").forEach(e=>e.classList.toggle("active",e.id===id));renderNav();scrollTo({top:0})}
-window.go=go;$$("[data-go]").forEach(a=>a.onclick=()=>go(a.dataset.go));
-function renderNav(){const a=isAdmin();
-  $("#nav").innerHTML=cfg.nav.filter(n=>n.show||a).map(n=>`<a data-p="${n.id}" class="${cur===n.id?"active":""}">${esc(n.label)}${n.show?"":" 🙈"}</a>`).join("")+(a?`<a data-p="set" class="${cur==="set"?"active":""}">⚙ Cài đặt</a>`:"");
-  $$("#nav a").forEach(x=>x.onclick=()=>go(x.dataset.p))}
-function applyTheme(){const r=document.documentElement.style,c=cfg.colors;["bg","fg","card","mut","line"].forEach(k=>r.removeProperty("--"+k));
-  if(c.bg||c.fg){r.setProperty("--mut","color-mix(in srgb,var(--fg) 55%,var(--bg))");r.setProperty("--line","color-mix(in srgb,var(--fg) 15%,var(--bg))")}
-  ["bg","fg","card"].forEach(k=>c[k]&&r.setProperty("--"+k,c[k]))}
-function renderAll(){applyTheme();const I=cfg.info,L=id=>cfg.nav.find(n=>n.id===id).label;
-  $$(".logoT").forEach(e=>e.textContent="⬛ "+I.shop);document.title=I.shop;
-  $("#hTitle").innerHTML=esc(I.title).replace(/\n/g,"<br>");$("#hSub").textContent=I.sub;$("#foot").textContent=I.footer;
-  $("#hb").textContent=L("buy");$("#hs").textContent=L("shop");$("#hc").textContent=L("contact");renderNav();
-  const sh=products.filter(p=>p.cat!=="buy"),bu=products.filter(p=>p.cat==="buy"),B=(bu.length||cfg.seeded)?bu:DBUY;
-  $("#grid").innerHTML=sh.length?sh.map(p=>`<div class="box"><div class="img" style="${p.img?`background-image:url('${p.img}')`:''}">${p.img?'':'Ảnh sản phẩm'}</div><div class="info"><b>${esc(p.name)}</b><span>${esc(p.price)}</span></div></div>`).join(""):'<p class="note">Chưa có sản phẩm nào.</p>';
-  $("#bgrid").innerHTML=B.map(b=>`<div class="bcard">${b.img?`<div class="bimg" style="background-image:url('${b.img}')"></div>`:""}<b>${esc(b.name)}</b><p>${esc(b.desc||"")}</p><span class="pr">${esc(b.price)}</span><a class="btn sm" onclick="go('contact')">Mua ngay</a></div>`).join("");
-  $("#ct").innerHTML=CT.map(([k,n,s])=>cfg.links[k]?`<a href="${esc(cfg.links[k])}" target="_blank" rel="noopener">${n}<small>${s} →</small></a>`:`<a class="off">${n}<small>Sắp cập nhật</small></a>`).join("")}
+function go(t){$$(".tab").forEach(e=>e.classList.toggle("on",e.id===t));$$("[data-t]").forEach(a=>a.classList.toggle("on",a.dataset.t===t))}
+$$("[data-t]").forEach(a=>a.onclick=()=>go(a.dataset.t));
 
-/* ===== VÒNG QUAY ===== */
-const COLS=["#0a0a0a","#ffffff","#0a0a0a","#ffffff","#777777"],A=360/SLICES.length;let rot=0,spinning=false,spun=null;
-(function(){const x=$("#wheel").getContext("2d"),r=150,a=2*Math.PI/SLICES.length;
-  SLICES.forEach((p,i)=>{x.beginPath();x.moveTo(r,r);x.arc(r,r,r-3,i*a-Math.PI/2,(i+1)*a-Math.PI/2);x.closePath();x.fillStyle=COLS[i];x.fill();x.strokeStyle="#888";x.stroke();
-    x.save();x.translate(r,r);x.rotate(i*a+a/2-Math.PI/2);x.fillStyle=COLS[i]=="#ffffff"?"#000":"#fff";x.font="bold 22px sans-serif";x.textAlign="center";x.fillText("-"+p+"%",r*.64,8);x.restore()})})();
-function showRes(i){const p=SLICES[i],pr=BASE*(100-p)/100;$("#ctr").innerHTML=`<s>${money(BASE)}</s>${money(pr)}`;$("#res").innerHTML=`🎉 Bạn trúng giảm ${p}%!<br>Giá acc còn ${money(pr)}. Nhắn shop để nhận ưu đãi.`}
-$("#openWheel").onclick=async()=>{$("#wm").classList.add("on");spun=null;$("#ctr").textContent=money(BASE);$("#res").textContent="Đang tải...";
-  if(!isAdmin()){try{const d=await getDoc(doc(db,"spins",auth.currentUser.uid));if(d.exists())spun=d.data().i}catch(e){}}
-  if(spun!=null){const cv=$("#wheel");cv.style.transition="none";rot=-(spun*A+A/2);cv.style.transform=`rotate(${rot}deg)`;showRes(spun);void cv.offsetWidth;cv.style.transition=""}
-  else $("#res").textContent=isAdmin()?"(Admin: quay thử không giới hạn)":"Mỗi tài khoản được quay 1 lần."};
-$("#wx").onclick=()=>$("#wm").classList.remove("on");
-$("#spinBtn").onclick=async()=>{if(spinning||(spun!=null&&!isAdmin()))return;spinning=true;
-  const tot=WEIGHT.reduce((a,b)=>a+b);let t=Math.random()*tot,i=0;while(t>=WEIGHT[i]){t-=WEIGHT[i];i++}
-  if(!isAdmin()){try{await setDoc(doc(db,"spins",auth.currentUser.uid),{i});spun=i}catch(e){spinning=false;return $("#res").textContent="Lỗi mạng, thử lại."}}
-  rot=360*(Math.ceil(rot/360)+5)-(i*A+A/2+(Math.random()-.5)*A*.7);
-  $("#wheel").style.transform=`rotate(${rot}deg)`;$("#res").textContent="Đang quay...";$("#ctr").textContent=money(BASE);
-  setTimeout(()=>{spinning=false;showRes(i)},4200)};
+/* ===== BẠN BÈ + DANH SÁCH ===== */
+function derive(){friends=[];incoming=[];fr={};
+  frs.forEach(f=>{const o=f.members.find(x=>x!==me),nm=(f.names||{})[o]||"?";fr[o]=f;
+    if(f.status==="ok")friends.push({pid:f.id,uid:o,name:nm});else if(f.from!==me)incoming.push({pid:f.id,uid:o,name:nm})});
+  friends.sort((a,b)=>a.name.localeCompare(b.name));fmap=Object.fromEntries(friends.map(f=>[f.uid,f.name]))}
+function renderAll(){derive();
+  $("#reqs").innerHTML=incoming.length?`<h4>Lời mời kết bạn (${incoming.length})</h4>`+incoming.map(r=>`<div class="it"><span class="av">${esc(r.name[0].toUpperCase())}</span><b>${esc(r.name)}</b><button class="btn sm" onclick="acc('${r.pid}')">Chấp nhận</button><button class="btn out sm" onclick="rej('${r.pid}')">Xóa</button></div>`).join(""):"";
+  const gs=chats.filter(c=>c.type==="group").sort((a,b)=>(b.lastT||0)-(a.lastT||0));
+  $("#gl").innerHTML=gs.length?gs.map(g=>`<div class="it click" onclick="openG('${g.id}')"><span class="av">👥</span><div class="tx"><b>${esc(g.name)}</b><small>${esc(g.last||"Chưa có tin nhắn")}</small></div></div>`).join(""):'<p class="note" style="padding:0 8px">Chưa có nhóm nào.</p>';
+  $("#fl").innerHTML=friends.length?friends.map(f=>{const dm=chats.find(c=>c.id===f.pid);return`<div class="it click" onclick="openDM('${f.pid}','${f.uid}','${esc(f.name)}')"><span class="av">${esc(f.name[0].toUpperCase())}</span><div class="tx"><b>${esc(f.name)}</b><small>${esc(dm&&dm.last||"Bấm để nhắn tin")}</small></div><button class="btn out sm" title="Hủy kết bạn" onclick="event.stopPropagation();unf('${f.pid}')">✕</button></div>`}).join(""):'<p class="note" style="padding:0 8px">Chưa có bạn bè. Hãy tìm tên tài khoản ở ô trên để kết bạn.</p>';
+  renderSres();renderGP()}
+let st;$("#q").oninput=()=>{clearTimeout(st);st=setTimeout(doSearch,300)};
+async function doSearch(){const q=$("#q").value.trim().toLowerCase();if(!q){sr=null;return renderSres()}
+  try{const s=await getDocs(query(collection(db,"users"),where("nameLower",">=",q),where("nameLower","<=",q+"\uf8ff"),limit(15)));sr=s.docs.filter(d=>d.id!==me).map(d=>({id:d.id,name:d.data().name}))}catch(e){sr=[]}renderSres()}
+function renderSres(){if(sr===null){$("#sres").innerHTML="";return}
+  $("#sres").innerHTML="<h4>Kết quả tìm kiếm</h4>"+(sr.length?sr.map(u=>{const f=fr[u.id];let b;
+    if(!f)b=`<button class="btn sm" onclick="addF('${u.id}','${esc(u.name)}')">➕ Kết bạn</button>`;
+    else if(f.status==="ok")b=`<button class="btn sm" onclick="openDM('${f.id}','${u.id}','${esc(u.name)}')">Nhắn tin</button>`;
+    else if(f.from===me)b='<span class="note">Đã gửi lời mời</span>';
+    else b=`<button class="btn sm" onclick="acc('${f.id}')">Chấp nhận</button>`;
+    return`<div class="it"><span class="av">${esc(u.name[0].toUpperCase())}</span><b>${esc(u.name)}</b>${b}</div>`}).join(""):'<p class="note" style="padding:0 8px">Không tìm thấy tên tài khoản này.</p>')}
+window.addF=async(u,n)=>{try{await setDoc(doc(db,"fr",pid(me,u)),{members:[me,u],from:me,status:"pending",names:{[me]:myName,[u]:n},t:Date.now()})}catch(e){alert("Lỗi: "+e.code)}};
+window.acc=id=>updateDoc(doc(db,"fr",id),{status:"ok"}).catch(e=>alert("Lỗi: "+e.code));
+window.rej=id=>deleteDoc(doc(db,"fr",id));
+window.unf=id=>{if(confirm("Hủy kết bạn?"))deleteDoc(doc(db,"fr",id))};
 
-/* ===== TRANG ADMIN ===== */
-window.mvNav=(i,d)=>{const j=i+d;if(j<0||j>=cfg.nav.length)return;[cfg.nav[i],cfg.nav[j]]=[cfg.nav[j],cfg.nav[i]];renderAll();renderSettings();saveCfg()};
-window.delP=async i=>{if(!confirm("Xóa mục này?"))return;await deleteDoc(doc(db,"products",products[i].id));products.splice(i,1);renderAll();renderSettings()};
-window.savP=async i=>{const p=products[i];p.name=$("#e_n"+i).value.trim()||p.name;p.price=$("#e_p"+i).value.trim();if($("#e_d"+i))p.desc=$("#e_d"+i).value.trim();
-  try{await updateDoc(doc(db,"products",p.id),{name:p.name,price:p.price,desc:p.desc||""});renderAll();alert("Đã lưu!")}catch(e){alert("Lỗi lưu: "+e.code)}};
-function renderSettings(){const c=cfg.colors,L=cfg.links,I=cfg.info;
-  $("#set").innerHTML=`<h2 style="margin-top:0">⚙ Trang Admin</h2><p class="note">Mọi thay đổi được lưu online, khách thấy ngay.</p>
-  <h3>🧭 Thanh đổi trang (sửa trực tiếp, thấy ngay trên thanh menu)</h3>
-  ${cfg.nav.map((n,i)=>`<div class="row"><input id="nl${i}" value="${esc(n.label)}" style="max-width:200px"><label><input type="checkbox" id="ns${i}" ${n.show?"checked":""} style="width:auto"> Hiện</label><button class="btn out sm" onclick="mvNav(${i},-1)">▲</button><button class="btn out sm" onclick="mvNav(${i},1)">▼</button></div>`).join("")}
-  <h3>📝 Thông tin shop</h3>
-  <div class="row"><input id="iS" value="${esc(I.shop)}" placeholder="Tên shop"></div>
-  <div class="row"><textarea id="iT" rows="2" placeholder="Tiêu đề trang chủ">${esc(I.title)}</textarea></div>
-  <div class="row"><textarea id="iU" rows="2" placeholder="Mô tả trang chủ">${esc(I.sub)}</textarea></div>
-  <div class="row"><input id="iF" value="${esc(I.footer)}" placeholder="Chân trang"></div>
-  <h3>🎨 Màu sắc</h3>
-  <div class="row"><label>Nền <input type="color" id="cBg" value="${c.bg||'#ffffff'}"></label><label>Chữ <input type="color" id="cFg" value="${c.fg||'#0a0a0a'}"></label><label>Khung <input type="color" id="cCard" value="${c.card||'#f6f6f6'}"></label><button class="btn out sm" id="cReset">Mặc định</button></div>
-  <h3>🛍 Thêm sản phẩm và ảnh</h3>
-  <div class="row"><select id="pC"><option value="shop">Trang Sản phẩm</option><option value="buy">Trang Mua acc</option></select><input id="pN" placeholder="Tên"><input id="pP" placeholder="Giá (vd: 50.000đ)"><input id="pD" placeholder="Mô tả (cho trang Mua acc)"><input id="pI" type="file" accept="image/*"><button class="btn sm" id="pAdd">Thêm</button></div>
-  <div>${products.map((p,i)=>`<div class="pl"><b>${p.cat=="buy"?"[Mua acc]":"[Sản phẩm]"}${p.img?" 🖼":""}</b><input id="e_n${i}" value="${esc(p.name)}"><input id="e_p${i}" value="${esc(p.price)}">${p.cat=="buy"?`<input id="e_d${i}" value="${esc(p.desc||"")}">`:""}<button class="btn sm" onclick="savP(${i})">Lưu</button><button class="btn out sm" onclick="delP(${i})">Xóa</button></div>`).join("")}</div>
-  <h3>🔗 Liên kết liên hệ</h3>${CT.map(([k,n])=>`<div class="row"><label style="width:130px">${n}</label><input id="l_${k}" value="${esc(L[k]||"")}" placeholder="Dán link (trống = Sắp cập nhật)"></div>`).join("")}
-  <div class="row"><button class="btn sm" id="lSave">Lưu liên kết</button></div>
-  <h3>🎡 Vòng quay</h3><div class="row"><button class="btn out sm" id="spinReset">Cho mọi tài khoản quay lại</button></div>
-  <h3>👥 Thành viên đã đăng ký</h3><div id="ul" class="note">Đang tải...</div>`;
-  cfg.nav.forEach((n,i)=>{const l=$("#nl"+i),s=$("#ns"+i);l.oninput=()=>{n.label=l.value;renderAll()};l.onchange=saveCfg;s.onchange=()=>{n.show=s.checked;renderAll();saveCfg()}});
-  [["iS","shop"],["iT","title"],["iU","sub"],["iF","footer"]].forEach(([id,k])=>{const e=$("#"+id);e.oninput=()=>{cfg.info[k]=e.value;renderAll()};e.onchange=saveCfg});
-  [["cBg","bg"],["cFg","fg"],["cCard","card"]].forEach(([id,k])=>{const e=$("#"+id);e.oninput=()=>{cfg.colors[k]=e.value;applyTheme()};e.onchange=saveCfg});
-  $("#cReset").onclick=()=>{cfg.colors={};applyTheme();saveCfg();renderSettings()};
-  $("#lSave").onclick=async()=>{CT.forEach(([k])=>cfg.links[k]=$("#l_"+k).value.trim());await saveCfg();renderAll();alert("Đã lưu!")};
-  $("#spinReset").onclick=async()=>{const s=await getDocs(collection(db,"spins"));await Promise.all(s.docs.map(d=>deleteDoc
+/* ===== TRANG NHÓM ===== */
+window.tgI=id=>{inv=inv===id?null:id;renderGP()};
+window.openG=id=>{const g=chats.find(c=>c.id===id);if(g)openChat({id,type:"group",title:g.name})};
+window.leaveG=id=>{if(confirm("Rời nhóm này?"))updateDoc(doc(db,"chats",id),{members:arrayRemove(me)}).catch(e=>alert("Lỗi: "+e.code))};
+window.delG=id=>{if(confirm("Xóa nhóm này cho tất cả mọi người?"))deleteDoc(doc(db,"chats",id)).catch(e=>alert("Lỗi: "+e.code))};
+window.inviteG=async id=>{const ids=[...$$(`#gm input[data-g="${id}"]:checked`)].map(i=>i.value);if(!ids.length)return;
+  const up={members:arrayUnion(...ids)};ids.forEach(u=>up["names."+u]=fmap[u]);
+  try{await updateDoc(doc(db,"chats",id),up);inv=null}catch(e){alert("Lỗi: "+e.code)}};
+function renderGP(){const ck=new Set([...$$("#gf input:checked,#gm input:checked")].map(i=>i.dataset.k));
+  const chk=(k,v,x="")=>`<label class="ck"><input type="checkbox" value="${v}" data-k="${k}" ${x} ${ck.has(k)?"checked":""} style="width:auto"> ${esc(fmap[v])}</label>`;
+  $("#gf").innerHTML=friends.length?friends.map(f=>chk("n:"+f.uid,f.uid)).join(""):'<p class="note">Bạn chưa có bạn bè. Hãy kết bạn ở trang Tin nhắn trước.</p>';
+  const mine=chats.filter(c=>c.type==="group").sort((a,b)=>(b.t||0)-(a.t||0));
+  $("#gm").innerHTML=mine.length?mine.map(g=>{const own=g.owner===me,cand=friends.filter(f=>!g.members.includes(f.uid));
+    return`<div class="gc"><b>${esc(g.name)}</b>${own?" <small>(chủ nhóm)</small>":""}<p class="note">${g.members.length} thành viên: ${esc(g.members.map(u=>(g.names||{})[u]||"?").join(", "))}</p>
+    <div class="row2"><button class="btn sm" onclick="openG('${g.id}')">Mở chat</button>${own?`<button class="btn out sm" onclick="tgI('${g.id}')">➕ Mời</button><button class="btn out sm" onclick="delG('${g.id}')">🗑 Xóa nhóm</button>`:`<button class="btn out sm" onclick="leaveG('${g.id}')">Rời nhóm</button>`}</div>
+    ${inv===g.id?`<div class="ip">${cand.length?cand.map(f=>chk("i:"+g.id+":"+f.uid,f.uid,`data-g="${g.id}"`)).join("")+`<button class="btn sm" onclick="inviteG('${g.id}')">Mời vào nhóm</button>`:'<p class="note">Không còn bạn nào để mời.</p>'}</div>`:""}</div>`}).join(""):'<p class="note">Bạn chưa có nhóm nào.</p>'}
+$("#gc").onclick=async()=>{const n=$("#gn").value.trim();if(!n)return alert("Nhập tên nhóm.");
+  const ids=[...$$("#gf input:checked")].map(i=>i.value),names={[me]:myName};ids.forEach(u=>names[u]=fmap[u]);
+  try{await addDoc(collection(db,"chats"),{type:"group",name:n,owner:me,members:[me,...ids],names,t:Date.now(),last:"",lastT:Date.now()});$("#gn").value="";$$("#gf input").forEach(i=>i.checked=false)}catch(e){alert("Lỗi tạo nhóm: "+e.code)}};
+
+/* ===== KHUNG CHAT ===== */
+window.openDM=async(id,ou,on)=>{const ref=doc(db,"chats",id);
+  try{const s=await getDoc(ref);if(!s.exists())await setDoc(ref,{type:"dm",members:[me,ou],names:{[me]:myName,[ou]:on},t:Date.now(),last:"",lastT:Date.now()})}catch(e){return alert("Lỗi mở chat: "+e.code)}
+  openChat({id,type:"dm",title:on})};
+function openChat(c){cur=c;go("chat");$("#ctitle").textContent=(c.type==="group"?"👥 ":"")+c.title;$("#empty").hidden=true;$("#conv").hidden=false;$("#split").classList.add("open");
+  closePanel();clearPend();$("#mi").value="";upd();listen();if(innerWidth>760)$("#mi").focus()}
+function closeConv(){um&&um();um=null;cur=null;$("#conv").hidden=true;$("#empty").hidden=false;$("#split").classList.remove("open")}
+$("#back").onclick=closeConv;
+function listen(){um&&um();$("#msgs").innerHTML="";
+  um=onSnapshot(query(collection(db,"chats",cur.id,"msgs"),orderBy("t","desc"),limit(80)),s=>renderMsgs(s.docs.map(d=>d.data()).reverse()),e=>{$("#msgs").innerHTML='<p class="note">Không tải được tin nhắn ('+e.code+')</p>'})}
+const big=t=>t&&[...t].length<=3&&/^[\p{Extended_Pictographic}\u200d\ufe0f]+$/u.test(t);
+function renderMsgs(a){const box=$("#msgs");
+  box.innerHTML=a.map(m=>{const mine=m.from===me,tm=new Date(m.t).toLocaleString("vi-VN");
+    return`<div class="row ${mine?"r":""}">${!mine&&cur.type==="group"?`<div class="nm">${esc(m.fromName||"")}</div>`:""}${m.img?`<div class="m im ${mine?"me":""}" title="${tm}"><img src="${m.img}" onclick="zoom(this.src)" alt=""></div>`:""}${m.text?`<div class="m ${mine?"me":""} ${big(m.text)?"big":""}" title="${tm}">${esc(m.text)}</div>`:""}</div>`}).join("");
+  box.scrollTop=box.scrollHeight}
+window.zoom=s=>{$("#lbi").src=s;$("#lb").hidden=false};
+async function send(text,img){if(!cur)return;const t=Date.now(),m={from:me,fromName:myName,t};if(text)m.text=text;if(img)m.img=img;
+  try{await addDoc(collection(db,"chats",cur.id,"msgs"),m);
+    updateDoc(doc(db,"chats",cur.id),{last:(text||"📷 Ảnh").slice(0,60),lastT:t}).catch(()=>{})}
+  catch(e){alert("Không gửi được: "+e.code)}}
+function upd(){$("#send").textContent=($("#mi").value.trim()||pend)?"➤":"👍"}
+$("#mi").oninput=upd;
+$("#mi").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#send").click()}};
+$("#send").onclick=()=>{const t=$("#mi").value.trim();if(!t&&!pend)return send("👍");send(t,pend);$("#mi").value="";clearPend();upd()};
+
+/* ===== NÚT + (biểu cảm, ảnh) ===== */
+$("#pp").innerHTML=`<div class="qr">${["👍","❤️","😆","😮","😢","😡"].map(e=>`<button class="qb" data-e="${e}">${e}</button>`).join("")}<button class="btn out sm" id="pib">🖼 Ảnh</button></div><div class="eg">${EM.map(e=>`<button data-i="${e}">${e}</button>`).join("")}</div>`;
+function closePanel(){$("#pp").hidden=true;$("#plus").classList.remove("on")}
+$("#plus").onclick=()=>{$("#pp").hidden=!$("#pp").hidden;$("#plus").classList.toggle("on",!$("#pp").hidden)};
+$("#pp").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.e){send(b.dataset.e);closePanel()}
+  else if(b.dataset.i){$("#mi").value+=b.dataset.i;$("#mi").focus();upd()}
+  else if(b.id==="pib")$("#fi").click()};
+
+/* ===== GỬI ẢNH: chọn file / dán / kéo thả ===== */
+const pickImg=f=>new Promise(res=>{const fr=new FileReader();fr.onerror=()=>res("");fr.onload=()=>{const im=new Image();im.onerror=()=>res("");im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=im.width*k;cv.height=im.height*k;cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL("image/jpeg",.72))};im.src=fr.result};fr.readAsDataURL(f)});
+async function addImg(f){if(!f||!f.type.startsWith("image/")||!cur)return;const d=await pickImg(f);
+  if(!d)return alert("Không đọc được ảnh này.");if(d.length>950000)return alert("Ảnh quá lớn, hãy chọn ảnh nhỏ hơn.");
+  pend=d;$("#pimg").src=d;$("#prev").hidden=false;closePanel();upd()}
+function clearPend(){pend="";$("#prev").hidden=true;$("#fi").value=""}
+$("#pdel").onclick=()=>{clearPend();upd()};
+$("#fi").onchange=e=>addImg(e.target.files[0]);
+document.addEventListener("paste",e=>{if(!cur)return;for(const it of e.clipboardData.items){if(it.type.startsWith("image/")){e.preventDefault();addImg(it.getAsFile());return}}});
+$("#conv").ondragover=e=>e.preventDefault();
+$("#conv").ondrop=e=>{e.preventDefault();addImg([...e.dataTransfer.files].find(f=>f.type.startsWith("image/")))};
+</script>
+</body>
+</html>
