@@ -1116,7 +1116,7 @@ setMode('login');renderChips();
     ctx.save();ctx.translate(MX+17,my-15);
     var air=my<G-1,bob=(!air&&st==='play')?Math.sin(gx*.5)*2:0;
     ctx.rotate(air?Math.max(-.3,Math.min(.4,vy*.03)):0);ctx.scale(-1,1);
-    ctx.font='32px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(st==='over'?'😵':'🐭',0,bob);ctx.restore();
+    ctx.font='48px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=1;ctx.shadowColor='#000';ctx.shadowBlur=10;ctx.fillText(st==='over'?'😵':'🐭',0,bob-6);ctx.fillText(st==='over'?'😵':'🐭',0,bob-6);ctx.restore();
     var pc=SEA[season].p;
     if(pc){ctx.font='14px serif';ctx.textAlign='center';ctx.textBaseline='middle';parts.forEach(function(p){ctx.fillText(pc,p.x,p.y);});}
     if(rainA>.02){ctx.strokeStyle='rgba(180,210,255,'+(rainA*.7)+')';ctx.lineWidth=1.5;ctx.beginPath();drops.forEach(function(d){ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-2,d.y+d.l);});ctx.stroke();}
