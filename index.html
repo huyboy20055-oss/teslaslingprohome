@@ -714,6 +714,53 @@ function renderAll(){renderLB();renderP2();renderP3();renderPosts()}
 setMode('login');renderChips();
 (async()=>{const s=localStorage.getItem(LS.s);if(!s||!db)return;
  try{const u=await T(db.ref('users/'+s).once('value'),8000);if(u.exists())await enter(s)}catch(e){}})();
+</script> <script>
+(function(){
+  var PA = {}, started = false;
+  function card(){
+    if (document.getElementById('pl')) return;
+    var lb = document.getElementById('lb'); if (!lb) return;
+    var first = lb.closest('.card');
+    var c = document.createElement('div');
+    c.className = 'glass card tall';
+    c.innerHTML = '<div class="hd"><h2>🧀 Bảng xếp hạng điểm phô mai</h2><small id="plCount"></small></div><div class="col" id="pl"></div>';
+    first.parentNode.insertBefore(c, first.nextSibling);
+  }
+  function render(){
+    var box = document.getElementById('pl');
+    if (!box || typeof me === 'undefined' || !me) return;
+    var ids = Object.keys(U);
+    ids.sort(function(a,b){
+      return (PA[b]||0) - (PA[a]||0) || nameOf(a).localeCompare(nameOf(b));
+    });
+    document.getElementById('plCount').textContent = ids.length + ' tài khoản';
+    var sig = ids.map(function(u){
+      return u + (PA[u]||0) + dn(u) + ((U[u].avatar||'').length) + (online(u)?1:0);
+    }).join('|');
+    if (sig === box.dataset.sig) return;
+    box.dataset.sig = sig;
+    box.innerHTML = '';
+    ids.forEach(function(u,i){
+      var r = document.createElement('div'); r.className = 'row';
+      var rk = document.createElement('div'); rk.className = 'rk';
+      rk.textContent = (i === 0 && (PA[u]||0) > 0) ? '👑' : '#' + (i+1);
+      var m = document.createElement('div'); m.className = 'meta';
+      m.innerHTML = '<div class="nm">' + esc(dn(u)) + (u === me ? ' · bạn' : '') + '</div><div class="sb">' + (online(u) ? 'Đang online' : 'Ngoại tuyến') + '</div>';
+      var d = document.createElement('div'); d.className = 'dur';
+      d.textContent = '🧀 ' + (PA[u]||0);
+      r.append(rk, av(u), m, d);
+      box.appendChild(r);
+    });
+  }
+  setInterval(function(){
+    card();
+    if (!started && typeof me !== 'undefined' && me && typeof db !== 'undefined' && db){
+      started = true;
+      db.ref('points').on('value', function(s){ PA = s.val() || {}; render(); });
+    }
+    render();
+  }, 1500);
+})();
 </script>
 </body>
 </html>
