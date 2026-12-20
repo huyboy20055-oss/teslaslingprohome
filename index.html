@@ -1852,6 +1852,166 @@ window.addEventListener('resize',function(){if(chVisible()&&cur)renderGame()});
 setInterval(function(){start();if(chVisible()&&!cur)renderLobby()},1500);
 backList();
 })();
+</script> <style>
+.bgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px}
+.bcell{position:relative;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--p2);font-size:23px;line-height:1;cursor:pointer;color:#fff;padding:0}
+.bcell.sel{border-color:#fff;background:var(--p3);box-shadow:0 0 10px rgba(255,255,255,.3)}
+.bcell.own{opacity:.35}
+.bcell .bq{position:absolute;right:2px;top:1px;font-size:10px;font-style:normal;color:#4ade80;font-weight:800}
+.binfo{margin:8px 0 2px;min-height:58px}
+.binfo .e{font-size:30px}
+.binfo .meta{flex:1;min-width:0}
+.bbtns{display:flex;gap:6px;flex-wrap:wrap}
+.gxbox{padding:9px;border:1px solid var(--line);border-radius:12px;background:var(--p2);margin:6px 0}
+.gxbox .two{margin-top:6px}
+</style>
+<script>
+(function(){
+if(!document.getElementById('shop')||!document.getElementById('setBtn'))return;
+var $=function(i){return document.getElementById(i)};
+var MAXINV=100,RATE=20000,started=false;
+
+function L(s){return s.split(/\s+/).filter(Boolean)}
+var FACE=L('😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😗 ☺️ 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🤫 🤔 🤐 🤨 😐 😑 😶 😏 😒 🙄 😬 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊');
+var ANI=L('🐶 🐱 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🪱 🐛 🦋 🐌 🐞 🐜 🪰 🪲 🦗 🕷️ 🦂 🐢 🐍 🦎 🦖 🦕 🐙 🦑 🦐 🦞 🦀 🐡 🐠 🐟 🐬 🐳 🐋 🦈 🐊 🐅 🐆 🦓 🦍 🦧 🐘 🦛 🦏 🐪 🐫 🦒 🦘 🐃 🐂 🐄 🐎 🐖 🐏 🐑 🦙 🐐 🦌 🐕 🐩 🐈 🐓 🦃 🦚 🦜 🦢 🦩 🕊️ 🐇 🦝 🦨 🦡 🦫 🦦 🦥 🐁 🐀 🐿️ 🦔');
+var NAT=L('🌵 🎄 🌲 🌳 🌴 🪵 🌱 🌿 ☘️ 🍀 🎍 🪴 🎋 🍃 🍂 🍁 🍄 🐚 🪨 🌾 💐 🌷 🌹 🥀 🌺 🌸 🌼 🌻 🌞 🌝 🌛 🌜 🌚 🌕 🌖 🌗 🌘 🌑 🌒 🌓 🌔 🌙 🌎 🌍 🌏 🪐 💫 ⭐ 🌟 ✨ ⚡ ☄️ 💥 🔥 🌪️ 🌈 ☀️ 🌤️ ⛅ 🌥️ ☁️ 🌦️ 🌧️ ⛈️ 🌩️ 🌨️ ❄️ ☃️ ⛄ 🌬️ 💨 💧 💦 ☔ ☂️ 🌊 🌫️');
+var OBJ=L('📦 🏷️ 🪧 📪 📫 📬 📭 📮 📯 📜 📃 📄 📑 🧾 📊 📈 📉 🗒️ 🗓️ 📆 📅 🗑️ 📇 🗃️ 🗳️ 🗄️ 📋 📁 📂 🗂️ 🗞️ 📰 📓 📔 📒 📕 📗 📘 📙 📚 📖 🔖 🧷 🔗 📎 🖇️ 📐 📏 🧮 📌 📍 ✂️ 🖊️ 🖋️ ✒️ 🖌️ 🖍️ 📝 ✏️ 🔍 🔎 🔏 🔐 🔒 🔓');
+var SYM=L('❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ☮️ ✝️ ☪️ 🕉️ ☸️ ✡️ 🔯 🕎 ☯️ ☦️ 🛐 ⛎ ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ 🆔 ⚛️ 🉑 ☢️ ☣️ 📴 📳 🈶 🈚 🈸 🈺 🈷️ ✴️ 🆚 💮 🉐 ㊙️ ㊗️ 🈴 🈵 🈹 🈲 🅰️ 🅱️ 🆎 🆑 🅾️ 🆘 ❌ ⭕ 🛑 ⛔ 📛 🚫 💯 💢 ♨️ 🚷 🚯 🚳 🚱 🔞 📵 🚭 ❗ ❕ ❓ ❔ ‼️ ⁉️ 🔅 🔆 〽️ ⚠️ 🚸 🔱 ⚜️ 🔰 ♻️ ✅ 🈯 💹 ❇️ ✳️ ❎ 🌐 💠 Ⓜ️ 🌀 💤 🏧 🚾 ♿ 🅿️ 🛗 🈳 🈂️ 🛂 🛃 🛄 🛅 🚹 🚺 🚼 ⚧️ 🚻 🚮 🎦 📶 🈁 🔣 ℹ️ 🔤 🔡 🔠 🆖 🆗 🆙 🆒 🆕 🆓 0️⃣ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ 🔟 🔢 #️⃣ *️⃣ ⏏️ ▶️ ⏸️ ⏯️ ⏹️ ⏺️ ⏭️ ⏮️ ⏩ ⏪ ⏫ ⏬ ◀️ 🔼 🔽 ➡️ ⬅️ ⬆️ ⬇️ ↗️ ↘️ ↙️ ↖️ ↕️ ↔️ ↪️ ↩️ ⤴️ ⤵️ 🔀 🔁 🔂 🔄 🔃 🎵 🎶 ➕ ➖ ➗ ✖️ 🟰 ♾️ 💲 💱 ™️ ©️ ®️ 〰️ ➰ ➿ 🔚 🔙 🔛 🔝 🔜 ✔️ ☑️ 🔘 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟤 🔺 🔻 🔸 🔹 🔶 🔷 🔳 🔲 ▪️ ▫️ ◾ ◽ ◼️ ◻️ 🟥 🟧 🟨 🟩 🟦 🟪 ⬛ ⬜ 🟫 🔈 🔇 🔉 🔊 🔔 🔕 📣 📢 👁️‍🗨️ 💬 💭 🗯️ ♠️ ♣️ ♥️ ♦️ 🃏 🎴 🀄 🕐 🕑 🕒 🕓 🕔 🕕 🕖 🕗 🕘 🕙 🕚 🕛 🕜 🕝 🕞 🕟 🕠 🕡 🕢 🕣 🕤 🕥 🕦 🕧 🇻🇳 🇯🇵 🇰🇷 🇨🇳 🇺🇸 🇬🇧 🇫🇷 🇩🇪 🇹🇭 🇸🇬 🇦🇺 🇨🇦 🇷🇺 🇮🇹 🇪🇸 🇧🇷 🇮🇳 🏁 🚩 🎌 🏴 🏳️ 🏳️‍🌈 🏳️‍⚧️ 🏴‍☠️');
+/* cur: 'c' = phô mai, 'g' = kim cương */
+var CATS=[
+ {n:'😀 Mặt',l:'Khuôn mặt',p:1000,cur:'c',s:FACE},
+ {n:'🐶 Động vật',l:'Động vật',p:500,cur:'g',s:ANI},
+ {n:'🌿 Thiên nhiên',l:'Thiên nhiên',p:500,cur:'g',s:NAT},
+ {n:'📦 Đồ vật',l:'Đồ vật',p:500,cur:'g',s:OBJ},
+ {n:'🚩 Ký hiệu',l:'Ký hiệu & cờ',p:500,cur:'g',s:SYM}];
+var ALL={};
+function idOf(e){return Array.from(e).map(function(c){return c.codePointAt(0).toString(16)}).join('-')}
+CATS.forEach(function(c){c.items=[];c.s.forEach(function(e){var id=idOf(e);if(ALL[id])return;var it={id:id,e:e,p:c.p,cur:c.cur,l:c.l};ALL[id]=it;c.items.push(it)})});
+function pf(n){return n>=1000?(n/1000)+'k':String(n)}
+function price(p,cur){return cur==='g'?p.toLocaleString('en-US')+' 💎':pf(p)+' 🧀'}
+function num(n){return (n||0).toLocaleString('en-US')}
+
+var INV={},EQ='',GEM=0,tab=0,selS=null,selB=null;
+try{EQ=localStorage.getItem('cc_icon')||''}catch(e){}
+function cnt(){return Object.keys(INV).filter(function(k){return ALL[k]}).length}
+/* giá trị lưu: số dương = mua bằng phô mai, số âm = mua bằng kim cương */
+function paid(it){var v=INV[it.id];return typeof v==='number'&&v!==0?v:(it.cur==='g'?-it.p:it.p)}
+function refund(it){var v=paid(it);return v<0?{cur:'g',n:Math.floor(-v*0.1)}:{cur:'c',n:Math.floor(v*0.1)}}
+
+var ft=CanvasRenderingContext2D.prototype.fillText;
+CanvasRenderingContext2D.prototype.fillText=function(t){
+ if(EQ&&t==='🐭'){var id=this.canvas&&this.canvas.id;
+  if(id==='gc'||id==='sn'||id==='dn'){var a=Array.prototype.slice.call(arguments);a[0]=EQ;return ft.apply(this,a)}}
+ return ft.apply(this,arguments)};
+
+var shM=document.createElement('div');shM.className='modal';shM.id='shM';
+shM.innerHTML='<div class="glass mc"><div class="hd"><h2>🛍️ Cửa hàng icon</h2><button class="btn btn-d sm" id="shX">✕</button></div>'+
+ '<div class="stat" id="shPts"></div>'+
+ '<div class="gxbox"><div class="sb" style="white-space:normal">💎 Đổi kim cương: '+num(RATE)+' 🧀 = 1 💎</div><div class="two"><input class="input" id="gxN" type="number" min="1" value="1" inputmode="numeric"><button class="btn btn-w" id="gxGo">Đổi</button></div></div>'+
+ '<div class="fls" id="shTabs"></div><div class="gift binfo" id="shInfo"></div><div class="bgrid" id="shGrid"></div></div>';
+var bgM=document.createElement('div');bgM.className='modal';bgM.id='bgM';
+bgM.innerHTML='<div class="glass mc"><div class="hd"><h2>🎒 Balo</h2><div style="display:flex;gap:6px"><button class="btn btn-d sm" id="bgShop">🛍️ Cửa hàng</button><button class="btn btn-d sm" id="bgX">✕</button></div></div>'+
+ '<div class="stat" id="bgTop"></div><div class="gift binfo" id="bgInfo"></div><div class="bgrid" id="bgGrid"></div></div>';
+document.body.appendChild(shM);document.body.appendChild(bgM);
+
+var bag=document.createElement('button');bag.className='btn btn-d sm';bag.id='bagBtn';bag.textContent='🎒';bag.title='Balo';
+$('setBtn').parentNode.insertBefore(bag,$('setBtn'));
+
+var host=$('shop').closest('.inner'),card=document.createElement('div');card.className='glass card';
+card.innerHTML='<div class="hd"><h2>🛍️ Cửa hàng icon</h2><small id="cgem">💎 0</small></div>'+
+ '<div class="stat">Mặt 1k 🧀 · Động vật, Thiên nhiên, Đồ vật, Ký hiệu 500 💎 · '+num(RATE)+' 🧀 = 1 💎</div>'+
+ '<div class="two"><button class="btn btn-w" style="flex:1" id="shOpen">🛍️ Mở cửa hàng</button><button class="btn btn-d" style="flex:1" id="bgOpen">🎒 Mở balo</button></div>';
+host.appendChild(card);
+
+function openShop(){bgM.classList.remove('open');renderShop();shM.classList.add('open')}
+function openBag(){shM.classList.remove('open');renderBag();bgM.classList.add('open')}
+$('shOpen').onclick=openShop;$('bgOpen').onclick=openBag;bag.onclick=openBag;$('bgShop').onclick=openShop;
+$('shX').onclick=function(){shM.classList.remove('open')};
+$('bgX').onclick=function(){bgM.classList.remove('open')};
+shM.onclick=function(e){if(e.target===shM)shM.classList.remove('open')};
+bgM.onclick=function(e){if(e.target===bgM)bgM.classList.remove('open')};
+
+function mkBtn(t,cls,fn,dis){var b=document.createElement('button');b.className='btn sm '+cls;b.textContent=t;b.onclick=fn;if(dis)b.disabled=true;return b}
+function gemUI(){$('cgem').textContent='💎 '+num(GEM)}
+
+function renderShop(){
+ var c=CATS[tab],tb=$('shTabs');gemUI();
+ $('shPts').textContent='🧀 '+num(PT)+' · 💎 '+num(GEM)+' · Balo: '+cnt()+'/'+MAXINV;
+ tb.innerHTML='';
+ CATS.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.className='fl'+(i===tab?' on':'');b.textContent=x.n+' · '+price(x.p,x.cur);
+  b.onclick=function(){tab=i;selS=null;renderShop()};tb.appendChild(b)});
+ var info=$('shInfo'),it=selS&&ALL[selS];info.innerHTML='';
+ if(!it){info.innerHTML='<div class="meta"><div class="sb">Chạm vào một icon để xem giá và mua. Mỗi icon chỉ mua 1 lần.</div></div>'}
+ else{
+  info.innerHTML='<div class="e">'+it.e+'</div><div class="meta"><div class="nm">'+it.l+'</div><div class="sb">Giá '+price(it.p,it.cur)+(INV[it.id]?' · Đã sở hữu':'')+'</div></div>';
+  info.appendChild(INV[it.id]?mkBtn('Đã có','btn-d',function(){},1):mkBtn('Mua','btn-w',function(){buy(it)},0))}
+ var g=$('shGrid');g.innerHTML='';
+ c.items.forEach(function(x){var b=document.createElement('button');b.type='button';
+  b.className='bcell'+(x.id===selS?' sel':'')+(INV[x.id]?' own':'');b.textContent=x.e;
+  if(INV[x.id]){var q=document.createElement('i');q.className='bq';q.textContent='✓';b.appendChild(q)}
+  b.onclick=function(){selS=x.id;renderShop()};g.appendChild(b)})}
+
+function renderBag(){
+ gemUI();
+ var ids=Object.keys(INV).filter(function(k){return ALL[k]});
+ $('bgTop').innerHTML='Balo: <b>'+ids.length+'/'+MAXINV+'</b> · Đang trang bị: <b style="font-size:16px">'+(EQ||'🐭 (mặc định)')+'</b> · 🧀 '+num(PT)+' · 💎 '+num(GEM);
+ var info=$('bgInfo'),it=selB&&INV[selB]&&ALL[selB];info.innerHTML='';
+ if(!it){selB=null;info.innerHTML='<div class="meta"><div class="sb">'+(ids.length?'Chạm vào một icon để trang bị, tháo hoặc bán (nhận lại 10% giá mua, cùng loại tiền đã mua).':'Balo trống. Vào cửa hàng để mua icon nhé.')+'</div></div>'}
+ else{
+  var rf=refund(it),on=EQ===it.e;
+  info.innerHTML='<div class="e">'+it.e+'</div><div class="meta"><div class="nm">'+it.l+'</div><div class="sb">Bán nhận +'+num(rf.n)+(rf.cur==='g'?' 💎':' 🧀')+'</div></div>';
+  var w=document.createElement('div');w.className='bbtns';
+  w.appendChild(on?mkBtn('Tháo trang bị','btn-d',function(){equip('')}):mkBtn('Trang bị','btn-w',function(){equip(it.e)}));
+  w.appendChild(mkBtn('Bán','btn-d',function(){sell(it)}));
+  info.appendChild(w)}
+ var g=$('bgGrid');g.innerHTML='';
+ ids.forEach(function(id){var x=ALL[id],b=document.createElement('button');b.type='button';
+  b.className='bcell'+(id===selB?' sel':'');b.textContent=x.e;
+  if(EQ===x.e){var q=document.createElement('i');q.className='bq';q.textContent='✓';b.appendChild(q)}
+  b.onclick=function(){selB=id;renderBag()};g.appendChild(b)})}
+
+/* ---------- ĐỔI KIM CƯƠNG ---------- */
+$('gxGo').onclick=function(){
+ if(!me||!db)return;
+ var n=Math.floor(+$('gxN').value);
+ if(!(n>=1)||n>99999)return toast('Nhập số kim cương từ 1 đến 99999');
+ var cost=n*RATE,ok=false;
+ db.ref('points/'+me).transaction(function(c){c=c||0;if(c<cost)return;ok=true;return c-cost},function(err,done){
+  if(err||!done||!ok)return toast('Không đủ phô mai. Cần '+num(cost)+' 🧀');
+  db.ref('gems/'+me).transaction(function(g){return (g||0)+n}).then(function(){toast('Đã đổi '+n+' 💎')})})};
+
+/* ---------- MUA / TRANG BỊ / BÁN ---------- */
+function buy(it){
+ if(!me||!db)return;
+ if(INV[it.id])return toast('Bạn đã có icon này');
+ if(cnt()>=MAXINV)return toast('Balo đã đầy (100/100). Hãy bán bớt icon.');
+ var ok=false,ref=db.ref((it.cur==='g'?'gems/':'points/')+me);
+ ref.transaction(function(c){c=c||0;if(c<it.p)return;ok=true;return c-it.p},function(err,done){
+  if(err||!done||!ok)return toast(it.cur==='g'?'Không đủ kim cương 💎':'Không đủ phô mai 🧀');
+  db.ref('inv/'+me+'/'+it.id).set(it.cur==='g'?-it.p:it.p).then(function(){toast('Đã mua '+it.e+' · vào balo 🎒')})})}
+function equip(e){
+ if(!me||!db)return;
+ db.ref('equip/'+me).set(e||null).then(function(){toast(e?'Đã trang bị '+e:'Đã tháo trang bị')}).catch(function(x){toast(explain(x))})}
+function sell(it){
+ var rf=refund(it),unit=rf.cur==='g'?' 💎':' 🧀';
+ if(!confirm('Bán '+it.e+' và nhận lại '+rf.n+unit+' (10% giá mua)?'))return;
+ db.ref('inv/'+me+'/'+it.id).transaction(function(c){return c?null:undefined},function(err,done){
+  if(err||!done)return;
+  db.ref((rf.cur==='g'?'gems/':'points/')+me).transaction(function(c){return (c||0)+rf.n});
+  if(EQ===it.e)db.ref('equip/'+me).set(null);
+  selB=null;toast('Đã bán '+it.e+' · +'+rf.n+unit)})}
+
+/* ---------- ĐỒNG BỘ FIREBASE ---------- */
+function redraw(){if(bgM.classList.contains('open'))renderBag();if(shM.classList.contains('open'))renderShop();gemUI()}
+setInterval(function(){
+ if(started||typeof me==='undefined'||!me||typeof db==='undefined'||!db)return;
+ started=true;
+ db.ref('inv/'+me).on('value',function(s){INV=s.val()||{};redraw()});
+ db.ref('gems/'+me).on('value',function(s){GEM=s.val()||0;redraw()});
+ db.ref('equip/'+me).on('value',function(s){EQ=s.val()||'';try{localStorage.setItem('cc_icon',EQ)}catch(e){}redraw()});
+ db.ref('points/'+me).on('value',function(){redraw()})
+},800);
+})();
 </script>
 </body>
 </html>
