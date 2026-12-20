@@ -5,6 +5,28 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script> <script>
+(function(){
+  if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  function mk(txt, fn){
+    var b = document.createElement('button');
+    b.textContent = txt;
+    b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:68px;z-index:200;background:#fff;color:#000;border:0;border-radius:99px;padding:10px 18px;font:700 13px Inter,sans-serif;box-shadow:0 0 18px rgba(255,255,255,.4)';
+    b.onclick = function(){ fn(b); };
+    document.body.appendChild(b);
+  }
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    mk('📲 Cài app ChuộtChat', function(b){
+      e.prompt();
+      e.userChoice.then(function(){ b.remove(); });
+    });
+  });
+  if (ios) window.addEventListener('load', function(){
+    mk('📲 Cài app: bấm Chia sẻ → Thêm vào MH chính', function(b){ b.remove(); });
+  });
+})();
 </script>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache">
