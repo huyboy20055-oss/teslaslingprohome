@@ -841,7 +841,7 @@ setMode('login');renderChips();
     x.fillStyle='rgba(255,255,255,.04)';
     for(var i=0;i<N;i++)for(var j=0;j<N;j++) if((i+j)%2===0) x.fillRect(i*C,j*C,C,C);
     x.textAlign='center'; x.textBaseline='middle';
-    if(food.x>=0){ x.font='17px serif'; x.fillText('🧀', food.x*C+C/2, food.y*C+C/2+1); }
+    if(food.x>=0){ x.save(); x.globalAlpha=1; x.fillStyle='#fff'; x.shadowColor='#facc15'; x.shadowBlur=8; x.font='17px serif'; x.fillText('🧀', food.x*C+C/2, food.y*C+C/2+1); x.restore(); }
     for(var k=snake.length-1;k>=1;k--){
       var v=Math.max(110, 245-k*7);
       x.fillStyle='rgb('+v+','+v+','+v+')';
@@ -907,5 +907,76 @@ setMode('login');renderChips();
   if(build()){ reset(); wire(); draw(); }
 })();
 </script>
-</body>
+<script>
+(function(){
+  var gc=document.getElementById('gc'), sn=document.getElementById('sn');
+  if(!gc||!sn) return;
+  var cF=gc.closest('.card'), cS=sn.closest('.card');
+  var games=[
+    {id:'flappy', icon:'🐭', name:'Chuột Bay', desc:'Chạm để bay, vượt cột lấy điểm', card:cF, key:'chuot bay flappy'},
+    {id:'snake',  icon:'🐍', name:'Rắn Chuột Săn Phô Mai', desc:'Ăn 🧀 để dài ra, mỗi 🧀 = 1 điểm', card:cS, key:'ran chuot san pho mai snake'}
+  ];
+  var openId=null;
+
+  function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');}
+
+  // Thẻ danh sách game
+  var list=document.createElement('div');
+  list.className='glass card';
+  list.innerHTML='<div class="hd"><h2>🎮 Trò chơi</h2><small id="gmCount"></small></div>'+
+    '<input class="input" id="gmq" placeholder="🔍 Tìm trò chơi..." style="margin-bottom:9px">'+
+    '<div class="col" id="gmList" style="flex:none"></div>';
+  cF.parentNode.insertBefore(list,cF);
+
+  // Nút quay lại trong mỗi game
+  games.forEach(function(g){
+    var b=document.createElement('button');
+    b.className='btn btn-d sm'; b.textContent='← Danh sách game'; b.style.cssText='align-self:flex-start;margin-bottom:8px';
+    b.onclick=back;
+    g.card.insertBefore(b,g.card.firstChild);
+  });
+
+  function render(){
+    var q=norm(document.getElementById('gmq').value.trim());
+    var box=document.getElementById('gmList'); box.innerHTML='';
+    var L=games.filter(function(g){return !q||norm(g.name).indexOf(q)>-1||g.key.indexOf(q)>-1;});
+    document.getElementById('gmCount').textContent=L.length+' game';
+    if(!L.length){box.innerHTML='<div style="text-align:center;color:var(--mut);font-size:12.5px;padding:18px 0">Không tìm thấy trò chơi nào.</div>';return;}
+    L.forEach(function(g){
+      var r=document.createElement('div'); r.className='row';
+      var w=document.createElement('div'); w.className='avw'; w.style.cssText='width:48px;height:48px';
+      var a=document.createElement('div'); a.className='av'; a.style.fontSize='24px'; a.textContent=g.icon;
+      w.appendChild(a);
+      var m=document.createElement('div'); m.className='meta';
+      m.innerHTML='<div class="nm">'+g.name+'</div><div class="sb">'+g.desc+'</div>';
+      var b=document.createElement('button'); b.className='btn btn-w sm'; b.textContent='Chơi';
+      r.append(w,m,b);
+      r.onclick=function(){show(g.id);};
+      box.appendChild(r);
+    });
+  }
+
+  function show(id){
+    openId=id; list.style.display='none';
+    games.forEach(function(g){g.card.style.display=(g.id===id)?'':'none';});
+    var inner=list.parentNode; if(inner) inner.scrollTop=0;
+  }
+  function back(){
+    openId=null; list.style.display='';
+    games.forEach(function(g){g.card.style.display='none';});
+  }
+
+  // Chặn phím điều khiển khi chưa mở đúng game
+  window.addEventListener('keydown',function(e){
+    if(typeof curPage==='undefined'||curPage!==4) return;
+    var t=document.activeElement&&document.activeElement.tagName;
+    if(t==='INPUT'||t==='TEXTAREA') return;
+    if(e.code==='Space'&&openId!=='flappy') e.stopImmediatePropagation();
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].indexOf(e.key)>-1&&openId!=='snake') e.stopImmediatePropagation();
+  },true);
+
+  document.getElementById('gmq').oninput=render;
+  render(); back();
+})();
+    </script></body>
 </html>
