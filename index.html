@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="vi">
-<head>
+<head> <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#06060a">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
