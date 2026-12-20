@@ -1210,6 +1210,120 @@ setMode('login');renderChips();
   document.getElementById('gmq').oninput=render;
   render(); back();
 })();
-</script>
+</script> <script>
+(function(){
+  var MAXP=99999999999;
+  var TI=[
+    {n:'Đồng',c:'#cd7f32',step:200},
+    {n:'Bạc',c:'#e2e8f0',step:800},
+    {n:'Vàng',c:'#facc15',step:3200},
+    {n:'Thạch anh',c:'#c084fc',step:12800},
+    {n:'Kim cương',c:'#67e8f9',step:51200}
+  ];
+  var RM=['I','II','III','IV'],RK=[],cum=0;
+  TI.forEach(function(t,i){for(var l=0;l<4;l++){RK.push({t:i,min:cum,name:t.n+' '+RM[l]});cum+=t.step;}});
+  function rankOf(n){var r=RK[0];for(var i=0;i<RK.length;i++){if(n>=RK[i].min)r=RK[i];}return r;}
+  function fmtN(n){
+    n=Math.floor(n||0);
+    if(n>=99e9)return '99+';
+    if(n<1000)return ''+n;
+    if(n<1e6){var k=n/1e3;return (k>=100?Math.floor(k):Math.floor(k*10)/10)+'k';}
+    if(n<1e9){var m=n/1e6;return (m>=100?Math.floor(m):Math.floor(m*10)/10)+'M';}
+    var b=n/1e9;return (b>=10?Math.floor(b):Math.floor(b*10)/10)+'B';
+  }
+
+  /* ---- CSS ---- */
+  var css=
+  '.avx{display:flex;flex-direction:column;align-items:center;width:58px;flex-shrink:0}'+
+  '.acnt{display:flex;flex-direction:column;align-items:center;line-height:1.15;margin-top:3px;white-space:nowrap}'+
+  '.acnt b{font-size:8.5px;font-weight:800}.acnt span{font-size:9px;color:var(--mut);font-weight:700}'+
+  '#cav .avx{width:auto}#cav .acnt{display:none}'+
+  '.avw .av.rk0{border:2px solid #cd7f32;box-shadow:0 0 6px rgba(205,127,50,.6)}'+
+  '.avw .av.rk1{border:2px solid #e2e8f0;box-shadow:0 0 7px rgba(226,232,240,.65)}'+
+  '.avw .av.rk2{border:2px solid #facc15;animation:cwGd 2s ease-in-out infinite}'+
+  '.avw .av.rk3{border:2px solid #a855f7;animation:cwVn 1.6s ease-in-out infinite}'+
+  '.avw .av.rk4{border:2px solid #a5f3fc;animation:cwDm 1.3s ease-in-out infinite}'+
+  '@keyframes cwGd{0%,100%{box-shadow:0 0 5px 1px rgba(250,204,21,.6)}50%{box-shadow:0 0 11px 3px rgba(250,204,21,.95)}}'+
+  '@keyframes cwVn{0%,100%{box-shadow:0 0 6px 1px rgba(168,85,247,.85)}50%{box-shadow:0 0 11px 3px rgba(132,204,22,.8)}}'+
+  '@keyframes cwDm{0%,100%{box-shadow:0 0 8px 2px rgba(103,232,249,.9),0 0 14px rgba(255,255,255,.4)}50%{box-shadow:0 0 14px 4px rgba(255,255,255,.95),0 0 20px rgba(103,232,249,.8)}}'+
+  '.fxl{position:absolute;inset:0;pointer-events:none}'+
+  '.spk{position:absolute;font-size:9px;line-height:1;opacity:0;text-shadow:0 0 4px currentColor;animation:cwTw 1.8s ease-in-out infinite}'+
+  '@keyframes cwTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.3) rotate(90deg)}}'+
+  '.dr{position:absolute;bottom:4%;width:4px;height:6px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:#a3e635;box-shadow:0 0 4px #84cc16;opacity:0;animation:cwDr 1.7s ease-in infinite}'+
+  '.dr:nth-child(2){background:#c084fc;box-shadow:0 0 4px #a855f7}'+
+  '@keyframes cwDr{0%{opacity:0;transform:translateY(-2px)}25%{opacity:1}100%{opacity:0;transform:translateY(14px)}}'+
+  '.orb{position:absolute;inset:-6px;animation:cwSp 2.4s linear infinite}'+
+  '@keyframes cwSp{to{transform:rotate(360deg)}}'+
+  '.bolt{position:absolute;font-size:10px;line-height:1;transform:translate(-50%,-50%);filter:drop-shadow(0 0 3px #38bdf8);animation:cwFl .45s steps(2) infinite alternate}'+
+  '@keyframes cwFl{from{opacity:1}to{opacity:.35}}';
+  var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+
+  /* ---- Dữ liệu ---- */
+  var E={},PTA={},started=false,synced=false;
+  function rv(u){return Math.min(MAXP,Math.max(E[u]||0,PTA[u]||0));}
+
+  /* ---- Hiệu ứng ---- */
+  function addFx(w,t){
+    var h='';
+    function sp(list,ch,col){list.forEach(function(p,i){h+='<i class="spk" style="left:'+p[0]+'%;top:'+p[1]+'%;color:'+col+';animation-delay:'+(i*.3)+'s">'+ch+'</i>';});}
+    if(t===2)sp([[-8,5],[92,12],[2,90],[85,88]],'✦','#fde047');
+    if(t===3)h+='<i class="dr" style="left:24%;animation-delay:0s"></i><i class="dr" style="left:50%;animation-delay:.6s"></i><i class="dr" style="left:74%;animation-delay:1.1s"></i>';
+    if(t===4){
+      sp([[-10,0],[95,5],[-6,50],[98,55],[8,95],[82,92],[45,-12]],'✦','#fff');
+      h+='<div class="orb"><i class="bolt" style="left:50%;top:0">⚡</i><i class="bolt" style="left:93%;top:75%">⚡</i><i class="bolt" style="left:7%;top:75%">⚡</i></div>';
+    }
+    if(h){var f=document.createElement('div');f.className='fxl';f.innerHTML=h;w.appendChild(f);}
+  }
+
+  /* ---- Ghi đè hàm av: thêm viền, hiệu ứng, danh hiệu, số phô mai ---- */
+  var _oav=window.av;
+  window.av=function(u,cls){
+    var base=_oav(u,cls),v=u?rv(u):0,rk=rankOf(v),t=TI[rk.t];
+    var a=base.querySelector('.av');if(a)a.classList.add('rk'+rk.t);
+    addFx(base,rk.t);
+    var x=document.createElement('div');x.className='avx';x.appendChild(base);
+    var l=document.createElement('div');l.className='acnt';
+    l.innerHTML='<b style="color:'+t.c+'">'+rk.name+'</b><span>🧀 '+fmtN(v)+'</span>';
+    x.appendChild(l);return x;
+  };
+
+  /* ---- Ghi đè addPoints: cộng điểm + tổng đã kiếm, chặn tối đa ---- */
+  window.addPoints=function(n){
+    if(!(n>0)||typeof me==='undefined'||!me||typeof db==='undefined'||!db)return;
+    db.ref('points/'+me).transaction(function(c){return Math.min(MAXP,(c||0)+n);});
+    db.ref('earned/'+me).transaction(function(c){return Math.min(MAXP,(c||0)+n);});
+  };
+
+  /* ---- Làm mới giao diện khi cấp thay đổi ---- */
+  var tm=null,lastSig='';
+  function sched(){
+    clearTimeout(tm);
+    tm=setTimeout(function(){
+      var s=Object.keys(U).map(function(u){return u+rv(u);}).join('|');
+      if(s===lastSig)return;lastSig=s;
+      ['lb','pl'].forEach(function(id){var e=document.getElementById(id);if(e)e.dataset.sig='';});
+      try{renderAll();}catch(e){}
+    },1200);
+  }
+
+  setInterval(function(){
+    if(!started&&typeof me!=='undefined'&&me&&typeof db!=='undefined'&&db){
+      started=true;
+      db.ref('earned').on('value',function(s){E=s.val()||{};sched();});
+      db.ref('points').on('value',function(s){
+        PTA=s.val()||{};
+        if(!synced){synced=true;var mp=PTA[me]||0;
+          db.ref('earned/'+me).transaction(function(c){return Math.max(c||0,mp);});}
+        sched();
+      });
+    }
+    if(!started)return;
+    var p=document.getElementById('pts');if(p)p.textContent=fmtN(PTA[me]||0);
+    document.querySelectorAll('#pl .dur').forEach(function(d){
+      var m=d.textContent.match(/^🧀 (\d+)$/);if(m)d.textContent='🧀 '+fmtN(+m[1]);
+    });
+  },1000);
+})();
+         </script>
 </body>
 </html>
