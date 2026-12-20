@@ -1015,14 +1015,14 @@ setMode('login');renderChips();
   reset();
   function spawn(){
     var l=obs.length?obs[obs.length-1]:null,edge=l?l.x+l.w:0;
-    if(edge>W-gapNext)return;
+    if(l&&edge>W+30-gapNext)return;
     var x=W+30,r=Math.random();
-    if(score>=nextChest){obs.push({t:'chest',x:x,w:46,h:32,open:false});nextChest+=1000;gapNext=spd*40+220;return;}
+    if(score>=nextChest){obs.push({t:'chest',x:x,w:46,h:32,open:false});nextChest+=1000;gapNext=spd*34+220;return;}
     var pitP=score<100?.18:.32;
     if(r<pitP){obs.push({t:'pit',x:x,w:60+Math.random()*50,h:0});}
     else if(r<pitP+.15){var n=2+Math.floor(Math.random()*2),cx=x;for(var i=0;i<n;i++){var w=24+Math.random()*10;obs.push({t:'trap',x:cx,w:w,h:w*.75});cx+=w+6;}}
     else{var S=[[26,20],[40,30],[54,42],[48,56]],s=S[Math.floor(Math.random()*S.length)];obs.push({t:'trap',x:x,w:s[0],h:s[1]});}
-    gapNext=spd*40+130+Math.random()*170;
+    gapNext=spd*34+120+Math.random()*150;
   }
   function die(){
     st='over';overAt=Date.now();
