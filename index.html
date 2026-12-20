@@ -2163,7 +2163,87 @@ window.postEl=function(p,del){
  if(p&&p.id)build(el,p,del);
  return el};
 })();
-     </script>
+     </script> <style>
+.nav{grid-template-columns:repeat(6,1fr)}
+.nav button{font-size:10px;padding:0 2px;white-space:nowrap}
+.nav .dt{right:6px;top:6px}
+#introNav,#introDot{order:-1}
+.ivw{position:relative;width:100%;max-width:320px;margin:4px auto 12px;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 0 40px rgba(255,255,255,.1)}
+.ivw video{width:100%;display:block;aspect-ratio:3/4;object-fit:cover;background:#000}
+.ivs{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px)}
+.itl{text-align:center;font-size:22px;font-weight:800;margin-bottom:4px}
+.isb{text-align:center;font-size:12.5px;color:var(--mut);margin-bottom:12px;line-height:1.5}
+.ihint{text-align:center;font-size:11.5px;color:var(--mut);margin-top:10px}
+</style>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var pager=$('pager');
+if(!pager||typeof goPage==='undefined'||typeof sync==='undefined')return;
+
+/* ---- Trang intro (đứng đầu) ---- */
+var F=[
+ ['💬','Nhắn tin & nhóm','Kết bạn, gửi ảnh, thả cảm xúc, trả lời tin nhắn'],
+ ['📰','Bài đăng','Chia sẻ cảm xúc, hình ảnh và bình luận'],
+ ['🎮','Game săn phô mai','Chuột Bay, Rắn, Chuột Chạy, Cờ Vua online'],
+ ['🛍️','Cửa hàng icon','Đổi 🧀 lấy 💎 và trang bị icon yêu thích'],
+ ['⭐','Bảng xếp hạng','Thi đua thời gian online và điểm phô mai']];
+var fh=F.map(function(f){return '<div class="gift"><div class="e">'+f[0]+'</div><div class="meta"><div class="nm">'+f[1]+'</div><div class="sb" style="white-space:normal">'+f[2]+'</div></div></div>'}).join('');
+var pg=document.createElement('section');pg.className='page';pg.id='introPg';
+pg.innerHTML='<div class="inner sc">'+
+ '<div class="glass card">'+
+  '<div class="itl">🐭 ChuộtChat</div>'+
+  '<div class="isb">Nhắn tin đen trắng · kết bạn · chơi game · săn phô mai 🧀</div>'+
+  '<div class="ivw"><video id="introV" src="intro.mp4" loop playsinline preload="auto"></video><button type="button" class="ivs" id="introS">🔇 Bật tiếng</button></div>'+
+  '<button type="button" class="btn btn-w" style="width:100%" id="introGo">🚀 Vào ChuộtChat</button>'+
+  '<div class="ihint">Vuốt sang phải hoặc chạm thanh bên dưới để khám phá ➡️</div>'+
+ '</div>'+
+ '<div class="glass card"><h2 style="margin-bottom:9px">✨ Bạn có thể làm gì?</h2>'+fh+'</div>'+
+'</div>';
+pager.insertBefore(pg,pager.firstChild);
+
+var v=$('introV'),sb=$('introS');
+v.muted=true;
+function vid(on){
+ if(on){v.play().catch(function(){})}
+ else{v.pause();v.muted=true;sb.textContent='🔇 Bật tiếng'}}
+sb.onclick=function(e){
+ e.stopPropagation();v.muted=!v.muted;
+ sb.textContent=v.muted?'🔇 Bật tiếng':'🔊 Tắt tiếng';
+ if(v.paused)v.play().catch(function(){})};
+$('introGo').onclick=function(){goPage(0)};
+
+/* ---- Nút trên thanh dưới + chấm tròn (hiện đầu tiên nhờ CSS order) ---- */
+var nb=document.createElement('button');nb.id='introNav';nb.textContent='🎬 Intro';
+nb.onclick=function(){goPage(-1)};
+document.querySelector('.nav').appendChild(nb);
+var dd=document.createElement('i');dd.id='introDot';
+document.querySelector('.dots').appendChild(dd);
+
+/* ---- Trang intro là vị trí 0, các trang cũ giữ nguyên số thứ tự (lùi về sau 1 bước) ---- */
+var _sy=window.sync;
+window.sync=function(p){
+ var i=p-1,intro=(i===-1);
+ _sy(i);
+ dd.classList.toggle('on',intro);
+ nb.classList.toggle('on',intro);
+ if(intro)$('tt').textContent='🎬 Giới thiệu';
+ vid(intro)};
+window.goPage=function(i,instant){
+ var p=$('pager');
+ p.style.scrollBehavior=instant?'auto':'smooth';
+ p.scrollTo({left:(i+1)*p.clientWidth});
+ window.sync(i+1)};
+
+/* ---- Đăng nhập xong thì vào thẳng trang intro ---- */
+var _en=window.enter;
+window.enter=async function(k){await _en(k);goPage(-1,true)};
+
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden)v.pause();
+ else if(typeof curPage!=='undefined'&&curPage===-1)v.play().catch(function(){})});
+})();
+  </script>
 </body>
 </html>
 
