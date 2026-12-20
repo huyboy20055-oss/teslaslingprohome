@@ -270,9 +270,8 @@ const firebaseConfig = {
   messagingSenderId: "823926787983",
   appId: "1:823926787983:web:a774524a6403f58bfe45fa"
 };
-/* Gửi mã về Gmail thật: đăng ký miễn phí tại emailjs.com rồi điền 3 dòng này.
-   Để trống = chế độ thử (mã hiện ngay trên màn hình, KHÔNG bảo mật). */
-const EMAILJS = { service: '', template: '', key: '' };
+/* Gửi mã về Gmail thật qua EmailJS (đã điền sẵn). */
+const EMAILJS = { service: 'service_umd3ggg', template: 'template_64ih71p', key: 'SBh_cpuCtw8Czwp4Q' };
 
 const $=id=>document.getElementById(id);
 const LS={s:'cc3_session',c:'cc3_creds'};
@@ -336,7 +335,7 @@ function setMsg(id,t,err){const e=$(id);e.textContent=t;e.className='msg'+(err?'
 
 /* Cài đặt: thêm Gmail */
 $('gSend').onclick=async()=>{const b=$('gSend');b.disabled=true;setMsg('gMsg','Đang gửi mã...');
- try{const r=await sendCode($('gm').value);setMsg('gMsg',sentText(r))}catch(e){setMsg('gMsg',e.message||String(e),1)}finally{b.disabled=false}};
+ try{const r=await sendCode($('gm').value);setMsg('gMsg',sentText(r))}catch(e){setMsg('gMsg',e.message||e.text||String(e),1)}finally{b.disabled=false}};
 $('gVer').onclick=async()=>{const em=$('gm').value.trim().toLowerCase();
  const bad=checkCode(em,$('gc6').value);if(bad)return setMsg('gMsg',bad,1);
  try{const old=U[me]&&U[me].gmail,up={['users/'+me+'/gmail']:em,['users/'+me+'/gmailOk']:true,['gmails/'+gk(em)+'/'+me]:true};
