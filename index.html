@@ -1410,6 +1410,448 @@ setMode('login');renderChips();
   window.sync=function(i){_sy(i);if(i===1)markRead()};
   document.addEventListener('visibilitychange',function(){if(!document.hidden)markRead()});
 })();
+</script> <style>
+.chbw{position:relative;width:100%;max-width:420px;margin:8px auto}
+.chb{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:10px;overflow:hidden;border:2px solid rgba(255,255,255,.35);box-shadow:0 0 24px rgba(255,255,255,.12);margin:0 auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.chc{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.chc.l{background:#dcdce3}.chc.d{background:#6a6a80}
+.chc.lm{box-shadow:inset 0 0 0 100px rgba(250,204,21,.42)}
+.chc.sl{box-shadow:inset 0 0 0 100px rgba(34,197,94,.6)}
+.chc.ck{box-shadow:inset 0 0 0 100px rgba(239,68,68,.7)}
+.chc.mv::after{content:"";position:absolute;top:36%;left:36%;width:28%;height:28%;border-radius:50%;background:rgba(0,0,0,.32)}
+.chc.cp::after{content:"";position:absolute;top:4%;left:4%;right:4%;bottom:4%;border-radius:50%;border:4px solid rgba(239,68,68,.85)}
+.chc .p{position:relative;z-index:1;line-height:1;font-family:"Segoe UI Symbol","Noto Sans Symbols2","Noto Sans Symbols 2","Apple Symbols","DejaVu Sans",serif}
+.pw{color:#fff;-webkit-text-stroke:.035em #111;text-shadow:0 .03em .05em rgba(0,0,0,.5)}
+.pb{color:#151515;-webkit-text-stroke:.03em #e5e5ea}
+.chc .co{position:absolute;font-size:9px;font-style:normal;font-weight:800;opacity:.75;pointer-events:none;line-height:1}
+.chc.l .co{color:#6a6a80}.chc.d .co{color:#dcdce3}
+.chc .co.r{left:3px;top:2px}.chc .co.f{right:3px;bottom:2px}
+.chbar{display:flex;align-items:center;gap:8px;padding:2px}
+.chbar .meta{flex:1;min-width:0}
+.cap{font-size:15px;letter-spacing:-3px}
+.chst{text-align:center;font-size:13px;font-weight:800;margin:8px 0}
+.chst.me{color:#4ade80}
+.chmv{font-size:12px;color:var(--mut);max-height:66px;overflow-y:auto;line-height:1.7;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--p2);margin-bottom:8px}
+.chmv b{color:#fff}
+.chpro{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;gap:8px;border-radius:10px;z-index:5}
+.chpro button{font-size:34px;width:60px;height:60px;padding:0;color:#111}
+.chov{text-align:center;position:relative;overflow:hidden;padding:24px 18px}
+.chov h2{font-size:24px;margin:8px 0 4px}
+.chcup{display:inline-block;font-size:92px;line-height:1;filter:drop-shadow(0 0 18px #facc15);animation:chCup 1s cubic-bezier(.2,1.4,.4,1) both,chBob 1.6s 1s ease-in-out infinite}
+@keyframes chCup{0%{transform:scale(0) rotate(-25deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes chBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.06)}}
+.chsp{position:absolute;font-size:20px;opacity:0;animation:chSp 1.8s ease-in-out infinite}
+@keyframes chSp{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.2) rotate(40deg)}}
+.chsky{position:relative;height:160px;width:100%}
+.chcloud{position:absolute;left:50%;top:0;font-size:104px;line-height:1;transform:translateX(-50%);filter:grayscale(1) brightness(.45) drop-shadow(0 0 10px rgba(0,0,0,.8));animation:chShk 3s ease-in-out infinite}
+@keyframes chShk{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-46%)}}
+.chbolt{position:absolute;top:70px;font-size:42px;line-height:1;opacity:0;filter:drop-shadow(0 0 10px #fde047);animation:chBolt 1.6s infinite}
+@keyframes chBolt{0%,45%,100%{opacity:0}48%{opacity:1}52%{opacity:.2}56%{opacity:1}62%{opacity:0}}
+.chdr{position:absolute;top:84px;font-size:14px;opacity:0;animation:chRain 1s linear infinite}
+@keyframes chRain{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(70px);opacity:0}}
+.chov.storm::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:#fff;opacity:0;pointer-events:none;animation:chFl 1.6s infinite}
+@keyframes chFl{0%,45%,100%{opacity:0}48%{opacity:.2}52%{opacity:0}56%{opacity:.12}62%{opacity:0}}
+.chpt{display:inline-block;margin:10px 0;font-size:22px;font-weight:800;padding:6px 16px;border-radius:99px;background:#fff;color:#000}
+.chpt.lose{background:#ef4444;color:#fff}
+</style>
+<script>
+(function(){
+if(!document.getElementById('gc')||!document.getElementById('sn')||!document.getElementById('dn'))return;
+var $=function(i){return document.getElementById(i)};
+
+/* ================= ENGINE CỜ VUA ================= */
+var START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+var VS='\uFE0E',GL={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'},VAL={P:1,N:3,B:3,R:5,Q:9,K:0};
+var ND=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+var KD=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+var BD=[[-1,-1],[-1,1],[1,-1],[1,1]],RD=[[-1,0],[1,0],[0,-1],[0,1]];
+function col(v){return v===v.toUpperCase()?'w':'b'}
+function sqOf(s){return (8-(+s[1]))*8+(s.charCodeAt(0)-97)}
+function nameOf(i){return String.fromCharCode(97+(i&7))+(8-(i>>3))}
+function parse(fen){var p=fen.split(' '),b=[],i,k,ch,rows=p[0].split('/');
+ rows.forEach(function(row){for(i=0;i<row.length;i++){ch=row[i];if(/\d/.test(ch)){for(k=0;k<+ch;k++)b.push('')}else b.push(ch)}});
+ return {b:b,t:p[1],c:p[2]==='-'?'':p[2],e:p[3]==='-'?-1:sqOf(p[3]),h:+p[4],n:+p[5]}}
+function fenOf(s){var out=[],r,f,run,v,row;
+ for(r=0;r<8;r++){run=0;row='';for(f=0;f<8;f++){v=s.b[r*8+f];if(!v)run++;else{if(run){row+=run;run=0}row+=v}}if(run)row+=run;out.push(row)}
+ return out.join('/')+' '+s.t+' '+(s.c||'-')+' '+(s.e<0?'-':nameOf(s.e))+' '+s.h+' '+s.n}
+function attacked(b,sq,by){
+ var r=sq>>3,f=sq&7,i,rr,ff,v,x,pr=by==='w'?r+1:r-1,P=by==='w'?'P':'p';
+ if(pr>=0&&pr<8){if(f>0&&b[pr*8+f-1]===P)return true;if(f<7&&b[pr*8+f+1]===P)return true}
+ var N=by==='w'?'N':'n',K=by==='w'?'K':'k',B=by==='w'?'B':'b',R=by==='w'?'R':'r',Q=by==='w'?'Q':'q';
+ for(i=0;i<8;i++){
+  rr=r+ND[i][0];ff=f+ND[i][1];if(rr>=0&&rr<8&&ff>=0&&ff<8&&b[rr*8+ff]===N)return true;
+  rr=r+KD[i][0];ff=f+KD[i][1];if(rr>=0&&rr<8&&ff>=0&&ff<8&&b[rr*8+ff]===K)return true}
+ for(i=0;i<4;i++){
+  x=BD[i];rr=r+x[0];ff=f+x[1];
+  while(rr>=0&&rr<8&&ff>=0&&ff<8){v=b[rr*8+ff];if(v){if(v===B||v===Q)return true;break}rr+=x[0];ff+=x[1]}
+  x=RD[i];rr=r+x[0];ff=f+x[1];
+  while(rr>=0&&rr<8&&ff>=0&&ff<8){v=b[rr*8+ff];if(v){if(v===R||v===Q)return true;break}rr+=x[0];ff+=x[1]}}
+ return false}
+function gen(s){
+ var res=[],b=s.b,t=s.t,en=t==='w'?'b':'w',sq,v,u,r,f,d,rr,ff,to,tv;
+ function add(fr,to,pc,x){var m={f:fr,t:to,pc:pc};if(x)for(var q in x)m[q]=x[q];res.push(m)}
+ function pm(fr,to,cap,v,isP){if(isP){['q','r','b','n'].forEach(function(p){add(fr,to,v,{cap:cap,pr:p})})}else add(fr,to,v,cap?{cap:1}:null)}
+ for(sq=0;sq<64;sq++){
+  v=b[sq];if(!v||col(v)!==t)continue;u=v.toUpperCase();r=sq>>3;f=sq&7;
+  if(u==='P'){
+   var dir=t==='w'?-1:1,st=t==='w'?6:1,lastR=t==='w'?0:7,r1=r+dir;
+   if(r1<0||r1>7)continue;
+   to=r1*8+f;
+   if(!b[to]){pm(sq,to,0,v,r1===lastR);if(r===st&&!b[to+dir*8])add(sq,to+dir*8,v,{dbl:1})}
+   for(d=-1;d<=1;d+=2){ff=f+d;if(ff<0||ff>7)continue;to=r1*8+ff;tv=b[to];
+    if(tv&&col(tv)===en)pm(sq,to,1,v,r1===lastR);
+    else if(!tv&&to===s.e)add(sq,to,v,{cap:1,ep:1})}
+  }else if(u==='N'||u==='K'){
+   (u==='N'?ND:KD).forEach(function(x){rr=r+x[0];ff=f+x[1];if(rr<0||rr>7||ff<0||ff>7)return;to=rr*8+ff;tv=b[to];
+    if(!tv)add(sq,to,v);else if(col(tv)===en)add(sq,to,v,{cap:1})})
+  }else{
+   var DS=u==='B'?BD:u==='R'?RD:BD.concat(RD);
+   DS.forEach(function(x){rr=r+x[0];ff=f+x[1];
+    while(rr>=0&&rr<8&&ff>=0&&ff<8){to=rr*8+ff;tv=b[to];
+     if(!tv)add(sq,to,v);else{if(col(tv)===en)add(sq,to,v,{cap:1});break}
+     rr+=x[0];ff+=x[1]}})}
+ }
+ var kS=t==='w'?60:4,c=s.c,kc=t==='w'?'K':'k';
+ if(b[kS]===kc&&!attacked(b,kS,en)){
+  var R=t==='w'?'R':'r',ks=t==='w'?'K':'k',qs=t==='w'?'Q':'q';
+  if(c.indexOf(ks)>-1&&!b[kS+1]&&!b[kS+2]&&b[kS+3]===R&&!attacked(b,kS+1,en)&&!attacked(b,kS+2,en))add(kS,kS+2,kc,{cs:'K'});
+  if(c.indexOf(qs)>-1&&!b[kS-1]&&!b[kS-2]&&!b[kS-3]&&b[kS-4]===R&&!attacked(b,kS-1,en)&&!attacked(b,kS-2,en))add(kS,kS-2,kc,{cs:'Q'});
+ }
+ return res}
+function apply(s,m){
+ var b=s.b.slice(),v=b[m.f],t=s.t,c=s.c,e=-1,h=s.h+1,u=v.toUpperCase();
+ if(u==='P'||b[m.t])h=0;
+ b[m.t]=m.pr?(t==='w'?m.pr.toUpperCase():m.pr):v;b[m.f]='';
+ if(m.ep)b[m.t+(t==='w'?8:-8)]='';
+ if(m.cs==='K'){b[m.t-1]=b[m.t+1];b[m.t+1]=''}
+ if(m.cs==='Q'){b[m.t+1]=b[m.t-2];b[m.t-2]=''}
+ if(m.dbl)e=(m.f+m.t)/2;
+ if(u==='K')c=c.replace(t==='w'?/[KQ]/g:/[kq]/g,'');
+ if(m.f===63||m.t===63)c=c.replace('K','');
+ if(m.f===56||m.t===56)c=c.replace('Q','');
+ if(m.f===7||m.t===7)c=c.replace('k','');
+ if(m.f===0||m.t===0)c=c.replace('q','');
+ return {b:b,t:t==='w'?'b':'w',c:c,e:e,h:h,n:s.n+(t==='b'?1:0)}}
+function legal(s){var out=[],me=s.t,opp=me==='w'?'b':'w',kc=me==='w'?'K':'k';
+ gen(s).forEach(function(m){var n=apply(s,m);if(!attacked(n.b,n.b.indexOf(kc),opp))out.push(m)});return out}
+function insuf(b){var o=[],i,v;
+ for(i=0;i<64;i++){v=b[i];if(v&&v.toUpperCase()!=='K')o.push([v.toUpperCase(),((i>>3)+(i&7))&1])}
+ if(!o.length)return true;if(o.length===1)return o[0][0]==='N'||o[0][0]==='B';
+ return o.every(function(x){return x[0]==='B'&&x[1]===o[0][1]})}
+function status(s){
+ var L=legal(s),k=s.b.indexOf(s.t==='w'?'K':'k'),chk=attacked(s.b,k,s.t==='w'?'b':'w');
+ if(!L.length)return chk?'mate':'stalemate';
+ if(s.h>=100)return 'fifty';
+ if(insuf(s.b))return 'insuf';
+ return chk?'check':'ok'}
+function san(s,m,L){
+ var v=s.b[m.f],u=v.toUpperCase(),out='';
+ if(m.cs)out=m.cs==='K'?'O-O':'O-O-O';
+ else{
+  if(u!=='P'){out=u;
+   var amb=L.filter(function(x){return x!==m&&x.t===m.t&&s.b[x.f]===v});
+   if(amb.length){
+    var sf=amb.some(function(x){return (x.f&7)===(m.f&7)}),sr=amb.some(function(x){return (x.f>>3)===(m.f>>3)});
+    out+=!sf?nameOf(m.f)[0]:!sr?nameOf(m.f)[1]:nameOf(m.f)}
+  }else if(m.cap)out=nameOf(m.f)[0];
+  if(m.cap)out+='x';
+  out+=nameOf(m.t);
+  if(m.pr)out+='='+m.pr.toUpperCase()}
+ var st=status(apply(s,m));
+ return out+(st==='mate'?'#':st==='check'?'+':'')}
+function mat(s,c){var n=0,i,v;for(i=0;i<64;i++){v=s.b[i];if(v&&col(v)===c)n+=VAL[v.toUpperCase()]}return n}
+function posKey(fen){return fen.split(' ').slice(0,4).join(' ')}
+
+/* ================= DANH SÁCH GAME (gộp lại cho gọn) ================= */
+var cF=$('gc').closest('.card'),cS=$('sn').closest('.card'),cD=$('dn').closest('.card');
+var parent=cF.parentNode;
+Array.prototype.slice.call(document.querySelectorAll('#gmList')).forEach(function(b){var c=b.closest('.card');if(c&&c.parentNode)c.parentNode.removeChild(c)});
+[cF,cS,cD].forEach(function(c){Array.prototype.slice.call(c.children).forEach(function(b){if(b.tagName==='BUTTON'&&b.textContent.indexOf('Danh sách game')>-1)c.removeChild(b)})});
+
+var chCard=document.createElement('div');
+chCard.className='glass card';chCard.id='chCard';chCard.style.display='none';
+chCard.innerHTML=
+ '<button class="btn btn-d sm" id="chBackBtn" style="align-self:flex-start;margin-bottom:8px">← Danh sách game</button>'+
+ '<div class="hd"><h2>♟️ Cờ Vua Online</h2><small>Thắng +50 🧀 · Thua −5 🧀</small></div>'+
+ '<div id="chLobby"></div>'+
+ '<div id="chGame" style="display:none">'+
+  '<div class="chbar" id="chOpp"></div>'+
+  '<div class="chbw" id="chBw"><div class="chb" id="chBoard"></div><div class="chpro" id="chPro"></div></div>'+
+  '<div class="chbar" id="chMe"></div>'+
+  '<div class="chst" id="chSt"></div>'+
+  '<div class="chmv" id="chMv"></div>'+
+  '<button class="btn btn-d" id="chResign" style="width:100%">🏳️ Đầu hàng</button>'+
+ '</div>';
+cD.parentNode.insertBefore(chCard,cD.nextSibling);
+
+var ov=document.createElement('div');ov.className='modal';ov.id='chOv';
+ov.innerHTML='<div class="glass mc chov" id="chOvC"></div>';
+document.body.appendChild(ov);
+
+var list=document.createElement('div');list.className='glass card';
+list.innerHTML='<div class="hd"><h2>🎮 Trò chơi</h2><small id="gmCount"></small></div>'+
+ '<input class="input" id="gmq" placeholder="🔍 Tìm trò chơi..." style="margin-bottom:9px">'+
+ '<div class="col" id="gmList" style="flex:none"></div>';
+parent.insertBefore(list,cF);
+
+var games=[
+ {id:'flappy',icon:'🐭',name:'Chuột Bay',desc:'Chạm để bay, vượt cột lấy điểm',card:cF,key:'chuot bay flappy'},
+ {id:'snake',icon:'🐍',name:'Rắn Chuột Săn Phô Mai',desc:'Ăn 🧀 để dài ra, mỗi 🧀 = 1 điểm',card:cS,key:'ran chuot san pho mai snake'},
+ {id:'dino',icon:'🏃',name:'Chuột Chạy Vượt Bẫy',desc:'Nhảy qua bẫy, hố gai · 4 mùa · rương 50🧀',card:cD,key:'chuot chay vuot bay dino khung long'},
+ {id:'chess',icon:'♟️',name:'Cờ Vua Online',desc:'Mời bạn bè chơi online · thắng +50 🧀, thua −5 🧀',card:chCard,key:'co vua chess ban co online'}
+];
+function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')}
+[cF,cS,cD].forEach(function(c){
+ var b=document.createElement('button');b.className='btn btn-d sm';b.textContent='← Danh sách game';b.style.cssText='align-self:flex-start;margin-bottom:8px';
+ b.onclick=backList;c.insertBefore(b,c.firstChild)});
+function listRender(){
+ var q=norm($('gmq').value.trim()),box=$('gmList');box.innerHTML='';
+ var L=games.filter(function(g){return !q||norm(g.name).indexOf(q)>-1||g.key.indexOf(q)>-1});
+ $('gmCount').textContent=L.length+' game';
+ if(!L.length){box.innerHTML='<div style="text-align:center;color:var(--mut);font-size:12.5px;padding:18px 0">Không tìm thấy trò chơi nào.</div>';return}
+ L.forEach(function(g){
+  var r=document.createElement('div');r.className='row';
+  var w=document.createElement('div');w.className='avw';w.style.cssText='width:48px;height:48px';
+  var a=document.createElement('div');a.className='av';a.style.fontSize='24px';a.textContent=g.icon;w.appendChild(a);
+  var m=document.createElement('div');m.className='meta';m.innerHTML='<div class="nm">'+g.name+'</div><div class="sb">'+g.desc+'</div>';
+  r.appendChild(w);r.appendChild(m);
+  if(g.id==='chess'&&pending()>0){var d=document.createElement('span');d.className='dur';d.style.cssText='background:#ef4444;border-color:#ef4444;color:#fff';d.textContent=pending();r.appendChild(d)}
+  var b=document.createElement('button');b.className='btn btn-w sm';b.textContent='Chơi';r.appendChild(b);
+  r.onclick=function(){show(g.id)};box.appendChild(r)})}
+function show(id){
+ list.style.display='none';
+ games.forEach(function(g){g.card.style.display=g.id===id?'':'none'});
+ if(id==='chess'){cur=null;sel=-1;refresh()}
+ if(list.parentNode)list.parentNode.scrollTop=0}
+function backList(){
+ list.style.display='';games.forEach(function(g){g.card.style.display='none'});listRender()}
+$('gmq').oninput=listRender;
+
+/* ================= DỮ LIỆU ONLINE ================= */
+var CG={},CL={},first={},idxFirst=true,started=false,cur=null,sel=-1,LEG=[],DEST={},busy=false,pendPro=null;
+function seenList(){try{return JSON.parse(localStorage.getItem('cc_chess_seen'))||[]}catch(e){return[]}}
+function markSeen(id){var a=seenList();if(a.indexOf(id)<0){a.push(id);try{localStorage.setItem('cc_chess_seen',JSON.stringify(a.slice(-60)))}catch(e){}}}
+function myCol(g){return g.w===me?'w':'b'}
+function oppOf(g){return g.w===me?g.b:g.w}
+function turnCol(g){return parse(g.fen).t}
+function pending(){var n=0;Object.keys(CG).forEach(function(id){var g=CG[id];
+ if(g.st==='invite'&&g.by!==me)n++;
+ else if(g.st==='play'&&turnCol(g)===myCol(g))n++});return n}
+function chVisible(){return chCard.style.display!=='none'&&typeof curPage!=='undefined'&&curPage===4}
+var navBtn=document.querySelectorAll('.nav button')[4];
+var dot=document.createElement('span');dot.className='dt';dot.id='chDot';if(navBtn)navBtn.appendChild(dot);
+
+function start(){
+ if(started||typeof me==='undefined'||!me||typeof db==='undefined'||!db)return;
+ started=true;
+ db.ref('chessIdx/'+me).on('value',function(s){
+  var ids=Object.keys(s.val()||{});
+  ids.forEach(function(id){if(!CL[id]){first[id]=idxFirst;CL[id]=db.ref('chess/'+id);
+   CL[id].on('value',function(sn){onGame(id,sn.val())})}});
+  Object.keys(CL).forEach(function(id){if(ids.indexOf(id)<0){CL[id].off();delete CL[id];delete CG[id];if(cur===id)cur=null}});
+  idxFirst=false;refresh()})}
+function onGame(id,g){
+ var prev=CG[id],isFirst=first[id];first[id]=false;
+ if(!g){delete CG[id];if(cur===id)cur=null;refresh();return}
+ CG[id]=g;
+ if(!isFirst){
+  var viewing=chVisible()&&cur===id,on=dn(oppOf(g));
+  if(!prev&&g.st==='invite'&&g.by!==me)toast('♟️ '+on+' mời bạn chơi cờ vua');
+  else if(prev&&prev.st==='invite'&&g.st==='play'&&g.by===me)toast('♟️ '+on+' đã chấp nhận ván cờ');
+  else if(prev&&g.st==='play'&&prev.fen!==g.fen&&turnCol(g)===myCol(g)&&!viewing)toast('♟️ Đến lượt bạn đi cờ với '+on);
+  else if(prev&&prev.st==='play'&&g.st==='over'&&!viewing)toast('♟️ Ván cờ với '+on+' đã kết thúc');
+ }
+ if(g.st==='over')settle(id,g);
+ if(cur===id&&prev&&prev.fen!==g.fen)sel=-1;
+ refresh()}
+function settle(id,g){
+ if(g.st!=='over'||g.res==='d'||g.paid)return;
+ db.ref('chess/'+id+'/paid').transaction(function(p){return p?undefined:1},function(err,done){
+  if(err||!done)return;
+  var win=g.res==='w'?g.w:g.b,lose=g.res==='w'?g.b:g.w,MX=99999999999;
+  db.ref('points/'+win).transaction(function(c){return Math.min(MX,(c||0)+50)});
+  db.ref('earned/'+win).transaction(function(c){return Math.min(MX,(c||0)+50)});
+  db.ref('points/'+lose).transaction(function(c){return Math.max(0,(c||0)-5)})})}
+function invite(u){
+ var ex=Object.keys(CG).some(function(id){var g=CG[id];return g.st!=='over'&&(g.w===u||g.b===u)});
+ if(ex)return toast('Bạn đang có ván hoặc lời mời với người này');
+ var id=db.ref('chess').push().key,wh=Math.random()<.5,up={};
+ up['chess/'+id]={w:wh?me:u,b:wh?u:me,st:'invite',by:me,fen:START,mv:'',lm:'',pos:posKey(START),ts:nowS()};
+ up['chessIdx/'+me+'/'+id]=true;up['chessIdx/'+u+'/'+id]=true;
+ db.ref().update(up).then(function(){toast('Đã gửi lời mời cờ vua ♟️')}).catch(function(e){toast(explain(e))})}
+function accept(id){db.ref('chess/'+id).transaction(function(c){if(c&&c.st==='invite'){c.st='play';c.ts=nowS();return c}})}
+function dropGame(id){var g=CG[id];if(!g)return;var up={};up['chess/'+id]=null;up['chessIdx/'+g.w+'/'+id]=null;up['chessIdx/'+g.b+'/'+id]=null;db.ref().update(up)}
+
+/* ================= SẢNH ================= */
+function mkBtn(t,cls,fn){var b=document.createElement('button');b.className='btn sm '+cls;b.textContent=t;b.onclick=function(e){e.stopPropagation();fn()};return b}
+function mkRow(u,sub,btns,fn){
+ var r=document.createElement('div');r.className='row';r.style.animation='none';
+ r.appendChild(av(u,'s'));
+ var m=document.createElement('div');m.className='meta';m.innerHTML='<div class="nm">'+esc(dn(u))+'</div><div class="sb">'+sub+'</div>';r.appendChild(m);
+ btns.forEach(function(b){r.appendChild(b)});if(fn)r.onclick=fn;return r}
+function sec(box,t){var d=document.createElement('div');d.className='sec-t';d.style.margin='12px 0 6px';d.textContent=t;box.appendChild(d)}
+function renderLobby(){
+ $('chGame').style.display='none';$('chLobby').style.display='block';$('chBackBtn').textContent='← Danh sách game';
+ var box=$('chLobby');box.innerHTML='';
+ var ids=Object.keys(CG),inc=[],out=[],play=[],over=[];
+ ids.forEach(function(id){var g=CG[id];
+  if(g.st==='invite')(g.by===me?out:inc).push(id);
+  else if(g.st==='play')play.push(id);else over.push(id)});
+ var tip=document.createElement('div');tip.style.cssText='font-size:12px;color:var(--mut);line-height:1.5';
+ tip.textContent='Mời bạn bè chơi online, lần lượt từng người đi. Chạm quân cờ rồi chạm ô muốn đến.';box.appendChild(tip);
+ if(inc.length){sec(box,'📩 Lời mời cờ vua');inc.forEach(function(id){var g=CG[id];
+  box.appendChild(mkRow(g.by,'Mời bạn chơi cờ vua',[mkBtn('Chấp nhận','btn-w',function(){accept(id)}),mkBtn('Từ chối','btn-d',function(){dropGame(id)})]))})}
+ if(out.length){sec(box,'⏳ Đã gửi lời mời');out.forEach(function(id){var g=CG[id];
+  box.appendChild(mkRow(oppOf(g),'Đang chờ trả lời...',[mkBtn('Hủy','btn-d',function(){dropGame(id)})]))})}
+ if(play.length){sec(box,'♟️ Ván đang chơi');play.forEach(function(id){var g=CG[id],mine=turnCol(g)===myCol(g);
+  box.appendChild(mkRow(oppOf(g),(mine?'<span style="color:#4ade80">● Đến lượt bạn</span>':'Chờ đối thủ')+' · bạn cầm '+(myCol(g)==='w'?'Trắng':'Đen'),
+   [mkBtn('Vào','btn-w',function(){openGame(id)})],function(){openGame(id)}))})}
+ sec(box,'👥 Mời bạn bè');
+ var fr=Object.keys(F).filter(function(f){return U[f]});
+ if(!fr.length){var e=document.createElement('div');e.style.cssText='font-size:12px;color:var(--mut)';e.textContent='Chưa có bạn bè. Hãy kết bạn ở trang 💬 Chat trước.';box.appendChild(e)}
+ fr.forEach(function(f){
+  var busyF=ids.some(function(id){var g=CG[id];return g.st!=='over'&&(g.w===f||g.b===f)});
+  var b=mkBtn(busyF?'Đã mời':'Mời chơi','btn-w',function(){invite(f)});if(busyF){b.disabled=true;b.className='btn sm btn-d'}
+  box.appendChild(mkRow(f,online(f)?'<span style="color:#4ade80">● Đang online</span>':'Ngoại tuyến',[b]))});
+ if(over.length){sec(box,'🏁 Ván đã xong');
+  over.sort(function(a,b){return (CG[b].ts||0)-(CG[a].ts||0)}).slice(0,5).forEach(function(id){var g=CG[id],mc=myCol(g);
+   var t=g.res==='d'?'🤝 Hòa':g.res===mc?'🏆 Bạn thắng (+50 🧀)':'☁️ Bạn thua (−5 🧀)';
+   box.appendChild(mkRow(oppOf(g),t,[mkBtn('Xem','btn-d',function(){openGame(id)})],function(){openGame(id)}))})}}
+
+/* ================= BÀN CỜ ================= */
+function openGame(id){cur=id;sel=-1;refresh()}
+function whyText(g){
+ var mc=myCol(g),nm=esc(dn(oppOf(g))),win=g.res===mc;
+ switch(g.why){
+  case 'mate':return win?'Bạn đã chiếu hết '+nm+'!':'Bạn bị '+nm+' chiếu hết.';
+  case 'resign':return win?nm+' đã đầu hàng.':'Bạn đã đầu hàng.';
+  case 'stalemate':return 'Hòa vì hết nước đi hợp lệ (pat).';
+  case 'insuf':return 'Hòa vì không đủ quân để chiếu hết.';
+  case 'fifty':return 'Hòa theo luật 50 nước.';
+  case 'rep':return 'Hòa vì lặp lại thế cờ 3 lần.'}
+ return ''}
+function capHtml(s,c){
+ var o=c==='w'?'b':'w',cnt={},init={P:8,N:2,B:2,R:2,Q:1},i,v,h='';
+ for(i=0;i<64;i++){v=s.b[i];if(v&&col(v)===o){var u=v.toUpperCase();cnt[u]=(cnt[u]||0)+1}}
+ ['Q','R','B','N','P'].forEach(function(p){var n=Math.max(0,init[p]-(cnt[p]||0));for(var k=0;k<n;k++)h+=GL[p]+VS});
+ var diff=mat(s,c)-mat(s,o);
+ return '<span class="cap '+(o==='w'?'pw':'pb')+'">'+h+'</span>'+(diff>0?'<b style="font-size:11px;margin-left:4px">+'+diff+'</b>':'')}
+function bar(el,u,c,s,g){
+ el.innerHTML='';el.appendChild(av(u,'s'));
+ var turn=g.st==='play'&&s.t===c,m=document.createElement('div');m.className='meta';
+ m.innerHTML='<div class="nm">'+(u===me?'Bạn':esc(dn(u)))+' <span style="font-size:11px;color:var(--mut);font-weight:600">'+(c==='w'?'⚪ Trắng':'⚫ Đen')+'</span></div><div class="sb">'+(turn?'<span style="color:#4ade80">● Đang đến lượt</span>':online(u)?'Đang online':'Ngoại tuyến')+'</div>';
+ el.appendChild(m);
+ var cp=document.createElement('div');cp.innerHTML=capHtml(s,c);el.appendChild(cp)}
+function drawBoard(s,g,mc,stt){
+ var flip=mc==='b',bd=$('chBoard'),size=Math.min($('chBw').clientWidth||320,420);
+ bd.style.width=size+'px';bd.style.height=size+'px';bd.style.fontSize=(size/8*.82)+'px';
+ var lm=g.lm?g.lm.split(',').map(Number):[-1,-1];
+ var kSq=-1;if(stt==='check'||stt==='mate')kSq=s.b.indexOf(s.t==='w'?'K':'k');
+ var h='',i,sq,r,f,v,cls;
+ for(i=0;i<64;i++){
+  sq=flip?63-i:i;r=sq>>3;f=sq&7;v=s.b[sq];
+  cls='chc '+(((r+f)&1)?'d':'l');
+  if(sq===lm[0]||sq===lm[1])cls+=' lm';
+  if(sq===sel)cls+=' sl';
+  if(sq===kSq)cls+=' ck';
+  if(DEST[sq])cls+=v?' cp':' mv';
+  h+='<div class="'+cls+'" data-s="'+sq+'">'+
+   (v?'<span class="p '+(col(v)==='w'?'pw':'pb')+'">'+GL[v.toUpperCase()]+VS+'</span>':'')+
+   ((i&7)===0?'<i class="co r">'+(8-r)+'</i>':'')+
+   ((i>>3)===7?'<i class="co f">'+String.fromCharCode(97+f)+'</i>':'')+'</div>'}
+ bd.innerHTML=h}
+function renderGame(){
+ var g=CG[cur];if(!g){cur=null;renderLobby();return}
+ $('chLobby').style.display='none';$('chGame').style.display='block';$('chBackBtn').textContent='← Sảnh cờ vua';
+ var s=parse(g.fen),mc=myCol(g),oc=mc==='w'?'b':'w',op=oppOf(g),myTurn=g.st==='play'&&s.t===mc,stt=status(s);
+ LEG=myTurn?legal(s):[];DEST={};
+ if(myTurn&&sel>=0){LEG.forEach(function(m){if(m.f===sel)DEST[m.t]=1})}else sel=-1;
+ drawBoard(s,g,mc,stt);
+ bar($('chOpp'),op,oc,s,g);bar($('chMe'),me,mc,s,g);
+ var t,c='chst';
+ if(g.st==='over')t=g.res==='d'?'🤝 '+whyText(g):(g.res===mc?'🏆 ':'☁️ ')+whyText(g);
+ else if(myTurn){t='Đến lượt bạn'+(stt==='check'?' · ⚠️ Bạn đang bị chiếu!':'');c+=' me'}
+ else t='Chờ '+esc(dn(op))+' đi'+(stt==='check'?' · đối thủ đang bị chiếu':'')+'...';
+ $('chSt').className=c;$('chSt').innerHTML=t;
+ var mv=g.mv?g.mv.split(' '):[],mh='',k;
+ for(k=0;k<mv.length;k++){if(k%2===0)mh+='<b>'+(k/2+1)+'.</b> ';mh+=esc(mv[k])+' '}
+ $('chMv').innerHTML=mh||'Chưa có nước đi nào.';$('chMv').scrollTop=1e6;
+ $('chResign').style.display=g.st==='play'?'block':'none';
+ if(g.st==='over'&&!seenList().some(function(x){return x===cur})){markSeen(cur);showOv(g)}}
+function onCell(sq){
+ var g=CG[cur];if(!g||g.st!=='play'||busy)return;
+ var s=parse(g.fen),mc=myCol(g);if(s.t!==mc)return;
+ var v=s.b[sq];
+ if(sel>=0){
+  var mvs=LEG.filter(function(m){return m.f===sel&&m.t===sq});
+  if(mvs.length){if(mvs[0].pr){pendPro=mvs;showPro(mc)}else commit(mvs[0]);return}
+  if(!(v&&col(v)===mc)){toast('Nước đi không hợp lệ');sel=-1;renderGame();return}}
+ sel=(v&&col(v)===mc)?sq:-1;renderGame()}
+function showPro(mc){
+ var p=$('chPro');p.innerHTML='';
+ ['q','r','b','n'].forEach(function(x){var b=document.createElement('button');b.className='btn btn-w';
+  b.innerHTML='<span style="color:#111">'+GL[x.toUpperCase()]+VS+'</span>';
+  b.onclick=function(e){e.stopPropagation();p.style.display='none';
+   var m=pendPro.filter(function(y){return y.pr===x})[0];pendPro=null;if(m)commit(m)};p.appendChild(b)});
+ p.style.display='flex'}
+$('chPro').onclick=function(e){if(e.target===this){this.style.display='none';pendPro=null;sel=-1;renderGame()}};
+function commit(m0){
+ var g=CG[cur],id=cur,base=g.fen,s=parse(base),L=legal(s);
+ var m=L.filter(function(x){return x.f===m0.f&&x.t===m0.t&&x.pr===m0.pr})[0];if(!m)return;
+ var sn=san(s,m,L),n=apply(s,m),stt=status(n),fen=fenOf(n),key=posKey(fen),mover=s.t;
+ busy=true;sel=-1;
+ db.ref('chess/'+id).transaction(function(c){
+  if(!c||c.st!=='play'||c.fen!==base)return;
+  var pos=c.pos?c.pos.split('|'):[];pos.push(key);
+  var cnt=pos.filter(function(x){return x===key}).length,res=null,why=null;
+  if(stt==='mate'){res=mover;why='mate'}
+  else if(stt==='stalemate'||stt==='fifty'||stt==='insuf'){res='d';why=stt}
+  else if(cnt>=3){res='d';why='rep'}
+  c.fen=fen;c.mv=(c.mv?c.mv+' ':'')+sn;c.lm=m.f+','+m.t;c.pos=pos.join('|');c.ts=nowS();
+  if(res){c.st='over';c.res=res;c.why=why}
+  return c},function(err,done){
+   busy=false;
+   if(err||!done){toast('Ván cờ vừa thay đổi, hãy thử lại');renderGame()}})}
+$('chBoard').onclick=function(e){var c=e.target.closest('.chc');if(c)onCell(+c.dataset.s)};
+$('chResign').onclick=function(){
+ var g=CG[cur];if(!g||g.st!=='play')return;
+ if(!confirm('Bạn chắc chắn muốn đầu hàng? Bạn sẽ bị trừ 5 🧀.'))return;
+ var id=cur,mc=myCol(g);
+ db.ref('chess/'+id).transaction(function(c){
+  if(!c||c.st!=='play')return;
+  c.st='over';c.res=mc==='w'?'b':'w';c.why='resign';c.ts=nowS();return c})};
+$('chBackBtn').onclick=function(){if(cur){cur=null;sel=-1;refresh()}else backList()};
+
+/* ================= HIỆU ỨNG THẮNG / THUA ================= */
+function showOv(g){
+ var mc=myCol(g),win=g.res===mc,draw=g.res==='d',o=$('chOvC'),h='',i;
+ if(draw){
+  h='<div class="chcup" style="filter:none">🤝</div><h2>Hòa cờ</h2><p class="stat">'+whyText(g)+'</p>'}
+ else if(win){
+  var sp=[[8,10],[82,4],[2,70],[88,64],[46,-6]];
+  h='<div style="position:relative;height:112px">';
+  sp.forEach(function(p,k){h+='<i class="chsp" style="left:'+p[0]+'%;top:'+p[1]+'%;animation-delay:'+(k*.3)+'s;font-style:normal">✨</i>'});
+  h+='<div class="chcup">🏆</div></div><h2>Chiến thắng!</h2><p class="stat">'+whyText(g)+'</p><div class="chpt">+50 🧀</div>'}
+ else{
+  h='<div class="chsky"><div class="chcloud">☁️</div>'+
+   '<i class="chbolt" style="left:40%;font-style:normal">⚡</i><i class="chbolt" style="left:56%;font-size:30px;animation-delay:.7s;font-style:normal">⚡</i>';
+  for(i=0;i<8;i++)h+='<i class="chdr" style="left:'+(30+i*6)+'%;animation-delay:'+(i*.13)+'s;font-style:normal">💧</i>';
+  h+='</div><h2>Thất bại</h2><p class="stat">'+whyText(g)+'</p><div class="chpt lose">−5 🧀</div>'}
+ h+='<div><button class="btn btn-w" id="chOk" style="width:100%;margin-top:8px">Đóng</button></div>';
+ o.innerHTML=h;o.classList.toggle('storm',!win&&!draw);
+ $('chOv').classList.add('open');
+ $('chOk').onclick=function(){$('chOv').classList.remove('open')}}
+$('chOv').onclick=function(e){if(e.target===this)this.classList.remove('open')};
+
+/* ================= KHỞI ĐỘNG ================= */
+function refresh(){
+ var n=pending();dot.classList.toggle('s',n>0);
+ listRender();
+ if(chVisible()){if(cur)renderGame();else renderLobby()}}
+window.addEventListener('resize',function(){if(chVisible()&&cur)renderGame()});
+setInterval(function(){start();if(chVisible()&&!cur)renderLobby()},1500);
+backList();
+})();
 </script>
 </body>
 </html>
