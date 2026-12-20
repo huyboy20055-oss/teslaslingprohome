@@ -2194,7 +2194,8 @@ pg.innerHTML='<div class="inner sc">'+
  '<div class="glass card">'+
   '<div class="itl">🐭 ChuộtChat</div>'+
   '<div class="isb">Nhắn tin đen trắng · kết bạn · chơi game · săn phô mai 🧀</div>'+
-  '<div class="ivw"><video id="introV" src="intro.mp4" loop playsinline preload="auto"></video><button type="button" class="ivs" id="introS">🔇 Bật tiếng</button></div>'+
+   '<video id="introV" muted hidden></video><button type="button" id="introS" hidden></button>'+
+ '<div class="row" id="introLB" style="margin-bottom:12px;animation:none"><div class="rk">👑</div><div class="meta"><div class="nm">Bảng xếp hạng</div><div class="sb">Thời gian online và điểm phô mai</div></div><button type="button" class="btn btn-w sm">Xem ➡️</button></div>'+
   '<button type="button" class="btn btn-w" style="width:100%" id="introGo">🚀 Vào ChuộtChat</button>'+
   '<div class="ihint">Vuốt sang phải hoặc chạm thanh bên dưới để khám phá ➡️</div>'+
  '</div>'+
@@ -2212,6 +2213,7 @@ sb.onclick=function(e){
  sb.textContent=v.muted?'🔇 Bật tiếng':'🔊 Tắt tiếng';
  if(v.paused)v.play().catch(function(){})};
 $('introGo').onclick=function(){goPage(0)};
+  $('introLB').onclick=function(){goPage(0)};
 
 /* ---- Nút trên thanh dưới + chấm tròn (hiện đầu tiên nhờ CSS order) ---- */
 var nb=document.createElement('button');nb.id='introNav';nb.textContent='🎬 Intro';
