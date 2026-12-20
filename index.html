@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>ChuộtChat</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -154,15 +155,16 @@ h2{font-size:14.5px;font-weight:800}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-/* ============ DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY ============ */
+/* Cấu hình Firebase của bạn (đã điền sẵn, KHÔNG dán dòng import vào đây) */
 const firebaseConfig = {
-  apiKey: "DAN_API_KEY",
-  authDomain: "TEN-DU-AN.firebaseapp.com",
-  databaseURL: "https://TEN-DU-AN-default-rtdb.firebaseio.com",
-  projectId: "TEN-DU-AN",
-  appId: "DAN_APP_ID"
+  apiKey: "AIzaSyCVnAiokLn7ni_Km_HoKaUeJrH-D0jUs5o",
+  authDomain: "chathub-d9c33.firebaseapp.com",
+  databaseURL: "https://chathub-d9c33-default-rtdb.firebaseio.com",
+  projectId: "chathub-d9c33",
+  storageBucket: "chathub-d9c33.firebasestorage.app",
+  messagingSenderId: "823926787983",
+  appId: "1:823926787983:web:a774524a6403f58bfe45fa"
 };
-/* ================================================================ */
 
 const $=id=>document.getElementById(id);
 const LS={s:'cc3_session',c:'cc3_creds'};
@@ -176,18 +178,14 @@ async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new Text
 const T=(p,ms=10000)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('TIMEOUT')),ms))]);
 let tT;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tT);tT=setTimeout(()=>e.style.display='none',3200)}
 function explain(err){const m=String((err&&err.message)||err||'');
- if(m==='TIMEOUT')return 'Không kết nối được database sau 10 giây. Kiểm tra: (1) dòng databaseURL phải đúng như trong trang Realtime Database, (2) đã bấm Create Database, (3) mạng.';
- if(/permission_denied/i.test(m))return 'Firebase chặn quyền. Vào Realtime Database → Rules, dán { "rules": { ".read": true, ".write": true } } rồi bấm Publish.';
+ if(m==='TIMEOUT')return 'Không kết nối được database sau 10 giây. Vào Firebase → Build → Realtime Database: bấm Create Database nếu chưa tạo. Nếu đã tạo, chép đúng đường link ở đầu trang đó và gửi cho mình. Đang dùng: '+firebaseConfig.databaseURL;
+ if(/permission_denied/i.test(m))return 'Firebase chặn quyền. Vào Realtime Database → tab Rules, dán { "rules": { ".read": true, ".write": true } } rồi bấm Publish.';
  return 'Lỗi: '+m}
 
-/* ---------- KHỞI TẠO FIREBASE (không làm sập giao diện nếu lỗi) ---------- */
+/* ---------- KHỞI TẠO FIREBASE ---------- */
 let db=null,fbErr='';
-try{
- if(/DAN_|TEN-DU-AN/.test(JSON.stringify(firebaseConfig)))throw new Error('CFG');
- firebase.initializeApp(firebaseConfig);db=firebase.database();
-}catch(e){
- fbErr=e.message==='CFG'?'Bạn chưa dán cấu hình Firebase vào đầu phần script (khối firebaseConfig).'
-  :(/firebase is not defined/.test(e.message)?'Không tải được thư viện Firebase. Kiểm tra mạng rồi tải lại trang.':'Cấu hình Firebase sai: '+e.message)}
+try{firebase.initializeApp(firebaseConfig);db=firebase.database()}
+catch(e){fbErr=/firebase is not defined/.test(e.message)?'Không tải được thư viện Firebase. Kiểm tra mạng rồi tải lại trang.':'Cấu hình Firebase sai: '+e.message}
 
 let me=null,mode='login',active=null,tmpAv='',msgRef=null,booted=false;
 let U={},F={},G={},P={},offset=0,secLocal=0,lastB=0;
