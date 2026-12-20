@@ -1325,5 +1325,92 @@ setMode('login');renderChips();
   },1000);
 })();
          </script>
+<style>
+.top{gap:8px}
+.tl{flex:1;min-width:0}
+.tt{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.dots{flex-shrink:0}
+.tr{flex-shrink:0;gap:6px}
+.tr .btn{width:38px;height:38px;padding:0;font-size:17px;line-height:1;border-radius:12px;white-space:nowrap}
+.tr .rd{top:-4px;right:-4px}
+#cav .od{width:12px;height:12px}
+.seen{font-size:10.5px;color:#a1a1aa;padding:0 4px;text-align:right}
+.seen.ok{color:#4ade80}
+</style>
+<script>
+(function(){
+  $('setBtn').textContent='⚙️';$('setBtn').title='Cài đặt';
+  $('outBtn').textContent='🚪';$('outBtn').title='Thoát';
+  $('bellBtn').title='Thông báo';
+
+  function dot(){
+    if(!active||active.k!=='dm')return;
+    var w=document.querySelector('#cav .avw');if(!w)return;
+    var on=online(active.id),d=w.querySelector('.od');
+    if(on&&!d){d=document.createElement('span');d.className='od';w.appendChild(d)}
+    if(!on&&d)d.remove();
+    var cs=$('cs');cs.textContent=on?'Đang online':'Ngoại tuyến';cs.style.color=on?'#22c55e':'';
+  }
+  setInterval(dot,1000);
+
+  var RD={},rdRef=null,mt,st;
+  function markRead(){
+    clearTimeout(mt);
+    mt=setTimeout(function(){
+      if(!me||!active||document.hidden||curPage!==1)return;
+      if(active.k==='dm'&&!isFr(active.id))return;
+      db.ref('reads/'+ckey()+'/'+me).set(TS());
+    },250);
+  }
+  function seen(){
+    clearTimeout(st);
+    st=setTimeout(function(){
+      var box=$('msgs');if(!box||!active)return;
+      box.querySelectorAll('.seen').forEach(function(e){e.remove()});
+      var mine=box.querySelectorAll('.m.me');if(!mine.length)return;
+      var last=mine[mine.length-1],ts=+last.dataset.ts||0,ok=false,txt='Đã gửi';
+      if(active.k==='dm'){
+        var r=RD[active.id];
+        if(r&&r>=ts){ok=true;txt='Đã xem'}
+      }else{
+        var who=Object.keys(RD).filter(function(u){return u!==me&&RD[u]>=ts});
+        if(who.length){
+          ok=true;
+          var nm=who.slice(0,2).map(nameOf).join(', ');
+          txt='Đã xem · '+nm+(who.length>2?' +'+(who.length-2):'');
+        }
+      }
+      var d=document.createElement('div');d.className='seen'+(ok?' ok':'');d.textContent=txt;
+      last.appendChild(d);
+    },60);
+  }
+
+  var _oc=window.openChat;
+  window.openChat=function(k,id){
+    _oc(k,id);
+    if(rdRef){rdRef.off();rdRef=null}
+    RD={};
+    rdRef=db.ref('reads/'+ckey());
+    rdRef.on('value',function(s){RD=s.val()||{};seen()});
+    markRead();
+  };
+
+  var _am=window.addMsg;
+  window.addMsg=function(m){
+    _am(m);
+    var el=$('msgs').lastElementChild;
+    if(el&&!m.sys){
+      el.dataset.ts=m.ts||0;
+      if(m.s!==me)markRead();
+    }
+    seen();
+  };
+
+  var _sy=window.sync;
+  window.sync=function(i){_sy(i);if(i===1)markRead()};
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)markRead()});
+})();
+</script>
 </body>
 </html>
+
