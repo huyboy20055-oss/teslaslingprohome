@@ -2805,19 +2805,37 @@ function brain(raw){
   if(has(t,['yeu','thuong','love'])&&has(t,['ban','may','bot','chuot']))return pick(['Hihi mình cũng quý bạn lắm 🐭💛','Cảm ơn bạn! Mình là bot nên chỉ yêu phô mai thôi 🧀😆']);
   if(has(t,['buon','chan','met'])&&t.length<40)return 'Nghe có vẻ bạn hơi mệt. Thử chơi một ván game nhỏ hoặc nghe mình kể chuyện cười nhé? Gõ "kể chuyện cười" 🐭';
   if(has(t,['ngu'])&&has(t,['bot','may']))return 'Mình chỉ là bot nhỏ thôi, đang cố gắng học thêm đây 🥲';
-  return pick(['Mình chưa hiểu ý này lắm 😅 Gõ "giúp" để xem danh sách mình làm được nhé.','Hmm, câu này khó quá 🤔 Bạn thử "giúp" hoặc "kể chuyện cười" xem.','Mình là bot luật nên chỉ hiểu một số câu nhất định thôi 🐭 Gõ "giúp" nhé!'])}
-
+  return '__FALLBACK__';
+  var GEMINI_KEY='DÁN_API_KEY_Ở_ĐÂY';
+var GEMINI_MODEL='gemini-2.0-flash'; // xem tên model mới nhất trong AI Studio
+function askGemini(q){
+  return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+GEMINI_MODEL+':generateContent?key='+GEMINI_KEY,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      systemInstruction:{parts:[{text:'Bạn là Chuột Bot trong app chat ChuộtChat. Trả lời bằng tiếng Việt, ngắn gọn, thân thiện.'}]},
+      contents:[{parts:[{text:q}]}]
+    })
+  }).then(function(r){return r.json()}).then(function(d){
+    var t=d.candidates&&d.candidates[0]&&d.candidates[0].content.parts.map(function(p){return p.text}).join('');
+    return t||'Gemini chưa trả lời được, bạn thử lại nhé 🐭';
+  }).catch(function(){return 'Không kết nối được Gemini 😢'});
+}
 /* ---------- gửi tin của bot ---------- */
 function say(path,text,notifyMe){
   var key=db.ref(path).push().key,t=clock(),up={};
-  up[path+'/'+key]={s:BOT,text:String(text).slice(0,600),time:t,ts:TS()};
+  up[path+'/'+key]={s:BOT,text:String(text).slice(0,2000),time:t,ts:TS()};
   if(notifyMe)up['notifs/'+me+'/'+key]={from:BOT,k:'dm',cid:BOT,text:String(text).slice(0,80),ts:TS(),time:t};
   return db.ref().update(up).catch(function(e){toast(explain(e))})}
 function answer(path,raw,notifyMe){
-  var out;try{out=brain(raw);if(typeof out==='function')out=out()}catch(e){out='Có lỗi nhỏ xảy ra, bạn thử lại nhé 🐭'}
+  var out;try{out=brain(raw);if(typeof out==='function')out=out()}catch(e){out='__FALLBACK__'}
   Promise.resolve(out).then(function(txt){
-    setTimeout(function(){say(path,txt,notifyMe)},500+Math.random()*700)})}
-
+    if(txt==='__FALLBACK__')return askGemini(raw);
+    return txt;
+  }).then(function(txt){
+    setTimeout(function(){say(path,txt,notifyMe)},400);
+  });
+}
 /* chặn hàm push gốc: sau khi bạn nhắn cho bot (hoặc @bot trong nhóm) thì bot trả lời */
 var _push=window.push;
 window.push=function(o){
