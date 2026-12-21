@@ -3388,11 +3388,12 @@ window.addEventListener('resize',function(){if(G)render()});
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<script>
+  
+</script> <script>
 function fixBotFormat(text) {
   if (!text) return "";
   return String(text)
-    .replace(/text\{([^}]*)\}/g, "\\text{$1}")
+    .replace(/\\?text\{([^}]*)\}/g, "$1")
     .replace(/\*\*([^*]*\*[^*]*)\*\*/g, "$1")
     .trim();
 }
@@ -3409,27 +3410,29 @@ function renderBotMessage(el, text) {
     });
   }
 }
-</script>   }
-}
 function cleanChatDom() {
-  document.querySelectorAll('.msg, .message, .chat-msg, .bubble, [class*="msg"], [class*="chat"], [class*="item"]').forEach(function(el) {
-    if (el.children.length > 0 || el.dataset.fixed) return;
-    var txt = el.textContent || '';
-    if (txt.indexOf('\\times') > -1 || txt.indexOf('text{') > -1 || txt.indexOf('$') > -1) {
-      el.textContent = String(txt)
-        .replace(/\$\$([^$]+)\$\$/g, '$1')
-        .replace(/\$([^$]+)\$/g, '$1')
-        .replace(/\\?text\{([^}]*)\}/g, '$1')
-        .replace(/\\times/g, '×')
-        .replace(/\\rightarrow/g, '→')
-        .replace(/\^2/g, '²')
-        .replace(/\*\*([^*]*\*[^*]*)\*\*/g, '$1');
-      el.dataset.fixed = '1';
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  var node;
+  while ((node = walker.nextNode())) {
+    var parent = node.parentElement;
+    if (!parent || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(parent.tagName)) continue;
+    var v = node.nodeValue || "";
+    if (v.indexOf("\\times") > -1 || v.indexOf("text{") > -1 || v.indexOf("\\quad") > -1 || v.indexOf("$$") > -1 || v.indexOf("$") > -1) {
+      node.nodeValue = v
+        .replace(/\$\$/g, "")
+        .replace(/\$/g, "")
+        .replace(/\\quad/g, " ")
+        .replace(/\\?text\{([^}]*)\}/g, "$1")
+        .replace(/\\times/g, "×")
+        .replace(/\\rightarrow/g, "→")
+        .replace(/\^2/g, "²")
+        .replace(/\*\*([^*]*\*[^*]*)\*\*/g, "$1");
     }
-  });
+  }
 }
 setInterval(cleanChatDom, 500);
 </script>
+
 
 
 
