@@ -3384,7 +3384,33 @@ $('ocExit').onclick=function(){if(G&&(G.over||G.fens.length<2||confirm('Thoát v
 window.addEventListener('resize',function(){if(G)render()});
 }
 })();
+</script> <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+function fixBotFormat(text) {
+  if (!text) return "";
+  return String(text)
+    .replace(/text\{([^}]*)\}/g, "\\text{$1}")
+    .replace(/\*\*([^*]*\*[^*]*)\*\*/g, "$1")
+    .trim();
+}
+function renderBotMessage(el, text) {
+  var clean = fixBotFormat(text);
+  el.innerHTML = window.marked ? marked.parse(clean) : clean;
+  if (window.renderMathInElement) {
+    renderMathInElement(el, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      throwOnError: false
+    });
+  }
+}
 </script>
+
 
 
 </body>
