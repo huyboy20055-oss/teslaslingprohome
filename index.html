@@ -2815,7 +2815,7 @@ function askGemini(q){
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({q: q})
   }).then(function(r){return r.json()}).then(function(d){
-    return d.reply || d.text || 'Gemini chưa trả lời được, bạn thử lại nhé 🐭';
+    return d.reply || d.text || ('Lỗi: ' + JSON.stringify(d).slice(0,250));
   }).catch(function(){return 'Không kết nối được Gemini 😴'});
 }
 /* ---------- gửi tin của bot ---------- */
