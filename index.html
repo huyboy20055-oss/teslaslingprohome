@@ -3431,7 +3431,41 @@ function cleanChatDom() {
   }
 }
 setInterval(cleanChatDom, 500);
+</script> <div id="giftBox" style="display:flex;gap:8px;margin:10px 0;">
+  <input id="giftInput" type="text" placeholder="Nhập mã code..." style="flex:1;padding:8px;">
+  <button id="giftBtn" type="button">Nhận thưởng</button>
+</div>
+<div id="giftStatus"></div>
+<script src="./redeem-codes.js"></script>
+<script>
+(function () {
+  var input = document.getElementById("giftInput");
+  var btn = document.getElementById("giftBtn");
+  var status = document.getElementById("giftStatus");
+  if (!input || !btn || !status) return;
+
+  btn.addEventListener("click", function () {
+    var code = (input.value || "").trim().toUpperCase();
+    var map = window.REWARD_CODES || {};
+    var used = JSON.parse(localStorage.getItem("used_gift_codes") || "[]");
+
+    if (!code) return (status.textContent = "Bạn chưa nhập mã.");
+    if (used.indexOf(code) !== -1) return (status.textContent = "Mã này đã được dùng.");
+    if (!map[code]) return (status.textContent = "Mã không đúng hoặc đã hết hạn.");
+
+    used.push(code);
+    localStorage.setItem("used_gift_codes", JSON.stringify(used));
+
+    var current = Number(localStorage.getItem("chuot_diamonds") || "0");
+    var next = current + Number(map[code].reward || 0);
+    localStorage.setItem("chuot_diamonds", String(next));
+
+    status.textContent = "Thành công! Nhận " + map[code].label + " (Tổng: " + next + ").";
+    input.value = "";
+  });
+})();
 </script>
+
 
 
 
