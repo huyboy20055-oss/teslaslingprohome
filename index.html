@@ -3457,69 +3457,65 @@ function cleanChatDom() {
     right: 12px !important;
     z-index: 2147483647 !important;
   }
-</style>
-
-<div id="giftBox" style="display:none;align-items:center;gap:6px;background:#18181b;border:1px solid #52525b;border-radius:10px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,0.6);">
-  <input id="giftInput" type="text" placeholder="Nhập mã code..." style="flex:1;min-width:0;padding:8px 10px;border-radius:6px;border:1px solid #52525b;background:#09090b;color:#fff;font-size:14px;">
-  <button id="giftBtn" type="button" style="padding:8px 12px;border-radius:6px;background:#22c55e;color:#000;border:none;font-weight:700;font-size:14px;">Nhận</button>
-</div>
-<div id="giftStatus" style="display:none;background:#18181b;color:#fff;padding:8px 10px;border-radius:8px;font-size:13px;border:1px solid #52525b;"></div>
-
-<script src="./redeem-codes.js"></script>
+</style> <script src="./redeem-codes.js"></script>
 <script>
 (function () {
-  var openBtn = document.getElementById("giftOpenBtn");
-  var giftBox = document.getElementById("giftBox");
-  var input = document.getElementById("giftInput");
-  var btn = document.getElementById("giftBtn");
-  var status = document.getElementById("giftStatus");
-  if (!input || !btn || !status) return;
+  var openBtn = $("giftOpenBtn"), box = $("giftBox"), input = $("giftInput"),
+      btn = $("giftBtn"), status = $("giftStatus");
 
-  function showStatus(msg) {
+  function show(msg) {
     status.textContent = msg;
     status.classList.add("gift-open");
   }
-    if (openBtn && giftBox) {
-    openBtn.addEventListener("click", function () {
-      var opened = giftBox.classList.toggle("gift-open");
-      if (opened) {
-        var host = document.querySelector("dialog[open]") || document.documentElement;
-        if (giftBox.parentElement !== host) host.appendChild(giftBox);
-        if (status.parentElement !== host) host.appendChild(status);
-        input.focus();
-      } else {
-        status.classList.remove("gift-open");
-      }
+
+  openBtn.onclick = function () {
+    if (box.classList.toggle("gift-open")) input.focus();
+    else status.classList.remove("gift-open");
+  };
+
+  // Hiện số phô mai thật ở đầu trang Điểm
+  var card = document.createElement("div");
+  card.className = "glass card";
+  card.innerHTML = '<div class="hd" style="margin:0"><h2>Phô mai của bạn</h2><div class="pts">🧀 <span id="myCheese">0</span></div></div>';
+  $("shop").closest(".inner").prepend(card);
+
+  var timer = setInterval(function () {
+    if (!me || !db) return;
+    clearInterval(timer);
+    db.ref("points/" + me).on("value", function (s) {
+      $("myCheese").textContent = (s.val() || 0).toLocaleString("vi-VN");
     });
-  }
-  btn.addEventListener("click", function () {
-    var code = (input.value || "").trim().toUpperCase();
-    var map = window.REWARD_CODES || {};
-    var accountId = String(window.CURRENT_USER_ID || localStorage.getItem("chuot_user_id") || "guest");
+  }, 800);
 
-    var usedByUser = JSON.parse(localStorage.getItem("used_gift_codes_by_user") || "{}");
-    var used = Array.isArray(usedByUser[accountId]) ? usedByUser[accountId] : [];
+  btn.onclick = async function () {
+    var code = input.value.trim().toUpperCase();
+    if (!window.REWARD_CODES) return show("Không tải được file redeem-codes.js");
+    if (!me || !db) return show("Bạn cần đăng nhập.");
+    var item = window.REWARD_CODES[code];
+    if (!item) return show("Mã không đúng hoặc đã hết hạn.");
 
-    if (!code) return showStatus("Bạn chưa nhập mã.");
-    if (used.indexOf(code) !== -1) return showStatus("Tài khoản này đã dùng mã này rồi.");
-    if (!map[code]) return showStatus("Mã không đúng hoặc đã hết hạn.");
+    btn.disabled = true;
+    show("Đang nhận...");
+    try {
+      var used = await T(db.ref("redeemed/" + me + "/" + code).once("value"));
+      if (used.exists()) return show("Tài khoản này đã dùng mã này rồi.");
 
-    used.push(code);
-    usedByUser[accountId] = used;
-    localStorage.setItem("used_gift_codes_by_user", JSON.stringify(usedByUser));
+      var add = firebase.database.ServerValue.increment(item.reward);
+      var up = {};
+      up["redeemed/" + me + "/" + code] = TS();
+      up["points/" + me] = add;
+      up["earned/" + me] = add;
+      await T(db.ref().update(up));
 
-    var current = Number(localStorage.getItem("chuot_cheese") || "0");
-    var next = current + Number(map[code].reward || 0);
-    localStorage.setItem("chuot_cheese", String(next));
-             var rewardNum = Number(map[code].reward || 0);
-    if (typeof addPoints === "function") {
-      addPoints(rewardNum);
-    } else if (window.db && window.me) {
-      window.db.ref("points/" + window.me).transaction(function (c) { return (c || 0) + rewardNum; });
+      var s = await T(db.ref("points/" + me).once("value"));
+      show("Nhận " + item.label + " thành công! Bạn có " + s.val().toLocaleString("vi-VN") + " 🧀");
+      input.value = "";
+    } catch (e) {
+      show(explain(e));
+    } finally {
+      btn.disabled = false;
     }
-    showStatus("Thành công! Nhận " + map[code].label + " (Tổng: " + next.toLocaleString("vi-VN") + " phô mai).");
-    input.value = "";
-  });
+  };
 })();
 </script>
 </body>
