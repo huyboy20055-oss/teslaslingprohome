@@ -3444,7 +3444,7 @@ function cleanChatDom() {
   #giftBox.gift-open {
     display: flex !important;
     position: fixed !important;
-    top: 64px !important;
+    top: 120px !important;
     left: 12px !important;
     right: 12px !important;
     z-index: 2147483647 !important;
@@ -3452,7 +3452,7 @@ function cleanChatDom() {
   #giftStatus.gift-open {
     display: block !important;
     position: fixed !important;
-    top: 116px !important;
+    top: 172px !important;
     left: 12px !important;
     right: 12px !important;
     z-index: 2147483647 !important;
@@ -3479,15 +3479,19 @@ function cleanChatDom() {
     status.textContent = msg;
     status.classList.add("gift-open");
   }
-
-  if (openBtn && giftBox) {
+    if (openBtn && giftBox) {
     openBtn.addEventListener("click", function () {
       var opened = giftBox.classList.toggle("gift-open");
-      if (!opened) status.classList.remove("gift-open");
-      if (opened) input.focus();
+      if (opened) {
+        var host = document.querySelector("dialog[open]") || document.documentElement;
+        if (giftBox.parentElement !== host) host.appendChild(giftBox);
+        if (status.parentElement !== host) host.appendChild(status);
+        input.focus();
+      } else {
+        status.classList.remove("gift-open");
+      }
     });
   }
-
   btn.addEventListener("click", function () {
     var code = (input.value || "").trim().toUpperCase();
     var map = window.REWARD_CODES || {};
