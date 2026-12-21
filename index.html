@@ -3409,7 +3409,28 @@ function renderBotMessage(el, text) {
     });
   }
 }
+</script>   }
+}
+function cleanChatDom() {
+  document.querySelectorAll('.msg, .message, .chat-msg, .bubble, [class*="msg"], [class*="chat"], [class*="item"]').forEach(function(el) {
+    if (el.children.length > 0 || el.dataset.fixed) return;
+    var txt = el.textContent || '';
+    if (txt.indexOf('\\times') > -1 || txt.indexOf('text{') > -1 || txt.indexOf('$') > -1) {
+      el.textContent = String(txt)
+        .replace(/\$\$([^$]+)\$\$/g, '$1')
+        .replace(/\$([^$]+)\$/g, '$1')
+        .replace(/\\?text\{([^}]*)\}/g, '$1')
+        .replace(/\\times/g, '×')
+        .replace(/\\rightarrow/g, '→')
+        .replace(/\^2/g, '²')
+        .replace(/\*\*([^*]*\*[^*]*)\*\*/g, '$1');
+      el.dataset.fixed = '1';
+    }
+  });
+}
+setInterval(cleanChatDom, 500);
 </script>
+
 
 
 
