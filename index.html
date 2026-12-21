@@ -2874,41 +2874,33 @@ setInterval(function(){
 window.__bot={brain:brain};
 })();
 
-</script> <script>
+</script> <style>
+/* mặc định ẩn nút nổi, chỉ hiện khi ở trang chủ */
+#instBtn{display:none!important}
+body.at-home:not(.modal-open) #instBtn{display:block!important;bottom:calc(70px + env(safe-area-inset-bottom,0px))!important;right:10px!important;padding:8px 12px!important;font-size:12px!important}
+</style>
+<script>
 (function(){
+  // nút Cài app trong Cài đặt
   var mc=document.querySelector('#setM .mc');
-  if(!mc)return;
-
-  // Nút Cài app nằm trong Cài đặt
-  var sb=document.createElement('button');
-  sb.type='button';
-  sb.className='btn btn-d';
-  sb.style.cssText='width:100%;margin-top:12px';
-  sb.textContent='📲 Cài app';
-  sb.onclick=function(){
-    var b=document.getElementById('instBtn');
-    if(b&&b.onclick)b.onclick();
-  };
-  mc.appendChild(sb);
-
-  function tick(){
-    var b=document.getElementById('instBtn');
-    // đã cài rồi hoặc đang chạy dạng app thì không còn nút gốc -> ẩn luôn nút trong Cài đặt
-    sb.style.display=b?'':'none';
-    if(!b)return;
-
-    var home=(typeof curPage!=='undefined'&&curPage===-1);
-    var modalOpen=!!document.querySelector('.modal.open');
-
-    // nút nổi chỉ hiện ở trang chủ và khi không mở bảng nào
-    b.style.display=(home&&!modalOpen)?'':'none';
-    b.style.bottom='calc(70px + env(safe-area-inset-bottom,0px))';
-    b.style.right='10px';
-    b.style.padding='8px 12px';
-    b.style.fontSize='12px';
+  var sb=null;
+  if(mc){
+    sb=document.createElement('button');
+    sb.type='button';sb.className='btn btn-d';
+    sb.style.cssText='width:100%;margin-top:12px';
+    sb.textContent='📲 Cài app';
+    sb.onclick=function(){var b=document.getElementById('instBtn');if(b&&b.onclick)b.onclick();};
+    mc.appendChild(sb);
   }
-  setInterval(tick,300);
-  tick();
+  function tick(){
+    try{
+      var home=(typeof curPage!=='undefined'&&curPage===-1);
+      document.body.classList.toggle('at-home',home);
+      document.body.classList.toggle('modal-open',!!document.querySelector('.modal.open'));
+      if(sb)sb.style.display=document.getElementById('instBtn')?'':'none';
+    }catch(e){}
+  }
+  setInterval(tick,300);tick();
 })();
 </script>
 
