@@ -2806,7 +2806,7 @@ function brain(raw){
   if(has(t,['buon','chan','met'])&&t.length<40)return 'Nghe có vẻ bạn hơi mệt. Thử chơi một ván game nhỏ hoặc nghe mình kể chuyện cười nhé? Gõ "kể chuyện cười" 🐭';
   if(has(t,['ngu'])&&has(t,['bot','may']))return 'Mình chỉ là bot nhỏ thôi, đang cố gắng học thêm đây 🥲';
   return '__FALLBACK__';
-  var BOT_API = 'https://workers.dev';
+  var BOT_API = 'https://' + 'chuotbot.hangiahuy537.workers.dev';
 function askGemini(q){
   return fetch(BOT_API, {
     method: 'POST',
