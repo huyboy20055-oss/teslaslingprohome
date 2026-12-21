@@ -2511,6 +2511,25 @@ window.hdr=function(){_h();if(!active&&grid.classList.contains('zc-mode')){mode(
 setInterval(zRender,5000);
 zRender();
 })();
+   </script> <script>
+(function(){
+  var pfS=document.getElementById('pfS'), busy=false;
+  function who(){
+    var n=document.getElementById('pfN').textContent;
+    return Object.keys(U).filter(function(u){return n.indexOf(dn(u))===0})
+      .sort(function(a,b){return dn(b).length-dn(a).length})[0];
+  }
+  new MutationObserver(function(){
+    if(busy||!pfS.innerHTML)return;
+    var u=who(); if(!u||!db)return;
+    db.ref('points/'+u).once('value').then(function(s){
+      busy=true;
+      pfS.innerHTML+='<br>🧀 '+(s.val()||0).toLocaleString('en-US')+' phô mai'
+        +(U[u].sub?'<br>Tên phụ: '+esc(U[u].sub):'');
+      setTimeout(function(){busy=false},0);
+    });
+  }).observe(pfS,{childList:true});
+})();
    </script>
 </body>
 </html>
