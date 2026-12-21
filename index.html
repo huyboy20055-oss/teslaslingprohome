@@ -3438,63 +3438,63 @@ function cleanChatDom() {
     }
   }
 }
-setInterval(cleanChatDom, 500);
-</script> <div id="giftBox" style="display:flex;gap:8px;margin:10px 0;">
-  <input id="giftInput" type="text" placeholder="Nhập mã code..." style="flex:1;padding:8px;">
-  <button id="giftBtn" type="button">Nhận thưởng</button>
+  setInterval(cleanChatDom, 500);
+</script>
+
+<div id="giftBox" style="display:none;position:fixed;top:64px;left:12px;right:12px;z-index:2147483647;align-items:center;gap:6px;background:#18181b;border:1px solid #52525b;border-radius:10px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,0.6);">
+  <input id="giftInput" type="text" placeholder="Nhập mã code..." style="flex:1;min-width:0;padding:8px 10px;border-radius:6px;border:1px solid #52525b;background:#09090b;color:#fff;font-size:14px;">
+  <button id="giftBtn" type="button" style="padding:8px 12px;border-radius:6px;background:#22c55e;color:#000;border:none;font-weight:700;font-size:14px;">Nhận</button>
 </div>
-<div id="giftStatus"></div>
+<div id="giftStatus" style="display:none;position:fixed;top:116px;left:12px;right:12px;z-index:2147483647;background:#18181b;color:#fff;padding:8px 10px;border-radius:8px;font-size:13px;border:1px solid #52525b;"></div>
+
 <script src="./redeem-codes.js"></script>
 <script>
 (function () {
-    var input = document.getElementById("giftInput");
+  var openBtn = document.getElementById("giftOpenBtn");
+  var giftBox = document.getElementById("giftBox");
+  var input = document.getElementById("giftInput");
   var btn = document.getElementById("giftBtn");
   var status = document.getElementById("giftStatus");
   if (!input || !btn || !status) return;
+
+  function showStatus(msg) {
+    status.style.display = "block";
+    status.textContent = msg;
+  }
+
+  if (openBtn && giftBox) {
+    openBtn.addEventListener("click", function () {
+      var isHidden = !giftBox.style.display || giftBox.style.display === "none";
+      giftBox.style.display = isHidden ? "flex" : "none";
+      if (!isHidden) status.style.display = "none";
+      if (isHidden) input.focus();
+    });
+  }
+
   btn.addEventListener("click", function () {
     var code = (input.value || "").trim().toUpperCase();
     var map = window.REWARD_CODES || {};
-
-    var accountId = String(
-      window.CURRENT_USER_ID ||
-      localStorage.getItem("chuot_user") ||
-      "guest"
-    ).trim().toLowerCase();
+    var accountId = String(window.CURRENT_USER_ID || localStorage.getItem("chuot_user_id") || "guest");
 
     var usedByUser = JSON.parse(localStorage.getItem("used_gift_codes_by_user") || "{}");
     var used = Array.isArray(usedByUser[accountId]) ? usedByUser[accountId] : [];
 
-    if (!code) return (status.textContent = "Bạn chưa nhập mã.");
-    if (used.indexOf(code) !== -1) return (status.textContent = "Tài khoản này đã dùng mã này rồi.");
-    if (!map[code]) return (status.textContent = "Mã không đúng hoặc đã hết hạn.");
+    if (!code) return showStatus("Bạn chưa nhập mã.");
+    if (used.indexOf(code) !== -1) return showStatus("Tài khoản này đã dùng mã này rồi.");
+    if (!map[code]) return showStatus("Mã không đúng hoặc đã hết hạn.");
 
     used.push(code);
     usedByUser[accountId] = used;
     localStorage.setItem("used_gift_codes_by_user", JSON.stringify(usedByUser));
+
     var current = Number(localStorage.getItem("chuot_cheese") || "0");
     var next = current + Number(map[code].reward || 0);
     localStorage.setItem("chuot_cheese", String(next));
 
-    status.textContent = "Thành công! Nhận " + map[code].label + " (Tổng: " + next.toLocaleString("vi-VN") + " phô mai).";
+    showStatus("Thành công! Nhận " + map[code].label + " (Tổng: " + next.toLocaleString("vi-VN") + " phô mai).");
     input.value = "";
   });
-})(); 
-    (function () {
-  var openBtn = document.getElementById("giftOpenBtn");
-  var giftBox = document.getElementById("giftBox");
-  var giftInput = document.getElementById("giftInput");
-  var giftStatus = document.getElementById("giftStatus");
-  if (!openBtn || !giftBox) return;
-
-  openBtn.addEventListener("click", function () {
-    var show = giftBox.style.display === "none";
-    giftBox.style.display = show ? "flex" : "none";
-    if (!show && giftStatus) giftStatus.style.display = "none";
-    if (show && giftInput) giftInput.focus();
-  });
 })();
-
 </script>
 </body>
 </html>
-
