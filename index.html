@@ -3439,38 +3439,39 @@ setInterval(cleanChatDom, 500);
 <script src="./redeem-codes.js"></script>
 <script>
 (function () {
-  var input = document.getElementById("giftInput");
+    var input = document.getElementById("giftInput");
   var btn = document.getElementById("giftBtn");
   var status = document.getElementById("giftStatus");
   if (!input || !btn || !status) return;
-
   btn.addEventListener("click", function () {
     var code = (input.value || "").trim().toUpperCase();
     var map = window.REWARD_CODES || {};
-    var used = JSON.parse(localStorage.getItem("used_gift_codes") || "[]");
+
+    var accountId = String(
+      window.CURRENT_USER_ID ||
+      localStorage.getItem("chuot_user") ||
+      "guest"
+    ).trim().toLowerCase();
+
+    var usedByUser = JSON.parse(localStorage.getItem("used_gift_codes_by_user") || "{}");
+    var used = Array.isArray(usedByUser[accountId]) ? usedByUser[accountId] : [];
 
     if (!code) return (status.textContent = "Bạn chưa nhập mã.");
-    if (used.indexOf(code) !== -1) return (status.textContent = "Mã này đã được dùng.");
+    if (used.indexOf(code) !== -1) return (status.textContent = "Tài khoản này đã dùng mã này rồi.");
     if (!map[code]) return (status.textContent = "Mã không đúng hoặc đã hết hạn.");
 
     used.push(code);
-    localStorage.setItem("used_gift_codes", JSON.stringify(used));
-
-    var current = Number(localStorage.getItem("chuot_diamonds") || "0");
+    usedByUser[accountId] = used;
+    localStorage.setItem("used_gift_codes_by_user", JSON.stringify(usedByUser));
+    var current = Number(localStorage.getItem("chuot_cheese") || "0");
     var next = current + Number(map[code].reward || 0);
-    localStorage.setItem("chuot_diamonds", String(next));
+    localStorage.setItem("chuot_cheese", String(next));
 
-    status.textContent = "Thành công! Nhận " + map[code].label + " (Tổng: " + next + ").";
+    status.textContent = "Thành công! Nhận " + map[code].label + " (Tổng: " + next.toLocaleString("vi-VN") + " phô mai).";
     input.value = "";
   });
 })();
 </script>
-
-
-
-
-
-
 </body>
 </html>
 
