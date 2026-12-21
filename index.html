@@ -2805,8 +2805,10 @@ function brain(raw){
   if(has(t,['yeu','thuong','love'])&&has(t,['ban','may','bot','chuot']))return pick(['Hihi mình cũng quý bạn lắm 🐭💛','Cảm ơn bạn! Mình là bot nên chỉ yêu phô mai thôi 🧀😆']);
   if(has(t,['buon','chan','met'])&&t.length<40)return 'Nghe có vẻ bạn hơi mệt. Thử chơi một ván game nhỏ hoặc nghe mình kể chuyện cười nhé? Gõ "kể chuyện cười" 🐭';
   if(has(t,['ngu'])&&has(t,['bot','may']))return 'Mình chỉ là bot nhỏ thôi, đang cố gắng học thêm đây 🥲';
-  return '__FALLBACK__';
-  var BOT_API = 'https://' + 'chuotbot.hangiahuy537.workers.dev';
+    return '__FALLBACK__';
+}
+
+var BOT_API = 'https://chuotbot.hangiahuy537.workers.dev';
 function askGemini(q){
   return fetch(BOT_API, {
     method: 'POST',
@@ -2821,7 +2823,7 @@ function say(path,text,notifyMe){
   var key=db.ref(path).push().key,t=clock(),up={};
   up[path+'/'+key]={s:BOT,text:String(text).slice(0,2000),time:t,ts:TS()};
   if(notifyMe)up['notifs/'+me+'/'+key]={from:BOT,k:'dm',cid:BOT,text:String(text).slice(0,80),ts:TS(),time:t};
-  return db.ref().update(up).catch(function(e){toast(explain(e))})}
+      return db.ref().update(up).catch(function(e){toast(explain(e))})}
 function answer(path,raw,notifyMe){
   var out;try{out=brain(raw);if(typeof out==='function')out=out()}catch(e){out='__FALLBACK__'}
   Promise.resolve(out).then(function(txt){
