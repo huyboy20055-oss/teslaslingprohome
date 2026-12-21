@@ -3511,11 +3511,7 @@ function cleanChatDom() {
     var current = Number(localStorage.getItem("chuot_cheese") || "0");
     var next = current + Number(map[code].reward || 0);
     localStorage.setItem("chuot_cheese", String(next));
-        document.querySelectorAll("*").forEach(function (el) {
-      if (el.children.length === 0 && /phô mai/i.test(el.textContent || "")) {
-        el.textContent = el.textContent.replace(/[\d.,]+(?=\s*phô mai)/i, next.toLocaleString("vi-VN"));
-      }
-    });
+         if (typeof addPoints === "function") addPoints(Number(map[code].reward || 0));
     showStatus("Thành công! Nhận " + map[code].label + " (Tổng: " + next.toLocaleString("vi-VN") + " phô mai).");
     input.value = "";
   });
