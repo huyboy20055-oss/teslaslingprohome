@@ -2706,7 +2706,161 @@ var st=$('shOpen')&&$('shOpen').closest('.card')&&$('shOpen').closest('.card').q
 if(st)st.textContent+=' · Viền avatar '+PRICE+' 💎';
 })();
 
+</script> <script>
+(function(){
+if(window.__chuotbot)return;
+var BOT='chuotbot',AV_NAME='Chuột Bot';
+var $=function(i){return document.getElementById(i)};
+if(!$('msgs')||!$('comp'))return; /* chỉ chạy bên trong ChuộtChat */
+window.__chuotbot=1;
+
+/* ---------- tiện ích ---------- */
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ').trim()}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function has(t,words){return words.some(function(w){return new RegExp('(^|[^a-z0-9])'+w+'([^a-z0-9]|$)').test(t)})}
+function myName(){try{var n=localStorage.getItem('cc_botname_'+me);if(n)return n}catch(e){}return nameOf(me)}
+
+var JOKES=[
+ 'Tại sao chuột không bao giờ đi muộn? Vì nó luôn "chạy" đúng giờ 🐭',
+ 'Hai con chuột gặp nhau. Một con nói: "Dạo này mình tăng cân quá". Con kia: "Vì cậu cứ ăn phô mai lúc nửa đêm hả?" 🧀',
+ 'Máy tính bị chuột cắn dây, nên nó... mất kết nối với cuộc sống 💻',
+ 'Hỏi: Loại phô mai nào không thuộc về bạn? Đáp: Phô mai của người khác 🧀',
+ 'Thầy hỏi: "Em hãy đặt câu với từ \'tuy nhiên\'". Trò: "Tuy nhiên là một từ rất dài ạ" 😅',
+ 'Tại sao sách toán luôn buồn? Vì nó có quá nhiều bài toán cần giải quyết 📘',
+ 'Con gì đập thì khỏe, không đập thì chết? Con tim ❤️'];
+var FACTS=[
+ 'Răng cửa của chuột mọc liên tục suốt đời, nên chúng phải gặm đồ vật để mài mòn răng 🐭',
+ 'Mật ong bảo quản kín gần như không bao giờ bị hỏng 🍯',
+ 'Bạch tuộc có 3 quả tim 🐙',
+ 'Một ngày trên Sao Kim dài hơn một năm của chính nó 🪐',
+ 'Chuột con trong tiếng Anh gọi là "pup" 🐭',
+ 'Chuột là loài bơi lội khá giỏi 🏊',
+ 'Có hàng trăm loại phô mai khác nhau trên thế giới 🧀'];
+
+var HELP='Mình là Chuột Bot 🤖🐭, bạn có thể thử:\n'+
+ '• chào / khỏe không / bạn là ai\n• mấy giờ · hôm nay ngày mấy\n• kể chuyện cười · sự thật thú vị\n'+
+ '• tính 12*5+3\n• tung xu · xúc xắc\n• kéo / búa / bao (chơi oẳn tù tì)\n• đoán số (trò đoán số 1-100)\n'+
+ '• điểm của tôi · xếp hạng · ai online\n• chơi game gì · viền avatar\n• tên tôi là ... (mình sẽ nhớ tên bạn)';
+
+var guess=null;
+
+/* ---------- bộ não ---------- */
+function brain(raw){
+  var t=norm(raw),name=myName(),m;
+  if(!t)return 'Bạn nói gì mình chưa nghe rõ 😅 gõ "giúp" để xem mình làm được gì nhé.';
+
+  /* đang chơi đoán số */
+  if(guess&&/^\d{1,3}$/.test(t)){
+    var n=+t;guess.n++;
+    if(n===guess.v){var c=guess.n;guess=null;return '🎉 Đúng rồi! Số đó là '+n+', bạn đoán trúng sau '+c+' lần.'}
+    if(guess.n>=8){var v=guess.v;guess=null;return 'Hết 8 lượt rồi 😢 Số mình nghĩ là '+v+'. Gõ "đoán số" để chơi lại.'}
+    return (n<guess.v?'Cao hơn nữa ⬆️':'Thấp hơn nữa ⬇️')+' (đã đoán '+guess.n+'/8)'}
+  if(guess&&has(t,['thoat','thua','bo cuoc'])){var v2=guess.v;guess=null;return 'Ok, số mình nghĩ là '+v2+'.'}
+
+  /* oẳn tù tì */
+  if(/^(ra )?(keo|bua|bao)$/.test(t)){
+    var u=t.replace('ra ',''),b=pick(['keo','bua','bao']),ic={keo:'✌️ kéo',bua:'✊ búa',bao:'🖐️ bao'};
+    var win={keo:'bao',bua:'keo',bao:'bua'};
+    var r=u===b?'Hòa rồi! 🤝':(win[u]===b?'Bạn thắng! 🎉':'Mình thắng! 😎');
+    return 'Bạn ra '+ic[u]+', mình ra '+ic[b]+'. '+r}
+
+  /* nhớ tên */
+  m=raw.match(/(?:tên (?:tôi|mình|tớ|em) là|gọi (?:tôi|mình|tớ|em) là)\s+(.{1,24})/i);
+  if(m){var nn=m[1].replace(/[<>&]/g,'').trim();try{localStorage.setItem('cc_botname_'+me,nn)}catch(e){}return 'Rất vui được gặp '+nn+'! Mình sẽ nhớ tên này 🐭'}
+
+  /* tính toán */
+  var ex=raw.toLowerCase().replace(/tính|bằng mấy|bằng bao nhiêu|bằng|kết quả|=|\?/g,' ')
+    .replace(/(\d)\s*[x×]\s*(?=[\d(])/g,'$1*').replace(/÷/g,'/').replace(/(\d),(\d)/g,'$1.$2').replace(/\^/g,'**').trim();
+  if(/^[\d+\-*/().%\s]+$/.test(ex)&&/\d/.test(ex)&&/[+\-*/%]/.test(ex.replace(/^[-+\s]+/,''))){
+    try{var val=Function('"use strict";return ('+ex+')')();
+      if(typeof val==='number'){if(!isFinite(val))return 'Kết quả không xác định hoặc quá lớn 🤯';return ex.replace(/\s+/g,'').replace(/\*\*/g,'^')+' = '+(+val.toFixed(8))}}catch(e){return 'Phép tính này mình chưa hiểu, thử lại kiểu "tính 12*5+3" nhé.'}}
+
+  /* từ khóa */
+  if(has(t,['giup','lenh','help','menu','huong dan'])||t==='?')return HELP;
+  if(has(t,['cam on','thanks','thank you','tks']))return pick(['Không có gì đâu '+name+' 🐭','Hihi, giúp được bạn là vui rồi 🧀','Luôn sẵn sàng nha!']);
+  if(has(t,['tam biet','bye','bai bai','ngu ngon']))return pick(['Tạm biệt '+name+', hẹn gặp lại 🐭','Ngủ ngon nhé, mơ thấy phô mai 🧀','Bye bye! Nhớ quay lại chơi nha 👋']);
+  if(has(t,['ban la ai','may la ai','ten gi','la ai'])&&!has(t,['toi la ai']))return 'Mình là Chuột Bot 🤖🐭, trợ lý nhỏ sống trong ChuộtChat. Mình biết trò chuyện, tính toán, kể chuyện cười và chơi vài trò nhỏ. Gõ "giúp" để xem nhé!';
+  if(has(t,['khoe khong','the nao','dao nay','co khoe','khoe ko']))return pick(['Mình khỏe lắm, vừa gặm xong miếng phô mai 🧀 Còn '+name+' thì sao?','Khỏe re! Cảm ơn bạn đã hỏi 🐭']);
+  if(has(t,['xin chao','chao','hello','hi','hey','alo','halo','e oi','oi'])&&t.length<24)return pick(['Chào '+name+'! 🐭','Hello '+name+'! Hôm nay bạn thế nào?','Chào bạn! Mình là Chuột Bot, gõ "giúp" để xem mình làm được gì nhé 🤖']);
+  if(has(t,['may gio','bay gio la','gio roi','ngay may','ngay bao nhieu','thu may'])){
+    var d=new Date(),dd=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'][d.getDay()],p=function(x){return String(x).padStart(2,'0')};
+    return '🕒 Bây giờ là '+p(d.getHours())+':'+p(d.getMinutes())+', '+dd+', ngày '+p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()}
+  if(has(t,['chuyen cuoi','dua','joke','hai huoc','cuoi di','vui di']))return pick(JOKES);
+  if(has(t,['su that','biet khong','thu vi','kien thuc']))return pick(FACTS);
+  if(has(t,['tung xu','sap ngua','dong xu','coin']))return pick(['🪙 Mặt ngửa!','🪙 Mặt sấp!']);
+  if(has(t,['xuc xac','dice','tung xuc']))return '🎲 Bạn tung được: '+(1+Math.floor(Math.random()*6));
+  if(has(t,['doan so'])){guess={v:1+Math.floor(Math.random()*100),n:0};return 'Mình đang nghĩ một số từ 1 đến 100 🤔 Bạn có 8 lượt, cứ gõ số để đoán nhé!'}
+  if(has(t,['choi game','game gi','tro choi','game nao']))return 'Trang 🎮 Điểm có 4 game: Chuột Bay, Rắn Chuột Săn Phô Mai, Chuột Chạy Vượt Bẫy và Cờ Vua Online. Chơi để kiếm 🧀, đổi sang 💎 rồi mua icon hoặc viền avatar!';
+  if(has(t,['vien','khung avatar','khung avt','cua hang','shop','balo'])){return 'Vào trang 🎮 Điểm, mở 🛍️ Cửa hàng icon rồi chọn tab 🖼️ Viền avt (100 💎/viền). Mua xong vào 🎒 Balo để trang bị, tháo hoặc bán lại (nhận 10%).'}
+  if(has(t,['ai online','ai dang online','online khong','ai on']))return function(){
+    var L=Object.keys(U).filter(function(u){return u!==BOT&&online(u)}).map(function(u){return (u===me?'• '+dn(u)+' (bạn)':'• '+dn(u))});
+    return L.length?'🟢 Đang online:\n'+L.join('\n'):'Hiện chưa thấy ai online 😴'};
+  if(has(t,['xep hang','top','bang xep hang','online lau'])&&!has(t,['diem','pho mai']))return function(){
+    var L=Object.keys(U).filter(function(u){return u!==BOT}).sort(function(a,b){return ((P[b]||{}).sec||0)-((P[a]||{}).sec||0)}).slice(0,3);
+    return '⭐ Top thời gian online:\n'+L.map(function(u,i){return (['🥇','🥈','🥉'][i])+' '+dn(u)+' · '+fmt((P[u]||{}).sec)}).join('\n')};
+  if(has(t,['diem','pho mai','cheese','xep hang diem'])){return function(){
+    return db.ref('points').once('value').then(function(s){
+      var v=s.val()||{},ids=Object.keys(U).filter(function(u){return u!==BOT}).sort(function(a,b){return (v[b]||0)-(v[a]||0)}),mine=v[me]||0,rk=ids.indexOf(me)+1;
+      return '🧀 Bạn đang có '+mine.toLocaleString('en-US')+' điểm phô mai'+(rk?', hạng #'+rk+'/'+ids.length:'')+'.\nTop 1: '+(ids[0]?dn(ids[0])+' · 🧀 '+(v[ids[0]]||0).toLocaleString('en-US'):'chưa có')})}}
+  if(has(t,['yeu','thuong','love'])&&has(t,['ban','may','bot','chuot']))return pick(['Hihi mình cũng quý bạn lắm 🐭💛','Cảm ơn bạn! Mình là bot nên chỉ yêu phô mai thôi 🧀😆']);
+  if(has(t,['buon','chan','met'])&&t.length<40)return 'Nghe có vẻ bạn hơi mệt. Thử chơi một ván game nhỏ hoặc nghe mình kể chuyện cười nhé? Gõ "kể chuyện cười" 🐭';
+  if(has(t,['ngu'])&&has(t,['bot','may']))return 'Mình chỉ là bot nhỏ thôi, đang cố gắng học thêm đây 🥲';
+  return pick(['Mình chưa hiểu ý này lắm 😅 Gõ "giúp" để xem danh sách mình làm được nhé.','Hmm, câu này khó quá 🤔 Bạn thử "giúp" hoặc "kể chuyện cười" xem.','Mình là bot luật nên chỉ hiểu một số câu nhất định thôi 🐭 Gõ "giúp" nhé!'])}
+
+/* ---------- gửi tin của bot ---------- */
+function say(path,text,notifyMe){
+  var key=db.ref(path).push().key,t=clock(),up={};
+  up[path+'/'+key]={s:BOT,text:String(text).slice(0,600),time:t,ts:TS()};
+  if(notifyMe)up['notifs/'+me+'/'+key]={from:BOT,k:'dm',cid:BOT,text:String(text).slice(0,80),ts:TS(),time:t};
+  return db.ref().update(up).catch(function(e){toast(explain(e))})}
+function answer(path,raw,notifyMe){
+  var out;try{out=brain(raw);if(typeof out==='function')out=out()}catch(e){out='Có lỗi nhỏ xảy ra, bạn thử lại nhé 🐭'}
+  Promise.resolve(out).then(function(txt){
+    setTimeout(function(){say(path,txt,notifyMe)},500+Math.random()*700)})}
+
+/* chặn hàm push gốc: sau khi bạn nhắn cho bot (hoặc @bot trong nhóm) thì bot trả lời */
+var _push=window.push;
+window.push=function(o){
+  var a=active,isBot=a&&a.k==='dm'&&a.id===BOT,isGrp=a&&a.k==='group'&&o&&o.text&&/(^|\s)@(bot|chuotbot|chuot bot)\b/i.test(o.text),path=a?'msgs/'+ckey():'';
+  _push(o);
+  if(!o||!o.text||!a)return;
+  if(isBot)answer(path,o.text,true);
+  else if(isGrp)answer(path,o.text.replace(/@(chuot ?bot|bot)/ig,' '),false)};
+
+/* ---------- tạo tài khoản bot + kết bạn tự động ---------- */
+function makeAvatar(){
+  var c=document.createElement('canvas');c.width=c.height=128;var x=c.getContext('2d');
+  var g=x.createLinearGradient(0,0,128,128);g.addColorStop(0,'#3b3b52');g.addColorStop(1,'#0b0b12');x.fillStyle=g;x.fillRect(0,0,128,128);
+  x.font='72px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🤖',64,70);
+  return c.toDataURL('image/jpeg',.8)}
+var ready=false;
+function setup(){
+  if(ready||typeof me==='undefined'||!me||typeof db==='undefined'||!db||me===BOT)return;
+  ready=true;
+  db.ref('users/'+BOT).once('value').then(function(s){
+    var up={};
+    if(!s.exists()){up['users/'+BOT]={name:AV_NAME,sub:'trợ lý AI',avatar:makeAvatar(),badge:'🤖',created:TS()};up['auth/'+BOT]='locked'}
+    return Object.keys(up).length?db.ref().update(up):null
+  }).then(function(){
+    var flag='cc_botfriend_'+me,done=null;try{done=localStorage.getItem(flag)}catch(e){}
+    if(done)return;
+    var up={};up['friends/'+me+'/'+BOT]=true;up['friends/'+BOT+'/'+me]=true;
+    return db.ref().update(up).then(function(){
+      try{localStorage.setItem(flag,'1')}catch(e){}
+      return say('msgs/'+dmKey(me,BOT),'Chào '+nameOf(me)+'! Mình là Chuột Bot 🤖🐭 Hãy nhắn cho mình, hoặc gõ "giúp" để xem mình làm được gì nhé!',true)})
+  }).catch(function(e){ready=false;console.warn('bot',e)})}
+setInterval(setup,1000);
+
+/* bot luôn hiện online khi còn ai đó đang mở app */
+setInterval(function(){
+  if(typeof me==='undefined'||!me||typeof db==='undefined'||!db||document.hidden)return;
+  db.ref('presence/'+BOT).update({on:true,t:nowS()})},4000);
+
+window.__bot={brain:brain};
+})();
+
 </script>
+
 </body>
 </html>
 
