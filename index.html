@@ -3517,6 +3517,21 @@ function cleanChatDom() {
     }
   };
 })();
+</script> <style>
+  #giftBox { box-shadow: 0 10px 30px rgba(0,0,0,.7); }
+  #giftBox.gift-open { top: 64px !important; }
+  #giftStatus.gift-open { top: 118px !important; }
+  #giftInput { flex: 1; min-width: 0; font-size: 16px; }
+</style>
+<script>
+(function () {
+  var box = document.getElementById('giftBox');
+  var st = document.getElementById('giftStatus');
+  document.body.append(box, st);
+  document.getElementById('giftInput').onkeydown = function (e) {
+    if (e.key === 'Enter') document.getElementById('giftBtn').click();
+  };
+})();
 </script>
 </body>
 </html>
