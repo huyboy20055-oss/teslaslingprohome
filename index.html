@@ -3532,6 +3532,23 @@ function cleanChatDom() {
     if (e.key === 'Enter') document.getElementById('giftBtn').click();
   };
 })();
+</script> <script>
+(function(){
+  // 1. Tắt gửi mã, không cho mã hiện ra màn hình
+  window.sendCode = async function(){
+    throw new Error('Chức năng gửi mã đang tạm tắt.');
+  };
+
+  // 2. Chặn ảnh chứa mã độc trong tin nhắn
+  var cu = window.addMsg;
+  window.addMsg = function(m){
+    if (!m) return;
+    if (m.image && !/^data:image\/(jpeg|png|gif|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.image)) {
+      m = Object.assign({}, m, {image: '', text: '[Ảnh bị chặn]'});
+    }
+    cu(m);
+  };
+})();
 </script>
 </body>
 </html>
