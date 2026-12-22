@@ -1907,11 +1907,11 @@ var OBJ=L('📦 🏷️ 🪧 📪 📫 📬 📭 📮 📯 📜 📃 📄 📑 �
 var SYM=L('❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ☮️ ✝️ ☪️ 🕉️ ☸️ ✡️ 🔯 🕎 ☯️ ☦️ 🛐 ⛎ ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ 🆔 ⚛️ 🉑 ☢️ ☣️ 📴 📳 🈶 🈚 🈸 🈺 🈷️ ✴️ 🆚 💮 🉐 ㊙️ ㊗️ 🈴 🈵 🈹 🈲 🅰️ 🅱️ 🆎 🆑 🅾️ 🆘 ❌ ⭕ 🛑 ⛔ 📛 🚫 💯 💢 ♨️ 🚷 🚯 🚳 🚱 🔞 📵 🚭 ❗ ❕ ❓ ❔ ‼️ ⁉️ 🔅 🔆 〽️ ⚠️ 🚸 🔱 ⚜️ 🔰 ♻️ ✅ 🈯 💹 ❇️ ✳️ ❎ 🌐 💠 Ⓜ️ 🌀 💤 🏧 🚾 ♿ 🅿️ 🛗 🈳 🈂️ 🛂 🛃 🛄 🛅 🚹 🚺 🚼 ⚧️ 🚻 🚮 🎦 📶 🈁 🔣 ℹ️ 🔤 🔡 🔠 🆖 🆗 🆙 🆒 🆕 🆓 0️⃣ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ 🔟 🔢 #️⃣ *️⃣ ⏏️ ▶️ ⏸️ ⏯️ ⏹️ ⏺️ ⏭️ ⏮️ ⏩ ⏪ ⏫ ⏬ ◀️ 🔼 🔽 ➡️ ⬅️ ⬆️ ⬇️ ↗️ ↘️ ↙️ ↖️ ↕️ ↔️ ↪️ ↩️ ⤴️ ⤵️ 🔀 🔁 🔂 🔄 🔃 🎵 🎶 ➕ ➖ ➗ ✖️ 🟰 ♾️ 💲 💱 ™️ ©️ ®️ 〰️ ➰ ➿ 🔚 🔙 🔛 🔝 🔜 ✔️ ☑️ 🔘 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟤 🔺 🔻 🔸 🔹 🔶 🔷 🔳 🔲 ▪️ ▫️ ◾ ◽ ◼️ ◻️ 🟥 🟧 🟨 🟩 🟦 🟪 ⬛ ⬜ 🟫 🔈 🔇 🔉 🔊 🔔 🔕 📣 📢 👁️‍🗨️ 💬 💭 🗯️ ♠️ ♣️ ♥️ ♦️ 🃏 🎴 🀄 🕐 🕑 🕒 🕓 🕔 🕕 🕖 🕗 🕘 🕙 🕚 🕛 🕜 🕝 🕞 🕟 🕠 🕡 🕢 🕣 🕤 🕥 🕦 🕧 🇻🇳 🇯🇵 🇰🇷 🇨🇳 🇺🇸 🇬🇧 🇫🇷 🇩🇪 🇹🇭 🇸🇬 🇦🇺 🇨🇦 🇷🇺 🇮🇹 🇪🇸 🇧🇷 🇮🇳 🏁 🚩 🎌 🏴 🏳️ 🏳️‍🌈 🏳️‍⚧️ 🏴‍☠️');
 /* cur: 'c' = phô mai, 'g' = kim cương */
  var CATS=[
- {n:'😀 Mặt',l:'Khuôn mặt',p:50,cur:'g',s:FACE},
- {n:'🐶 Động vật',l:'Động vật',p:50,cur:'g',s:ANI},
- {n:'🌿 Thiên nhiên',l:'Thiên nhiên',p:50,cur:'g',s:NAT},
- {n:'📦 Đồ vật',l:'Đồ vật',p:50,cur:'g',s:OBJ},
- {n:'🚩 Ký hiệu',l:'Ký hiệu & cờ',p:50,cur:'g',s:SYM}];
+ {n:'😀 Mặt',l:'Khuôn mặt',p:10,cur:'g',s:FACE},
+ {n:'🐶 Động vật',l:'Động vật',p:10,cur:'g',s:ANI},
+ {n:'🌿 Thiên nhiên',l:'Thiên nhiên',p:10,cur:'g',s:NAT},
+ {n:'📦 Đồ vật',l:'Đồ vật',p:10,cur:'g',s:OBJ},
+ {n:'🚩 Ký hiệu',l:'Ký hiệu & cờ',p:10,cur:'g',s:SYM}];
 var ALL={};
 function idOf(e){return Array.from(e).map(function(c){return c.codePointAt(0).toString(16)}).join('-')}
 CATS.forEach(function(c){c.items=[];c.s.forEach(function(e){var id=idOf(e);if(ALL[id])return;var it={id:id,e:e,p:c.p,cur:c.cur,l:c.l};ALL[id]=it;c.items.push(it)})});
