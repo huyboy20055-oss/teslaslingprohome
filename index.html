@@ -4318,19 +4318,18 @@ function cleanChatDom() {
   }
   setInterval(injectIntoGameList, 800);
 })();
-</script> <script>
-/* Vá CombatNight v2 */
+</script> <style>
+#cnCanvas{z-index:0!important}
+#cnGame .cn-joy-zone,
+#cnGame .cn-ctrl-right{z-index:20!important;transform:translateZ(1px)}
+</style>
+<script>
+/* Vá CombatNight v3 */
 (function wait(){
   var $ = function(i){ return document.getElementById(i); };
-  var ov = $('cnOverlay'), cv = $('cnCanvas'), game = $('cnGame'), joy = $('cnJoy');
-  if (!ov || !cv || !game || !joy) return setTimeout(wait, 300);
+  var ov = $('cnOverlay'), cv = $('cnCanvas'), joy = $('cnJoy');
+  if (!ov || !cv || !joy) return setTimeout(wait, 300);
 
-  var tag = document.createElement('div');
-  tag.textContent = 'v2';
-  tag.style.cssText = 'position:absolute;left:50px;top:10px;z-index:99;color:#4ade80;font-weight:800';
-  game.appendChild(tag);
-
-  var ctx = cv.getContext('2d'), WORLD = 1400, first = false;
   function fit(){
     if (!ov.classList.contains('open')) return;
     var W = window.innerWidth, H = window.innerHeight, rot = H > W;
@@ -4343,17 +4342,6 @@ function cleanChatDom() {
   }
   setInterval(fit, 300);
 
-  var clear = ctx.clearRect, move = ctx.translate;
-  ctx.clearRect = function(){ first = true; return clear.apply(this, arguments); };
-  ctx.translate = function(x, y){
-    if (first) {
-      first = false;
-      x = -Math.max(0, Math.min(WORLD - cv.width, -x));
-      y = -Math.max(0, Math.min(WORLD - cv.height, -y));
-    }
-    return move.call(this, x, y);
-  };
-
   function turn(e){
     if (!joy.contains(e.target) || !ov.classList.contains('force-land')) return;
     var r = joy.getBoundingClientRect();
@@ -4365,7 +4353,7 @@ function cleanChatDom() {
   window.addEventListener('pointerdown', turn, true);
   window.addEventListener('pointermove', turn, true);
 })();
-</script>
+    </script>
 
 </body>
 </html>
