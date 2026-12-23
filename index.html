@@ -4319,37 +4319,30 @@ function cleanChatDom() {
   setInterval(injectIntoGameList, 800);
 })();
 </script> <script>
-/* Vá lỗi CombatNight trên iOS */
-(function(){
-  var ov = document.getElementById('cnOverlay');
-  var cv = document.getElementById('cnCanvas');
-  var game = document.getElementById('cnGame');
-  var joy = document.getElementById('cnJoy');
-  if (!ov || !cv || !game || !joy) return;
+/* Vá CombatNight v2 */
+(function wait(){
+  var $ = function(i){ return document.getElementById(i); };
+  var ov = $('cnOverlay'), cv = $('cnCanvas'), game = $('cnGame'), joy = $('cnJoy');
+  if (!ov || !cv || !game || !joy) return setTimeout(wait, 300);
 
-  /* 1. Canvas phủ kín màn hình */
+  var tag = document.createElement('div');
+  tag.textContent = 'v2';
+  tag.style.cssText = 'position:absolute;left:50px;top:10px;z-index:99;color:#4ade80;font-weight:800';
+  game.appendChild(tag);
+
+  var ctx = cv.getContext('2d'), WORLD = 1400, first = false;
   function fit(){
     if (!ov.classList.contains('open')) return;
     var W = window.innerWidth, H = window.innerHeight, rot = H > W;
     var gw = rot ? H : W, gh = rot ? W : H;
-    ov.classList.toggle('force-land', rot);
+    if (ov.classList.contains('force-land') !== rot) ov.classList.toggle('force-land', rot);
     ov.style.width = gw + 'px';
     ov.style.height = gh + 'px';
-    cv.style.position = 'absolute';
-    cv.style.left = cv.style.top = '0';
-    cv.style.width = gw + 'px';
-    cv.style.height = gh + 'px';
-    cv.width = gw;
-    cv.height = gh;
+    cv.style.cssText = 'position:absolute;left:0;top:0;width:' + gw + 'px;height:' + gh + 'px;touch-action:none';
+    if (cv.width !== gw || cv.height !== gh) { cv.width = gw; cv.height = gh; }
   }
-  var mo = new MutationObserver(fit);
-  mo.observe(ov, {attributes:true, attributeFilter:['class']});
-  mo.observe(game, {attributes:true, attributeFilter:['class']});
-  window.addEventListener('resize', fit);
-  window.addEventListener('orientationchange', function(){ setTimeout(fit, 300); });
+  setInterval(fit, 300);
 
-  /* 2. Camera không lộ vùng đen ngoài bản đồ */
-  var ctx = cv.getContext('2d'), first = false, WORLD = 50 * 28;
   var clear = ctx.clearRect, move = ctx.translate;
   ctx.clearRect = function(){ first = true; return clear.apply(this, arguments); };
   ctx.translate = function(x, y){
@@ -4361,7 +4354,6 @@ function cleanChatDom() {
     return move.call(this, x, y);
   };
 
-  /* 3. Joystick đúng hướng khi màn hình bị xoay */
   function turn(e){
     if (!joy.contains(e.target) || !ov.classList.contains('force-land')) return;
     var r = joy.getBoundingClientRect();
