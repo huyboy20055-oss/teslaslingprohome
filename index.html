@@ -4318,6 +4318,61 @@ function cleanChatDom() {
   }
   setInterval(injectIntoGameList, 800);
 })();
+</script> <script>
+/* Vá lỗi CombatNight trên iOS */
+(function(){
+  var ov = document.getElementById('cnOverlay');
+  var cv = document.getElementById('cnCanvas');
+  var game = document.getElementById('cnGame');
+  var joy = document.getElementById('cnJoy');
+  if (!ov || !cv || !game || !joy) return;
+
+  /* 1. Canvas phủ kín màn hình */
+  function fit(){
+    if (!ov.classList.contains('open')) return;
+    var W = window.innerWidth, H = window.innerHeight, rot = H > W;
+    var gw = rot ? H : W, gh = rot ? W : H;
+    ov.classList.toggle('force-land', rot);
+    ov.style.width = gw + 'px';
+    ov.style.height = gh + 'px';
+    cv.style.position = 'absolute';
+    cv.style.left = cv.style.top = '0';
+    cv.style.width = gw + 'px';
+    cv.style.height = gh + 'px';
+    cv.width = gw;
+    cv.height = gh;
+  }
+  var mo = new MutationObserver(fit);
+  mo.observe(ov, {attributes:true, attributeFilter:['class']});
+  mo.observe(game, {attributes:true, attributeFilter:['class']});
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit, 300); });
+
+  /* 2. Camera không lộ vùng đen ngoài bản đồ */
+  var ctx = cv.getContext('2d'), first = false, WORLD = 50 * 28;
+  var clear = ctx.clearRect, move = ctx.translate;
+  ctx.clearRect = function(){ first = true; return clear.apply(this, arguments); };
+  ctx.translate = function(x, y){
+    if (first) {
+      first = false;
+      x = -Math.max(0, Math.min(WORLD - cv.width, -x));
+      y = -Math.max(0, Math.min(WORLD - cv.height, -y));
+    }
+    return move.call(this, x, y);
+  };
+
+  /* 3. Joystick đúng hướng khi màn hình bị xoay */
+  function turn(e){
+    if (!joy.contains(e.target) || !ov.classList.contains('force-land')) return;
+    var r = joy.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var dx = e.clientX - cx, dy = e.clientY - cy;
+    Object.defineProperty(e, 'clientX', {value: cx + dy});
+    Object.defineProperty(e, 'clientY', {value: cy - dx});
+  }
+  window.addEventListener('pointerdown', turn, true);
+  window.addEventListener('pointermove', turn, true);
+})();
 </script>
 
 </body>
