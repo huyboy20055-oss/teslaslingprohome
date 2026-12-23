@@ -4353,7 +4353,17 @@ function cleanChatDom() {
   window.addEventListener('pointerdown', turn, true);
   window.addEventListener('pointermove', turn, true);
 })();
-    </script>
+    </script> <style>
+/* Vá iOS: khung trận đấu cao đủ màn hình */
+#cnOverlay #cnGame{position:absolute!important;top:0;left:0;width:100%;height:100%}
+
+/* Chừa tai thỏ và thanh Home */
+#cnOverlay .cn-joy-zone{left:calc(18px + env(safe-area-inset-left,0px))}
+#cnOverlay .cn-ctrl-right{right:calc(18px + env(safe-area-inset-right,0px))}
+/* iPhone đang khóa xoay (game tự xoay ngang) */
+#cnOverlay.force-land .cn-joy-zone{left:calc(18px + env(safe-area-inset-top,0px))}
+#cnOverlay.force-land .cn-ctrl-right{right:calc(18px + env(safe-area-inset-bottom,0px))}
+    </style>
 
 </body>
 </html>
