@@ -1,1 +1,83 @@
+// Máy chủ đăng ký / đăng nhập chạy trên Google Apps Script
+const db = () => PropertiesService.getScriptProperties();
+const cache = () => CacheService.getScriptCache();
 
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    return out(handle(JSON.parse(e.postData.contents)));
+  } catch (err) {
+    console.error(err);
+    return out({ ok: false, msg: "Máy chủ đang lỗi, thử lại sau" });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+const out = o => ContentService.createTextOutput(JSON.stringify(o))
+  .setMimeType(ContentService.MimeType.JSON);
+const no = msg => ({ ok: false, msg });
+
+function handle(d) {
+  const mail = String(d.mail || "").trim().toLowerCase();
+  const user = String(d.user || "").toLowerCase();
+  const pass = String(d.pass || "");
+  const c = cache();
+
+  if (d.action === "send") {
+    if (!/^[^\s@]+@gmail\.com$/.test(mail)) return no("Gmail không hợp lệ");
+    if (c.get("wait:" + mail)) return no("Đợi 60 giây rồi gửi lại");
+    const code = String(parseInt(Utilities.getUuid().slice(0, 8), 16) % 900000 + 100000);
+    MailApp.sendEmail(mail, "Mã xác thực của bạn",
+      "Mã của bạn là " + code + ". Mã hết hạn sau 10 phút.");
+    c.put("code:" + mail, code, 600);
+    c.put("wait:" + mail, "1", 60);
+    c.remove("try:" + mail);
+    return { ok: true, msg: "Đã gửi mã, hãy xem Gmail (cả mục Spam)" };
+  }
+
+  if (!/^[a-z0-9_]{3,20}$/.test(user)) return no("Tên tài khoản không hợp lệ");
+  if (!/^[!-~]{6,64}$/.test(pass)) return no("Mật khẩu không hợp lệ");
+
+  if (d.action === "register") {
+    const tries = Number(c.get("try:" + mail) || 0);
+    if (tries >= 5) return no("Sai quá nhiều, hãy đợi rồi gửi mã mới");
+    if (!c.get("code:" + mail) || c.get("code:" + mail) !== String(d.code)) {
+      c.put("try:" + mail, String(tries + 1), 600);
+      return no("Mã xác thực chưa đúng");
+    }
+    if (db().getProperty("u:" + user)) return no("Tên tài khoản đã có người dùng");
+    if (db().getProperty("m:" + mail)) return no("Gmail này đã đăng ký");
+    const salt = Utilities.getUuid();
+    db().setProperties({
+      ["u:" + user]: JSON.stringify({ mail, salt, hash: hash(pass, salt) }),
+      ["m:" + mail]: user
+    });
+    c.remove("code:" + mail);
+    return { ok: true, msg: "Đã tạo tài khoản" };
+  }
+
+  if (d.action === "login") {
+    const fails = Number(c.get("fail:" + user) || 0);
+    if (fails >= 5) return no("Sai quá nhiều, thử lại sau 10 phút");
+    const u = JSON.parse(db().getProperty("u:" + user) || "null");
+    if (!u || u.hash !== hash(pass, u.salt)) {
+      c.put("fail:" + user, String(fails + 1), 600);
+      return no("Sai tên tài khoản hoặc mật khẩu");
+    }
+    c.remove("fail:" + user);
+    return { ok: true, msg: "Đăng nhập thành công" };
+  }
+  return no("Yêu cầu không hợp lệ");
+}
+
+// Băm mật khẩu kèm muối, không lưu mật khẩu gốc
+function hash(pass, salt) {
+  let h = salt + pass;
+  for (let i = 0; i < 1000; i++) {
+    h = Utilities.base64Encode(Utilities.computeDigest(
+      Utilities.DigestAlgorithm.SHA_256, h + salt));
+  }
+  return h;
+}
